@@ -1,0 +1,85 @@
+# DonkE frontend low-level design
+
+## Source layout
+
+| Path | Responsibility |
+|---|---|
+| `src/main.tsx` | Mount the approved mobile web shell. |
+| `src/app/` | Platform notice adapter and styles used by the web features. |
+| `src/features/approved-ui/` | Approved screen composition, tabs, styling, and adapters to the typed practice, live, replay, and 3D modules. |
+| `src/domain/match.ts` | Transport-neutral card, view, move, event, and outcome types used across features. |
+| `src/shared/http.ts` | Same-origin JSON request helper, Bearer header handling, and API error decoding. |
+| `src/shared/themes.ts` | Theme IDs, colors, model URLs, and narrator locale. |
+| `src/shared/scene/` | React error boundary with a supplied scene fallback. |
+| `src/features/home/` | Lazy-loaded 3D hero used by the approved Home screen. |
+| `src/features/practice/` | REST adapter and practice session hook. |
+| `src/features/table/` | Shared card presentation, WebGL table, reduced-motion fallback, and event labels. |
+| `src/features/replay/` | Load and step through the public sample events, derive the displayed trick, and control playback. |
+| `src/features/online/` | Google sign-in, authenticated lobby and room requests, ticketed WebSocket transport, and live table. |
+| `src/features/commentary/` | Theme-local captions and opt-in browser speech in English or Japanese. |
+
+The shell imports feature entry components. Features build on shared code and domain types. Practice, replay, and online import shared presentation features for the table and narration. Table and commentary have no dependency on practice, online, or replay.
+
+## Practice lifecycle
+
+1. Setup passes seat count and difficulty to the app. The practice hook creates the session and stores its ID, bearer token, snapshot, and events.
+2. The table enables only cards in the latest `legal_moves`. On click, the hook submits the selected card, the last snapshot version, and a request UUID. An in-flight flag prevents duplicate submissions.
+3. Success replaces the view and event batch. If the response is lost, **Retry move** sends the stored command unchanged. **Refresh table** fetches the authoritative snapshot and clears the pending selection.
+4. A terminal outcome displays the result and offers a new session using the current setup.
+
+## Online lifecycle
+
+1. Google supplies an ID token. The frontend exchanges it for a player session and fetches the profile. The lobby polls queue status or room state while active.
+2. A playing room supplies the game ID. The client requests a short-lived match ticket over authenticated REST, then opens WSS with the last applied event cursor.
+3. The client consumes event batches in sequence and uses `state_sync` as the authoritative private view. Command version and event sequence are tracked separately. On reconnect, the first snapshot allows retransmission of an unacknowledged command using the same request UUID.
+4. Explicit leave requests hand the seat to a bot after the backend acknowledges. The socket closes when the live table unmounts.
+
+Browser live play depends on a backend implementation of `POST /api/v1/games/{id}/ws-ticket` returning `{ "ticket": "..." }`. The frontend offers `donke.v1` and `ticket.<value>` as WebSocket subprotocols. Connect and reconnect still require end-to-end verification with the deployed backend.
+
+The online result also offers participant-only archived replay and decision analysis. The replay feature flattens public event batches in server order and reuses the sample player. A missing archive can be retried after settlement.
+
+## Signed-in player tabs
+
+The approved shell owns the in-memory player session. The online, coach, progress, friends, and profile features receive the active token through props. Guest views route to Google sign-in. Coach loads answers on demand. Progress and Friends fetch current data on entry and refresh from server responses after writes. Friends indexes fetched head-to-head records by player ID. Room chat follows the API's stream cursor and keeps at most 50 messages visible.
+
+## Rendering and replay
+
+`MatchTable` receives confirmed table cards, an event to present, and a version used to restart visual transitions. `CardScene` handles 3D card movement and Vettu collection. The static public sample is read one event at a time. Replay builds a dense frame array and a map of first event occurrences in one pass. Card plays create a new trick array of at most five cards, and other events share the current array. The hero and table use one visibility hook before loading Three.js. The hook listens for viewport, document visibility and motion preference changes. The hero GLB is requested directly by the loader. A failed load falls back to the animated relic. For N events, setup costs O(N) time and space because the trick size is bounded. Rendering the selected frame and jumping to a highlight are O(1). Narration derives its language from the theme. It can use an installed matching device voice after a tap and always renders the caption for supported moments.
+
+## Verification
+
+Run `bun install --frozen-lockfile` then `bun test` and `bun run build`. Test at a mobile viewport with reduced motion on and off. Exercise practice create, snapshot, hint, play, theme switch, and replay against a locally running backend. Test the live flow separately with two authenticated clients after the ticket endpoint is available.
+
+## Seasonal feature
+
+`features/season/api.ts` validates the public manifest and character choice response. Preview models must be GLBs served under the website's `/models/` directory. `SeasonPanel.tsx` owns the loading, retry and expiry states and refreshes while Home is open. The roster resets when its season or player changes. Guests can choose a character for the current preview. Signed-in selections persist through the season character API. Opening a preview lazy-loads the existing Stage with the manifest's model URL. Stage uses the same visibility and reduced-motion handling as the hero.
+
+## Story table and settlement
+
+`features/story/api.ts` starts a seeded duel and uses the existing practice adapter for moves and resync. Checking Call your Strike adds a flag to the next legal lead and stores the same flag in the pending retry. The server returns availability and the ordered result events. The client uses the pinned character model for Strike previews. Caption text comes from the card events. Generic device narration tries English, then Japanese. The final form is a durable ownership record and needs its own rig and transformation clip for playback.
+
+## Story evidence and voice cues
+
+`StoryCoach.tsx` reads engine-scored evidence and rule citations through the story adapter. It renders abstention when retrieval finds no supporting rule. `SceneCue.tsx` reads published Strike and victory cues by pack, character and moment. The API selects available English audio before Japanese. Without audio, the scene shows the approved English caption. Before publication, a Strike can still use the generic event narrator.
+
+`StoryProgress.tsx` renders the authenticated awakening path supplied by the server. The roster reloads the path when the player saves a new character. The list uses the server's topological order and renders in O(V) time for V steps. The claim button uses the server's eligibility flag and updates ownership from the claim receipt. During grace, Home uses the pending lookup to find the prior season and renders the same guide.
+
+## Shared result contract
+
+The result carries an attempt capability. The share endpoint validates it and signs the season and pack identifiers, selected character, rival policy and a summary of escape status and card plays. The URL carries only the signed challenge code. The receiver starts a new guest attempt at the original opening, with the same pinned content and no ranked or season credit. The card comparison includes the shared summary and the receiver's actual result.
+
+## Online result receipts
+
+`OnlineResult.tsx` reads the authenticated result endpoint and polls for a bounded interval after a match ends. The player can retry if settlement takes longer. The adapter validates the pending and settled shapes before rendering coins, season points, bank coins and the actual MMR change. Older matches can reopen placement and replay even when the archive predates reward receipts. `RecentResults.tsx` loads up to ten match identifiers from the participant index on demand and mounts the same result component.
+
+## Season gift and squad adapters
+
+`SeasonGiftInbox.tsx` uses the gift read endpoint and passes the original act date to weekly claims. It refreshes the inbox and wallet after a successful claim. The store uses the existing equip action for earned cosmetics. `SquadFinale.tsx` derives the enrollment action from the party leader and roster size. The API returns an aggregate count and the viewer's contribution. The client reloads the squad after enrollment, claim, or returning from a story match. Both adapters validate reward amounts and deadlines before rendering.
+
+## Campaign and attempt recovery
+
+`Campaign.tsx` validates and renders the chapter schedule and prerequisite states returned by the API. The season roster supplies the currently selected character and optional adaptive-rival preference at entry. The practice hook uses one reset path for new and resumed sessions. On resume it fetches the current server snapshot, restores the chapter and character for the normal table, and keeps the attempt capability in memory. A finished snapshot follows the regular result flow and reads the stored receipt on retry.
+
+## Seasonal emote playback
+
+`EmoteLoadout.tsx` reads and saves an owned SKU, and uses the selected season character to preview it. The story result asks for the review by attempt ID and authenticated account token. `decodeHighlight` validates the version, motion and probabilities before rendering. A JSON null means the review found insufficient evidence. The shared stage plays a matching named GLB animation if present and otherwise moves the model group with a procedural salute, flourish or celebration. The scene uses the existing visibility and reduced-motion gates. Replay increments a local cue key to restart the motion. [Three.js animation playback](https://threejs.org/docs/pages/AnimationMixer.html) · [React Three Fiber rendering guidance](https://r3f.docs.pmnd.rs/advanced/scaling-performance)

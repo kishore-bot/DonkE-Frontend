@@ -1,0 +1,77 @@
+import { useRef, useState } from 'react';
+import { startStory as createStory, type StoryAttempt, type StoryEntry } from '../story/api';
+import type { Card, Move } from '../../domain/match';
+import { createPractice, hint, play, snapshot, type Difficulty, type Practice } from './api';
+
+export function usePractice() {
+  const [session, setSession] = useState<Practice | StoryAttempt>();
+  const [story, setStory] = useState<StoryEntry>();
+  const [callStrike, setCallStrike] = useState(false);
+  const [selected, setSelected] = useState<Card>();
+  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<Move>();
+  const [error, setError] = useState('');
+  const running = useRef(false);
+
+  async function run(action: () => Promise<void>) {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    setError('');
+    try { await action(); }
+    catch (failure) { setError(failure instanceof Error ? failure.message : 'Try again.'); }
+    finally { running.current = false; setBusy(false); }
+  }
+
+  function reset() {
+    setSession(undefined);
+    setSelected(undefined);
+    setPending(undefined);
+    setCallStrike(false);
+    setStory(undefined);
+  }
+
+  return {
+    session, story, callStrike, setCallStrike, selected, setSelected, busy, pending, error,
+    start: (seats: number, level: Difficulty) => run(async () => {
+      reset();
+      setSession(await createPractice(seats, level));
+    }),
+    startStory: (entry: StoryEntry) => run(async () => {
+      reset();
+      const attempt = await createStory(entry);
+      setStory('resumeToken' in entry ? {
+        seasonId: attempt.season_id, chapterId: attempt.chapter_id, character: attempt.character, token: entry.resumeToken,
+      } : entry);
+      setSession(attempt);
+    }),
+    submit: () => run(async () => {
+      if (!session) return;
+      const move = pending ?? (selected && {
+        card: selected,
+        expected_version: session.view.version,
+        request_id: crypto.randomUUID(),
+        ...(callStrike && session.can_call_strike ? { call_strike: true } : {}),
+      });
+      if (!move) return;
+      setPending(move);
+      const update = await play(session, move);
+      setSession({ ...session, ...update });
+      setCallStrike(false);
+      setPending(undefined);
+      setSelected(undefined);
+    }),
+    resync: () => run(async () => {
+      if (!session) return;
+      const update = await snapshot(session);
+      setSession({ ...session, ...update });
+      setCallStrike(false);
+      setPending(undefined);
+      setSelected(undefined);
+    }),
+    askHint: () => run(async () => {
+      if (!session) return;
+      setSelected((await hint(session)).best ?? undefined);
+    }),
+  };
+}

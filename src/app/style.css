@@ -1,0 +1,42 @@
+:root{color-scheme:dark;font:16px/1.45 system-ui,sans-serif;background:#101017;color:#faf7f9}
+*{box-sizing:border-box}
+body{margin:0}
+button,select{font:inherit;color:inherit;background:#242331;border:1px solid #ffffff35;border-radius:14px;padding:.66rem .85rem}
+button{cursor:pointer;min-height:44px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:disabled{cursor:default;opacity:.5}
+h1,p{margin:0 0 .8rem}
+small{display:block}
+.notice,.panel,.controls,.error{padding:1rem;background:#181822;border:1px solid #ffffff26;border-radius:16px}
+.table{position:relative;border:1px solid #ffffff38;border-radius:20px;overflow:hidden;isolation:isolate}
+.stage{height:12rem;background:radial-gradient(ellipse at center,var(--glow),#13131f 75%)}
+.stage.hero{height:clamp(17rem,48svh,25rem)}
+.stage-fallback{display:grid;place-items:center;height:100%;color:var(--accent);font-size:5rem}
+.actions,.seats{display:flex;justify-content:space-between;gap:.5rem}
+.wide{width:100%;margin-top:.7rem}
+.primary{background:var(--accent);color:#17111a;font-weight:850;border-color:transparent}
+.seats{margin-bottom:.8rem;text-align:center}
+.seats div{flex:1;min-width:0;background:#22212b;border:1px solid transparent;border-radius:12px;padding:.5rem .25rem}
+.seats .active{border-color:var(--accent)}
+.seats span{display:block;font-size:.83rem}
+.trick{position:absolute;inset:auto .4rem 1.2rem;display:flex;justify-content:center;gap:.28rem;text-align:center;pointer-events:none}
+.played{animation:arrive .28s ease-out both;min-width:0}
+@keyframes arrive{from{opacity:0;transform:translateY(-20px) rotate(-8deg)}}
+.event{min-height:2.4rem;margin:.5rem 0;color:var(--accent)}
+.hand{display:flex;gap:.35rem;overflow:auto;padding:.4rem;margin:0 -.4rem .75rem}
+.hand button{padding:0;border:2px solid transparent;background:transparent;flex:none}
+.hand button[aria-pressed=true]{border-color:var(--accent)}
+.face{display:grid;place-items:center;min-width:2.65rem;min-height:3.9rem;padding:.2rem .35rem;color:#20202a;background:#fcf2de;border-radius:7px;font-weight:800}
+.face strong{font-size:1.5rem;line-height:1}
+.face.red{color:#a51c31}
+.actions .primary{flex:1}
+.error{margin-top:.7rem;color:#ffb6b6}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.timeline{display:grid;gap:.55rem;margin-bottom:1rem}
+.timeline input{width:100%;accent-color:var(--accent)}
+.moments{margin-top:.6rem;justify-content:flex-start;flex-wrap:wrap}
+.narration{margin-bottom:.7rem;padding:.7rem;background:#232331;border-radius:12px}
+.narration p{margin-bottom:.4rem}
+input{min-height:44px;font:inherit;color:inherit;border:1px solid #ffffff38;background:#242331;border-radius:10px;padding:.5rem}
+form{margin-top:.75rem}
+.seats strong{overflow-wrap:anywhere}

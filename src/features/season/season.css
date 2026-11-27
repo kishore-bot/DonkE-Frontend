@@ -1,0 +1,72 @@
+.season-panel {
+  margin-block: 14px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 18px;
+  background: #191b24;
+  color: #f6f4fa;
+}
+
+.season-panel h2,
+.season-panel p {
+  margin: 0 0 8px;
+}
+
+.season-window,
+.season-cast span {
+  color: #cfcbdb;
+  font-size: 0.82rem;
+}
+
+.season-cast,
+.season-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.season-panel button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #747182;
+  border-radius: 10px;
+  background: #232533;
+  color: inherit;
+  text-align: left;
+}
+
+.season-panel button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.season-panel button:disabled {
+  opacity: 0.7;
+}
+
+.season-cast button {
+  flex: 1 1 8rem;
+}
+
+.season-cast strong,
+.season-cast span {
+  display: block;
+}
+
+.season-preview {
+  margin-top: 10px;
+}
+
+.season-preview .stage.hero {
+  height: 220px;
+  margin-bottom: 8px;
+}
+
+.story-progress { margin-top: 12px; }
+
+.strike-call { color: #f6f4fa; display: block; margin-block: 8px; }
+
+.awakening-path { margin-block: 8px; }
+.awakening-path summary { cursor: pointer; min-height: 44px; align-content: center; }
+.awakening-path li { margin-block: 5px; }
+.awakening-path li[data-state="blocked"] strong { color: #ffc4bb; }
+.awakening-path li[data-state="complete"] strong { color: #8ad9ab; }

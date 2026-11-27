@@ -1,0 +1,61 @@
+# DonkE frontend high-level design
+
+DonkE is a portrait-first React and TypeScript website built with Vite. The approved visual layout uses browser controls, CSS and the typed feature modules. A guest can run a real practice match against the backend or replay a bundled game without signing in. A signed-in player can use REST for the lobby and a WebSocket for live play when the deployed backend supports the browser ticket contract.
+
+```mermaid
+flowchart LR
+    User["Mobile browser"] --> Shell["React app shell"]
+    Shell --> Practice["Practice and result"]
+    Shell --> Online["Sign-in, lobby, live match"]
+    Shell --> Replay["Sample replay"]
+    Practice --> Table["Shared HTML and WebGL table"]
+    Online --> Table
+    Replay --> Table
+    Practice -->|"HTTPS /api/v1"| Backend["DonkE Backend"]
+    Online -->|"HTTPS + WSS"| Backend
+    Replay -->|"Public events only"| Sample["Static replay asset"]
+    Table --> Scene["Three.js / React Three Fiber"]
+```
+
+## Architectural decisions
+
+- **Feature-first React with view models where needed.** UI sits beside the state and API adapters for its user flow. The practice hook orchestrates session changes and command retries. The shell composes screens and keeps the practice session alive while switching screens or themes.
+- **Server-authoritative gameplay.** The frontend shows the hand, legal moves, and outcomes from server snapshots. It uses event history for presentation and replay. It never computes legality or resolves a real trick.
+- **Separate presentation and game state.** React and HTML own controls, labels, focus, and status. WebGL is a lazy-loaded presentation layer. It mounts when a scene enters the viewport and the document is visible. With reduced motion, the site uses HTML and leaves the renderer unloaded.
+- **Same-origin delivery.** Static frontend bundles and model assets can be hosted independently of backend compute. The deployed website routes `/api/v1` to FastAPI and forwards WebSocket upgrades. Local Vite proxies the same path. Google sign-in requires the configured web client ID.
+- **State ownership.** API tokens and active sessions stay in memory. Only the visual theme is persisted in local storage. The sample replay contains public events only.
+
+Backend is a separate ownership boundary. Record integration changes on the frontend side and leave backend files to their owner. [Low-level design](LLD.md)
+
+## Seasonal landing and cast
+
+The home screen reads the public active season manifest while the signed-in character choice uses authenticated endpoints. Theme preferences stay independent of the server's season and cast. The season feature renders the schedule and roster. The existing lazy Three.js stage renders the selected preview asset. The home's practice and replay actions work when no season is scheduled or the manifest is unavailable.
+
+## Story duels and rewards
+
+The active cast opens a story duel from Home. Story admission fixes the season, character and encounter. The practice transport keeps move submission, hints and retry behavior in one place. After the final move, the result screen confirms first-clear rewards with the account and attempt credentials. The cast panel shows awakening eligibility from the season progression API.
+
+## Story coach and published dialogue
+
+The finished story screen uses the attempt capability to read a rival decision and cited rules. Rust owns move scoring. Gemini can select a rival intent when the player enables it. The signed-in roster displays the server's awakening prerequisite path and claim deadline. Home can surface an earned form from the past season during its grace period. The admin console advances approved character dialogue separately from the match. Public cue lookups use the attempt's pinned pack.
+
+
+## Shared challenges and browser invites
+
+A result card can generate a signed 30-day challenge link. Opening it in the mobile browser loads the historical pack and starts the same authored opening with the same rival policy. The recipient gets a fresh attempt and can compare their result with the shared summary. New room invites point to the browser lobby. The shell uses native HTML buttons, scroll regions and a dialog for its rules.
+
+## Online season rollover and results
+
+The live match carries its admission season and pack through WebSocket reconnects and replay. PostgreSQL stores the final receipt for each participant after the reward transaction completes. The online result screen and recent matches in Progress use the same result component and can reopen the replay.
+
+## Season rewards and squad finale
+
+Progress reads earned packed-season rewards across the current and grace windows. Friends enrolls the current party and displays aggregate squad progress. The backend records enrollment before the player starts a qualifying duel and awards a gift when the frozen roster completes its clears.
+
+## Story campaign and saved duels
+
+Home shows the published season's three chapters and the player's unlocks. The story flow uses the same table, rival coach and result view across all chapters. An authenticated player can reopen the latest saved attempt or an unclaimed result after returning to the site and signing in.
+
+## Seasonal emotes and standout Strikes
+
+Players buy emotes in the Progress store and equip owned emotes beside the character roster in Play. The account owns the saved choice. Story admission fixes that selection for the duel. After an eligible finished duel, the result can show the Rust review and the pinned character's celebration. Guest and shared challenges keep their existing result flow.
