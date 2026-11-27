@@ -3,7 +3,7 @@ import { Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { AnimationMixer, Box3, Group, LoopOnce, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import type { EmoteMotion } from '../../domain/emotes';
+import type { StageMotion } from './Stage';
 import { themes } from '../../shared/themes';
 
 import { SceneBoundary } from '../../shared/scene/SceneBoundary';
@@ -11,11 +11,13 @@ import { SceneBoundary } from '../../shared/scene/SceneBoundary';
 const profiles = {
   strike: { clips: /strike|action|attack/i, yaw: -.58, tilt: -.12, lift: .13 },
   resolve: { clips: /resolve|victory|celebrat/i, yaw: .35, tilt: -.08, lift: .27 },
+  victory: { clips: /^victory$/i, yaw: .7, tilt: .14, lift: .46 },
+  transform: { clips: /^transform$/i, yaw: 2.3, tilt: -.18, lift: .55 },
   salute: { clips: /salute|bow/i, yaw: -.16, tilt: .22, lift: .10 },
   flourish: { clips: /flourish|fan[_ -]?emote/i, yaw: 1.12, tilt: -.17, lift: .23 },
 };
 
-function Hero({ url, signature, motion }: { url: string; signature: number; motion?: EmoteMotion }) {
+function Hero({ url, signature, motion }: { url: string; signature: number; motion?: StageMotion }) {
   const profile = profiles[motion ?? 'strike'];
   const asset = useLoader(GLTFLoader, url);
   const scene = useMemo(() => clone(asset.scene), [asset]);
@@ -40,14 +42,16 @@ function Hero({ url, signature, motion }: { url: string; signature: number; moti
     burst.current = signature && !clip ? 1 : 0;
     const reset = () => { if (idle) mixer.clipAction(idle).reset().play(); };
     if (clip) {
-      mixer.clipAction(clip).reset().setLoop(LoopOnce, 1).play();
-      mixer.addEventListener('finished', reset);
+      const action = mixer.clipAction(clip).reset().setLoop(LoopOnce, 1);
+      action.clampWhenFinished = motion === 'transform';
+      action.play();
+      if (motion !== 'transform') mixer.addEventListener('finished', reset);
     } else reset();
     return () => {
       mixer.removeEventListener('finished', reset);
       mixer.stopAllAction();
     };
-  }, [signature, asset, mixer, profile]);
+  }, [signature, asset, mixer, profile, motion]);
   useFrame((_, delta) => {
     mixer.update(delta);
     if (!stage.current) return;
@@ -91,14 +95,19 @@ function Relic({ color, action, signature }: { color: string; action: boolean; s
   </group>;
 }
 
-export default function StageScene({ accent, model, hero, action, signature, motion, fallback }: {
-  accent: string; model: string; hero: boolean; action: boolean; signature: number; motion?: EmoteMotion; fallback: ReactNode;
+export default function StageScene({ accent, model, hero, action, signature, motion, fallback, fallbackModel }: {
+  accent: string; model: string; hero: boolean; action: boolean; signature: number; motion?: StageMotion; fallback: ReactNode; fallbackModel?: string;
 }) {
   const relic = <Relic color={accent} action={action} signature={signature} />;
+  const backup = fallbackModel && model !== fallbackModel
+    ? <SceneBoundary fallback={relic}><Suspense fallback={relic}>
+      <Hero url={fallbackModel} signature={signature} motion={motion} />
+    </Suspense></SceneBoundary>
+    : relic;
   return <Canvas dpr={[1, 1.4]} camera={{ position: [0, 0.55, 4.6], fov: 42 }} fallback={fallback}>
     <ambientLight intensity={1.6} />
     <directionalLight color={accent} position={[3, 4, 4]} intensity={3} />
-    {hero ? <SceneBoundary key={model} fallback={relic}>
+    {hero ? <SceneBoundary key={model} fallback={backup}>
       <Suspense fallback={relic}><Hero url={model} signature={signature} motion={motion} /></Suspense>
     </SceneBoundary> : relic}
   </Canvas>;

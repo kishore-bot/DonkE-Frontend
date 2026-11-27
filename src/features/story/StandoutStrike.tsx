@@ -1,7 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { loadHighlight, type StoryAttempt } from './api';
 
-const Stage = lazy(() => import('../home/Stage'));
+import { StoryScene } from './StoryScene';
 
 export function StandoutStrike({ attempt, token }: { attempt: StoryAttempt; token: string }) {
   const [highlight, setHighlight] = useState<Awaited<ReturnType<typeof loadHighlight>>>();
@@ -31,10 +31,7 @@ export function StandoutStrike({ attempt, token }: { attempt: StoryAttempt; toke
     <small>{highlight.legal_choices} legal choices · {highlight.played_samples} samples for your card</small>
     <h3>{highlight.emote.title}</h3>
     {signature > 0 && <div className="season-preview">
-      <Suspense fallback={<p role="status">Loading emote…</p>}>
-        <Stage theme={attempt.character.stage_theme} modelUrl={attempt.character.model_url} hero
-          motion={highlight.emote.motion} signature={signature} />
-      </Suspense>
+      <StoryScene scene={attempt} motion={highlight.emote.motion} signature={signature} />
     </div>}
     <div className="season-actions">
       <button onClick={() => setSignature(value => value + 1)}>{signature ? 'Replay emote' : 'Play emote'}</button>

@@ -1,9 +1,9 @@
 import { ApiError, isDateString, isNonNegativeInteger, isRecord, request } from '../../shared/http';
 import type { SceneEmote } from '../../domain/emotes';
 import { isSceneEmote } from '../../shared/emoteContract';
-import type { Card } from '../../domain/match';
+import type { Card, StoryObjective, StoryRoute } from '../../domain/match';
 import type { Practice } from '../practice/api';
-import type { Character } from '../season/api';
+import { isCharacter, type Character } from '../season/api';
 
 export type StoryAttempt = Practice & {
   pack_key: string;
@@ -13,16 +13,20 @@ export type StoryAttempt = Practice & {
   rival: string;
   character: Character;
   rewards_eligible: boolean;
+  rival_memory?: StoryEvent | null;
+  rival_target_rating?: number | null;
+  rival_intent?: string;
 };
 
 type Comparison = { escaped: boolean; plays: number };
 export type StoryEntry =
-  | { seasonId: string; character: Character; token?: string; adaptive?: boolean; chapterId?: string }
+  | { seasonId: string; character: Character; token?: string; adaptive?: boolean; chapterId?: string; route?: StoryRoute }
   | { resumeToken: string }
+  | { archive: { seasonId: string; chapterId: string; token: string } }
   | { challengeCode: string; comparison: Comparison };
 export type Challenge = { pack_title: string; rival: string; character: Character; result: Comparison };
 
-type Receipt = { escaped: boolean; first_clear: boolean; points: number; coins: number };
+type Receipt = { escaped: boolean; first_clear: boolean; points: number; coins: number; objective?: StoryObjective };
 type Progress = { cleared: boolean; points: number; target: number; awakened_character_id: string | null };
 export type AwakeningStep = {
   id: string;
@@ -41,8 +45,12 @@ export async function startStory(entry: StoryEntry) {
     return saved;
   }
   if ('challengeCode' in entry) return request<StoryAttempt>(challengePath(entry.challengeCode) + '/attempts', undefined, {});
+  if ('archive' in entry) {
+    const { seasonId, chapterId, token } = entry.archive;
+    return request<StoryAttempt>('/story/collection/' + encodeURIComponent(seasonId) + '/' + encodeURIComponent(chapterId) + '/attempts', token, {});
+  }
   return request<StoryAttempt>('/story/attempts', entry.token, {
-    season_id: entry.seasonId, character_id: entry.character.id, adaptive: entry.adaptive, chapter_id: entry.chapterId,
+    season_id: entry.seasonId, character_id: entry.character.id, adaptive: entry.adaptive, chapter_id: entry.chapterId, route: entry.route,
   });
 }
 type ChapterStatus = 'ready' | 'cleared' | 'scheduled' | 'sign_in' | 'prerequisite';
@@ -100,19 +108,53 @@ type DuelEvidence = {
   intent: string; source: string; card: Card; candidate_count: number;
   played_safe_rate: number; best_safe_rate: number;
 };
-type DuelFeedback = { answer: string; citation: string | null; evidence: DuelEvidence | null };
-export const explainDuel = (attempt: StoryAttempt, question?: string) =>
-  request<DuelFeedback>('/story/attempts/' + encodeURIComponent(attempt.game_id) + '/coach'
-    + (question ? '?question=' + encodeURIComponent(question) : ''), attempt.access_token);
+export type StoryEvent = {
+  sequence: number; move: number; kind: 'strike' | 'escaped' | 'finished' | 'strike_called' | 'strike_resolved';
+  seat?: number | null; recipient?: number | null; cards?: number | null; success?: boolean | null;
+};
+type DuelFeedback = { answer: string; citation: string | null; evidence: DuelEvidence | null; replay_event?: StoryEvent };
+const attemptPath = (attempt: StoryAttempt) => '/story/attempts/' + encodeURIComponent(attempt.game_id);
+export function explainDuel(attempt: StoryAttempt, question?: string, sequence?: number) {
+  const params = new URLSearchParams();
+  if (question) params.set('question', question);
+  if (sequence) params.set('sequence', String(sequence));
+  return request<DuelFeedback>(attemptPath(attempt) + '/coach?' + params, attempt.access_token);
+}
+export async function loadStoryEvents(attempt: StoryAttempt) {
+  const events = await request<unknown>(attemptPath(attempt) + '/events', attempt.access_token);
+  const kinds = ['strike', 'escaped', 'finished', 'strike_called', 'strike_resolved'];
+  if (!Array.isArray(events) || !events.every(item => isRecord(item)
+    && isNonNegativeInteger(item.sequence) && isNonNegativeInteger(item.move)
+    && typeof item.kind === 'string' && kinds.includes(item.kind))) throw new Error('Could not read story events.');
+  return events as StoryEvent[];
+}
 
-export type CueMoment = 'strike' | 'victory';
-export async function loadCue(attempt: StoryAttempt, moment: CueMoment) {
+type CollectionEntry = {
+  season_id: string; title: string; ended_at: string; pack_key: string; character: Character;
+  awakened: boolean; chapters: { id: string; title: string }[];
+};
+export async function loadCollection(token: string) {
+  const payload = await request<unknown>('/story/collection', token);
+  if (!Array.isArray(payload) || !payload.every(item => isRecord(item)
+    && typeof item.season_id === 'string' && typeof item.title === 'string'
+    && typeof item.pack_key === 'string' && isDateString(item.ended_at)
+    && typeof item.awakened === 'boolean' && isCharacter(item.character)
+    && Array.isArray(item.chapters) && item.chapters.every(chapter => isRecord(chapter)
+      && typeof chapter.id === 'string' && typeof chapter.title === 'string'))) throw new Error('Could not read the collection.');
+  return payload as CollectionEntry[];
+}
+
+export type CueMoment = 'strike' | 'victory' | 'transform';
+export type SceneIdentity = Pick<StoryAttempt, 'pack_key' | 'character'>;
+const isMediaUrl = (value: unknown): value is string =>
+  typeof value === 'string' && /^\/api\/v1\/story\/media\/[a-f0-9-]{36}$/i.test(value);
+export async function loadCue(attempt: SceneIdentity, moment: CueMoment) {
   const path = '/story/cues/' + encodeURIComponent(attempt.pack_key) + '/' + encodeURIComponent(attempt.character.id) + '/' + moment;
   try {
-    const cue = await request<{ caption?: unknown; audio_locale?: unknown }>(path);
+    const cue = await request<{ caption?: unknown; audio_locale?: unknown; audio_url?: unknown }>(path);
     if (typeof cue?.caption !== 'string') throw new Error('The scene caption could not be read.');
     const audioLocale = cue.audio_locale === 'en' || cue.audio_locale === 'ja' ? cue.audio_locale : null;
-    return { caption: cue.caption, audioLocale, audioUrl: audioLocale ? '/api/v1' + path + '/audio/' + audioLocale : null };
+    return { caption: cue.caption, audioLocale, audioUrl: audioLocale ? (isMediaUrl(cue.audio_url) ? cue.audio_url : '/api/v1' + path + '/audio/' + audioLocale) : null };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
@@ -144,3 +186,9 @@ export function decodeHighlight(raw: unknown): Highlight | null {
 }
 export const loadHighlight = async (id: string, token: string) =>
   decodeHighlight(await request<unknown>('/story/attempts/' + encodeURIComponent(id) + '/highlight', token));
+
+export async function loadPublishedModel(scene: SceneIdentity) {
+  const path = '/story/scenes/' + encodeURIComponent(scene.pack_key) + '/' + encodeURIComponent(scene.character.id) + '/model';
+  const result = await request<unknown>(path);
+  return isRecord(result) && isMediaUrl(result.model_url) ? result.model_url : null;
+}

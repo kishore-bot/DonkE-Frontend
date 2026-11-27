@@ -83,3 +83,9 @@ The result carries an attempt capability. The share endpoint validates it and si
 ## Seasonal emote playback
 
 `EmoteLoadout.tsx` reads and saves an owned SKU, and uses the selected season character to preview it. The story result asks for the review by attempt ID and authenticated account token. `decodeHighlight` validates the version, motion and probabilities before rendering. A JSON null means the review found insufficient evidence. The shared stage plays a matching named GLB animation if present and otherwise moves the model group with a procedural salute, flourish or celebration. The scene uses the existing visibility and reduced-motion gates. Replay increments a local cue key to restart the motion. [Three.js animation playback](https://threejs.org/docs/pages/AnimationMixer.html) · [React Three Fiber rendering guidance](https://r3f.docs.pmnd.rs/advanced/scaling-performance)
+
+## Seasonal scene playback and replay evidence
+
+`StoryScene` resolves the published model once for the mounted pack and character. The scene loader falls back to the bundled GLB if the approved asset cannot load. `StageScene` plays named clips through Three.js AnimationMixer, holds the final transformation pose, and continues to respect the existing viewport and reduced-motion controls. `SceneCue` accepts only relative URLs from the season media API and retains captions if audio fails.
+
+`SeasonPanel` passes the route to story admission. The shared practice adapter receives authoritative objective counters through the usual move and reconnect payload. `SeasonCollection` renders archived chapters and transformation playback from the signed-in collection API. `StoryCoach` loads the finished event projection on demand. Clicking a recorded moment requests an explanation for that exact sequence.

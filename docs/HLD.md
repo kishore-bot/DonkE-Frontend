@@ -59,3 +59,9 @@ Home shows the published season's three chapters and the player's unlocks. The s
 ## Seasonal emotes and standout Strikes
 
 Players buy emotes in the Progress store and equip owned emotes beside the character roster in Play. The account owns the saved choice. Story admission fixes that selection for the duel. After an eligible finished duel, the result can show the Rust review and the pinned character's celebration. Guest and shared challenges keep their existing result flow.
+
+## Season content and presentation
+
+Version 2 packs select a chapter objective at admission. The Arena requires a called Strike and escape. Voyage offers Reef and Storm with different objectives. Profile lists cleared past chapters and earned transformations. The backend confirms ownership and rewards. Archived chapters run as unranked story attempts.
+
+The admin review flow publishes rigs and recorded performances through private object storage. The web scene resolves the approved model by pack and character and falls back to a bundled rig. Both bundled rigs include skinning and named animation clips. New packs resolve English audio, Japanese audio, and then captions. Story coach citations open individual public events from the finished attempt.

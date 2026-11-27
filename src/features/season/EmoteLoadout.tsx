@@ -1,11 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApiAction } from '../../shared/useApiAction';
 import { loadEmotes, saveEmote, type Character } from './api';
 
-const Stage = lazy(() => import('../home/Stage'));
+import { StoryScene } from '../story/StoryScene';
 
-export function EmoteLoadout({ seasonId, token, character }: {
-  seasonId: string; token: string; character: Character;
+export function EmoteLoadout({ seasonId, token, packKey, character }: {
+  seasonId: string; token: string; packKey: string; character: Character;
 }) {
   const [loadout, setLoadout] = useState<Awaited<ReturnType<typeof loadEmotes>>>();
   const [signature, setSignature] = useState(0);
@@ -39,10 +39,7 @@ export function EmoteLoadout({ seasonId, token, character }: {
       {signature > 0 && <button onClick={() => setSignature(0)}>Close emote preview</button>}
     </div>
     {signature > 0 && <div className="season-preview">
-      <Suspense fallback={<p role="status">Loading emote preview…</p>}>
-        <Stage theme={character.stage_theme} modelUrl={character.model_url} hero
-          motion={loadout.selected.motion} signature={signature} />
-      </Suspense>
+      <StoryScene key={character.id} scene={{ pack_key: packKey, character }} motion={loadout.selected.motion} signature={signature} />
     </div>}
     {error && <p role="alert">{error}</p>}
   </section>;

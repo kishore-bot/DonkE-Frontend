@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { storyRouteLabels, type StoryRoute } from '../../domain/match';
+import { StoryScene } from '../story/StoryScene';
 import type { Session } from '../online/Online';
 import { EmoteLoadout } from './EmoteLoadout';
 import { characterSelection, loadManifest, type Character } from './api';
@@ -7,16 +9,16 @@ import { StoryProgress } from '../story/StoryProgress';
 import type { StoryEntry } from '../story/api';
 import './season.css';
 
-const Stage = lazy(() => import('../home/Stage'));
 const schedule = new Intl.DateTimeFormat(undefined, {
   month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', timeZone: 'UTC',
 });
 
-function Roster({ cast, seasonId, session, onStory }: {
-  cast: Character[]; seasonId: string; session?: Session; onStory: (entry: StoryEntry) => void;
+function Roster({ cast, seasonId, packKey, routes, session, onStory }: {
+  cast: Character[]; seasonId: string; packKey: string; routes: StoryRoute[]; session?: Session; onStory: (entry: StoryEntry) => void;
 }) {
   const token = session?.access_token;
   const [preview, setPreview] = useState<Character>();
+  const [route, setRoute] = useState(routes[0]);
   const [selected, setSelected] = useState<string | null>(null);
   const [signature, setSignature] = useState(0);
   const [loading, setLoading] = useState(Boolean(token));
@@ -66,9 +68,7 @@ function Roster({ cast, seasonId, session, onStory }: {
       </button>)}
     </div>
     {preview && <div className="season-preview">
-      <Suspense fallback={<p role="status">Loading 3D preview…</p>}>
-        <Stage key={preview.id} theme={preview.stage_theme} modelUrl={preview.model_url} hero action={signature > 0} signature={signature} />
-      </Suspense>
+      <StoryScene key={preview.id} scene={{ pack_key: packKey, character: preview }} signature={signature} />
       <div className="season-actions">
         <button type="button" onClick={() => setSignature(value => value + 1)}>Play preview</button>
         <button type="button" disabled={loading || saving || selected === preview.id} onClick={() => void choose(preview.id)}>
@@ -77,16 +77,20 @@ function Roster({ cast, seasonId, session, onStory }: {
         <button type="button" onClick={() => setPreview(undefined)}>Close preview</button>
       </div>
     </div>}
+    {routes.length > 1 ? <label>Story route <select value={route}
+      onChange={event => setRoute(routes.find(candidate => candidate === event.target.value) ?? routes[0])}>
+      {routes.map(candidate => <option key={candidate} value={candidate}>{storyRouteLabels[candidate]}</option>)}
+    </select></label> : route && <p>{storyRouteLabels[route]}</p>}
     <div className="season-actions story-progress">
-      <button type="button" disabled={loading || saving} onClick={() => onStory({ seasonId, character: lead, token, adaptive })}>
+      <button type="button" disabled={loading || saving} onClick={() => onStory({ seasonId, character: lead, token, adaptive, route })}>
         Play story duel
       </button>
     </div>
     <label><input type="checkbox" checked={adaptive} onChange={event => setAdaptive(event.target.checked)} /> Adaptive rival</label>
     <StoryChapters seasonId={seasonId} token={token} disabled={loading || saving}
-      play={chapterId => onStory({ seasonId, chapterId, character: lead, token, adaptive })} />
-    {token && <EmoteLoadout seasonId={seasonId} token={token} character={lead} />}
-    {token && <StoryProgress seasonId={seasonId} token={token} characterId={selected} />}
+      play={chapterId => onStory({ seasonId, chapterId, character: lead, token, adaptive, route })} />
+    {token && <EmoteLoadout seasonId={seasonId} token={token} packKey={packKey} character={lead} />}
+    {token && <StoryProgress seasonId={seasonId} token={token} characterId={selected} scene={{ pack_key: packKey, character: lead }} />}
     {error && <p role="alert">{error}</p>}
   </>;
 }
@@ -132,7 +136,7 @@ export function SeasonPanel({ session, onStory }: {
     <p>{manifest.pack.description}</p>
     <Roster
       key={manifest.season_id + ':' + (session?.player.id ?? 'guest')}
-      cast={manifest.pack.cast} seasonId={manifest.season_id} session={session} onStory={onStory}
+      cast={manifest.pack.cast} seasonId={manifest.season_id} packKey={manifest.pack_key} routes={manifest.pack.routes ?? []} session={session} onStory={onStory}
     />
   </section>;
 }

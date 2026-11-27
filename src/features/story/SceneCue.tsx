@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { MatchEvent } from '../../domain/match';
-import { Narrate } from '../commentary/Narrate';
-import { loadCue, type CueMoment, type StoryAttempt } from './api';
+import { loadCue, type CueMoment, type SceneIdentity } from './api';
 
-export function SceneCue({ attempt, scene, event }: { attempt: StoryAttempt; scene: CueMoment; event?: MatchEvent }) {
+export function SceneCue({ attempt, scene, event }: { attempt: SceneIdentity; scene: CueMoment; event?: MatchEvent }) {
   const [cue, setCue] = useState<Awaited<ReturnType<typeof loadCue>>>();
   const [audioUnavailable, setAudioUnavailable] = useState(false);
   useEffect(() => {
@@ -13,11 +12,17 @@ export function SceneCue({ attempt, scene, event }: { attempt: StoryAttempt; sce
       .catch(() => { if (active) setCue(null); });
     return () => { active = false; };
   }, [attempt.pack_key, attempt.character.id, scene]);
-  if (!cue) return event ? <Narrate moment={event} /> : null;
+  if (!cue) {
+    if (event?.event === 'vettu' && event.receiver !== undefined) {
+      return <p>Seat {event.receiver + 1} picks up {event.pile?.length ?? 0} cards.</p>;
+    }
+    if (scene === 'transform') return <p>The final form awakens.</p>;
+    return null;
+  }
   return <section className="narration" aria-label="Character dialogue">
     <p>{cue.caption}</p>
     {cue.audioUrl && !audioUnavailable && <audio
-      controls preload="none" aria-label={cue.audioLocale === 'ja' ? 'Japanese character audio' : 'English character audio'}
+      autoPlay controls preload="none" aria-label={cue.audioLocale === 'ja' ? 'Japanese character audio' : 'English character audio'}
       src={cue.audioUrl} onError={() => setAudioUnavailable(true)}
     />}
   </section>;

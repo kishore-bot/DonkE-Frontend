@@ -12,7 +12,17 @@ export type View = {
   table: PlayedCard[];
   outcome: Outcome | null;
 };
-export type Update = { view: View; events: MatchEvent[]; can_call_strike?: boolean };
+export type StoryRoute = 'seal' | 'reef' | 'storm';
+export type StoryObjective = { route: StoryRoute; count: number; target: number; met: boolean };
+export const storyRouteLabels: Record<StoryRoute, string> = {
+  seal: 'Escape after a successful called Strike',
+  reef: 'Reef route · Escape with at most one pickup',
+  storm: 'Storm route · Escape after landing a Strike',
+};
+export const isStoryRoute = (value: unknown): value is StoryRoute =>
+  value === 'seal' || value === 'reef' || value === 'storm';
+
+export type Update = { view: View; events: MatchEvent[]; can_call_strike?: boolean; objective?: StoryObjective };
 export type Move = { card: Card; expected_version: number; request_id: string; call_strike?: boolean };
 
 export const cardKey = (card: Card) => card.rank + ' of ' + card.suit;

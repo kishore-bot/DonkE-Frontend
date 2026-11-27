@@ -1,3 +1,4 @@
+import { isStoryRoute, type StoryRoute } from '../../domain/match';
 import type { SceneEmote } from '../../domain/emotes';
 import { isSceneEmote } from '../../shared/emoteContract';
 import { isRecord, request } from '../../shared/http';
@@ -15,14 +16,14 @@ type Manifest = {
   pack_key: string;
   starts_at: string;
   ends_at: string;
-  pack: { anime_id: string; title: string; description: string; cast: Character[] };
+  pack: { anime_id: string; title: string; description: string; cast: Character[]; routes?: StoryRoute[] };
 };
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function character(value: unknown): value is Character {
+export function isCharacter(value: unknown): value is Character {
   return record(value)
     && typeof value.id === 'string'
     && typeof value.name === 'string'
@@ -46,7 +47,8 @@ export function decodeManifest(value: unknown): Manifest | null {
     && typeof value.pack.description === 'string'
     && Array.isArray(value.pack.cast)
     && value.pack.cast.length > 0
-    && value.pack.cast.every(character)
+    && value.pack.cast.every(isCharacter)
+    && (value.pack.routes === undefined || (Array.isArray(value.pack.routes) && value.pack.routes.every(isStoryRoute)))
     && new Set(value.pack.cast.map(item => item.id)).size === value.pack.cast.length) {
     return value as Manifest;
   }

@@ -23,6 +23,9 @@ import { Friends } from '../friends/Friends';
 import { Account } from '../profile/Account';
 import { SeasonPanel } from '../season/SeasonPanel';
 import { ShareChallenge, StoryChallenge } from '../story/StoryChallenge';
+import { storyRouteLabels } from '../../domain/match';
+import { SeasonCollection } from '../story/Collection';
+import { StoryScene } from '../story/StoryScene';
 import { StoryCoach } from '../story/StoryCoach';
 import { StandoutStrike } from '../story/StandoutStrike';
 import { SceneCue } from '../story/SceneCue';
@@ -381,9 +384,14 @@ export default function App() {
               moment={tableMoment}
               version={view.version} /></div>
             {storyAttempt && tableMoment?.event === 'vettu' && tableMoment.cutter === 0 && <div className="season-preview">
-              <Suspense fallback={null}><Stage theme={storyAttempt.character.stage_theme}
-                modelUrl={storyAttempt.character.model_url} hero signature={view.version} /></Suspense>
+              <StoryScene scene={storyAttempt} signature={view.version} />
             </div>}
+            {storyAttempt?.objective && <p className="story-progress">
+              {storyRouteLabels[storyAttempt.objective.route]} · {storyAttempt.objective.count} recorded
+            </p>}
+            {storyAttempt?.rival_memory && <p className="story-progress">
+              Rival remembers move {storyAttempt.rival_memory.move} from your previous duel · {storyAttempt.rival_intent}
+            </p>}
             {storyAttempt && playerStrike
               ? <SceneCue key={view.version} attempt={storyAttempt} scene="strike" event={narrationMoment} />
               : <Narrate moment={narrationMoment} />}
@@ -429,8 +437,11 @@ export default function App() {
             {view?.outcome?.reason === 'all_safe' ? 'Everyone escaped' : view?.outcome?.reason === 'donkey' && view.outcome.seat === 0 ? 'You were the Donkey' : view?.escape_order.includes(0) ? 'You escaped' : 'Match finished'}
           </Text>
           {storyAttempt?.chapter_title && <Text style={[styles.cardSub, { color: theme.textMuted }]}>{storyAttempt.chapter_title}</Text>}
-          {storyAttempt && view?.escape_order.includes(0) && <SceneCue attempt={storyAttempt} scene="victory" />}
-          {storyAttempt && <StoryReceipt attempt={storyAttempt} token={session?.access_token} challenge={Boolean(game.story?.comparison)} />}
+          {storyAttempt && view?.escape_order.includes(0) && <div className="season-preview">
+            <StoryScene scene={storyAttempt} signature={view.version} motion="victory" />
+            <SceneCue attempt={storyAttempt} scene="victory" />
+          </div>}
+          {storyAttempt && <StoryReceipt attempt={storyAttempt} token={session?.access_token} challenge={Boolean(game.story?.comparison)} archived={Boolean(game.story?.archive)} />}
         </CredGlassCard>
         {storyAttempt && game.story?.comparison && <section className="season-panel">
           <h2>Challenge comparison</h2>
@@ -473,6 +484,7 @@ export default function App() {
           </Text>
 
           <div className="player-account"><Account session={session} setSession={setSession} signIn={openLobby} /></div>
+          {session && <SeasonCollection key={session.player.id} token={session.access_token} onStory={startStory} />}
 
           <CredGlassCard theme={theme} highlighted style={{ marginTop: 14 }}>
             <Text style={[styles.cardHeading, { color: theme.textPrimary }]}>

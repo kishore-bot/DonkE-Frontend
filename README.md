@@ -11,6 +11,10 @@ DonkE brings Kazhutha, Kerala’s card game, to an animated anime-style table in
 - **Online play.** Sign in to create or join a room, enter matchmaking, and reconnect to a live table. Finished matches expose participant results and replays.
 - **Coach and progression.** Ask rules questions, review rival choices, and inspect season objectives. Qualifying story Strikes show the game engine’s decision evidence and play the emote equipped when the duel started.
 
+## Product guides
+
+[Game](https://github.com/kishore-bot/DonkE-Backend/blob/dev-deploy/docs/GAME.md) · [AI](https://github.com/kishore-bot/DonkE-Backend/blob/dev-deploy/docs/AI.md) · [App](https://github.com/kishore-bot/DonkE-Backend/blob/dev-deploy/docs/APP.md) · [Admin](https://github.com/kishore-bot/DonkE-Backend/blob/dev-deploy/docs/ADMIN.md)
+
 ## Local setup
 
 Install Bun and put Node.js 22.12 or newer on your PATH. This setup was verified with Bun 1.4.5 and Node.js 22.22.

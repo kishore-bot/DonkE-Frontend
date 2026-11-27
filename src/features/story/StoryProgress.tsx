@@ -1,13 +1,15 @@
+import { storyRouteLabels } from '../../domain/match';
+import { Transformation } from './Collection';
 import { useEffect, useState } from 'react';
-import { awaken, loadAwakeningPath, loadPendingAwakening, storyReceipt, type AwakeningPath, type StoryAttempt } from './api';
+import { awaken, loadAwakeningPath, loadPendingAwakening, storyReceipt, type AwakeningPath, type SceneIdentity, type StoryAttempt } from './api';
 
 const stepLabels = { complete: 'Complete', ready: 'Ready', blocked: 'Blocked' };
 const deadlineFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
 });
 
-export function StoryProgress({ seasonId, token, characterId }: {
-  seasonId: string; token: string; characterId?: string | null;
+export function StoryProgress({ seasonId, token, characterId, scene }: {
+  seasonId: string; token: string; characterId?: string | null; scene?: SceneIdentity;
 }) {
   const [progress, setProgress] = useState<AwakeningPath>();
   const [busy, setBusy] = useState(false);
@@ -50,7 +52,10 @@ export function StoryProgress({ seasonId, token, characterId }: {
         </ol>
       </details>
       {progress.awakened_character_id
-        ? <p>Final form unlocked for your chosen character.</p>
+        ? <>
+          <p>Final form unlocked for your chosen character.</p>
+          {scene?.character.id === progress.awakened_character_id && <Transformation scene={scene} />}
+        </>
         : <button type="button" disabled={busy || !progress.claim_available}
           onClick={() => void claim()}>{busy ? 'Claiming…' : 'Claim final form'}</button>}
     </>}
@@ -74,7 +79,7 @@ export function PendingAwakening({ token }: { token: string }) {
   </section>;
 }
 
-export function StoryReceipt({ attempt, token, challenge }: { attempt: StoryAttempt; token?: string; challenge?: boolean }) {
+export function StoryReceipt({ attempt, token, challenge, archived }: { attempt: StoryAttempt; token?: string; challenge?: boolean; archived?: boolean }) {
   const [receipt, setReceipt] = useState<Awaited<ReturnType<typeof storyReceipt>>>();
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -88,10 +93,14 @@ export function StoryReceipt({ attempt, token, challenge }: { attempt: StoryAtte
     return () => { active = false; };
   }, [attempt, token, retry]);
 
+  if (archived) return <p>Archived chapter replay.</p>;
   if (challenge) return <p>Shared challenges are open for replay at any time before the link expires.</p>;
   if (!attempt.rewards_eligible || !token) return <p>Sign in before a duel to earn first-clear rewards.</p>;
   if (error) return <div role="alert"><p>{error}</p><button type="button" onClick={() => setRetry(value => value + 1)}>Retry result</button></div>;
   if (!receipt) return <p role="status">Confirming result…</p>;
+  if (receipt.escaped && receipt.objective && !receipt.objective.met) {
+    return <p>Objective incomplete · {storyRouteLabels[receipt.objective.route]}</p>;
+  }
   if (receipt.first_clear) return <p>First clear · +{receipt.coins} coins · +{receipt.points} season points</p>;
   return <p>{receipt.escaped ? 'Duel cleared. First-clear rewards already claimed.' : 'Escape the duel to earn first-clear rewards.'}</p>;
 }
