@@ -55,10 +55,11 @@ function cardSound(context?: AudioContext) {
   tone.stop(now + 0.08);
 }
 
-export function LiveCommentary({ game, token, language = 'en', cue }: {
-  game: string; token: string; language?: string; cue?: Cue;
+export function LiveCommentary({ game, token, language = 'en', cue, initiallyEnabled, onPreference }: {
+  game: string; token: string; language?: string; cue?: Cue; initiallyEnabled: boolean; onPreference: (enabled: boolean) => void;
 }) {
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState(initiallyEnabled);
+  const [started, setStarted] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const audio = useRef<AudioContext | undefined>(undefined);
   const session = useRef<AbortController | undefined>(undefined);
@@ -79,6 +80,29 @@ export function LiveCommentary({ game, token, language = 'en', cue }: {
     stop();
     void audio.current?.close().catch(() => undefined);
   }, []);
+
+  function startPlayback() {
+    if (session.current) return;
+    session.current = new AbortController();
+    setStarted(true);
+    setUnavailable(false);
+    if (typeof AudioContext === 'function') {
+      try {
+        audio.current ??= new AudioContext();
+        void audio.current.resume().catch(() => setUnavailable(true));
+      } catch { /* Device speech can still work without Web Audio. */ }
+    }
+  }
+
+  useEffect(() => {
+    if (!enabled || started) return;
+    const unlock = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-commentary-toggle]')) return;
+      startPlayback();
+    };
+    window.addEventListener('click', unlock, true);
+    return () => window.removeEventListener('click', unlock, true);
+  }, [enabled, started]);
 
   const dropCue = useEffectEvent(async (next: Cue) => {
     const playback = session.current;
@@ -147,21 +171,20 @@ export function LiveCommentary({ game, token, language = 'en', cue }: {
   }, [cue]);
 
   return <div className="audio-controls">
-    <button type="button" aria-pressed={enabled} onClick={() => {
+    <button type="button" data-commentary-toggle aria-pressed={enabled} onClick={() => {
+      if (enabled && !started) {
+        startPlayback();
+        return;
+      }
       if (enabled) {
         stop();
+        setStarted(false);
       } else {
-        session.current = new AbortController();
-        if (typeof AudioContext === 'function') {
-          try {
-            audio.current ??= new AudioContext();
-            void audio.current.resume().catch(() => setUnavailable(true));
-          } catch { /* Device speech can still work without Web Audio. */ }
-        }
-        setUnavailable(false);
+        startPlayback();
       }
       setEnabled(!enabled);
-    }}>Commentary {enabled ? 'on' : 'off'}</button>
+      onPreference(!enabled);
+    }}>{enabled && !started ? 'Resume commentary' : enabled ? 'Commentary on' : 'Commentary off'}</button>
     {enabled && unavailable && <small>Audio unavailable · captions on</small>}
   </div>;
 }

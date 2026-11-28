@@ -11,8 +11,10 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
   const token = session.access_token;
   const mySeat = room.seats.find(seat => seat.player_id === session.player.id);
   const deadline = room.status === 'ready' ? room.start_at_ms : null;
-  const now = useMatchClock(lobby.clockOffset, Boolean(deadline));
+  const acceptUntil = room.status === 'waiting' ? room.accept_until_ms : null;
+  const now = useMatchClock(lobby.clockOffset, Boolean(deadline || acceptUntil));
   const locked = Boolean(deadline && now >= (room.ready_locks_at_ms ?? deadline));
+  const acceptanceClosed = Boolean(acceptUntil && now >= acceptUntil);
   const playing = room.status === 'playing';
   const humanSeats = room.seats.filter(seat => !seat.bot);
   const readyCount = humanSeats.filter(seat => seat.ready).length;
@@ -20,7 +22,9 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
     <div className="ready-board">
       <div role="status">{playing ? 'Match in progress' : deadline ? locked ? 'Ready locked' : 'Everyone is ready' : room.mode ? 'Match found' : room.seats.length + ' of ' + room.capacity + ' seats filled'}</div>
       {deadline ? <strong aria-label="Seconds until hand setup">{secondsLeft(deadline, now)}s</strong>
+        : acceptUntil ? <strong aria-label="Seconds left to accept">{secondsLeft(acceptUntil, now)}s</strong>
         : !playing && <span>{readyCount}/{humanSeats.length} players ready</span>}
+      {acceptUntil && <small>{readyCount}/{humanSeats.length} players ready · {acceptanceClosed ? 'Ready check expired' : 'Accept before time runs out'}</small>}
       {deadline && !locked && room.ready_locks_at_ms && <small>Unready closes in {secondsLeft(room.ready_locks_at_ms, now)}s</small>}
     </div>
     <ul className="room-roster">{room.seats.map((seat, index) => <li key={seat.player_id ?? index}>{seat.player_id === session.player.id ? 'You' : seat.display_name} · {seat.bot ? 'Bot' : seat.ready ? 'Ready' : 'Waiting'}
@@ -29,7 +33,7 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
           setRoom(await kick(token, room.id, seat.player_id!));
         })}>Remove {seat.display_name}</button>}
     </li>)}</ul>
-    {mySeat && !playing && <button className="primary wide" disabled={busy || locked} onClick={() => void act(async () => {
+    {mySeat && !playing && <button className="primary wide" disabled={busy || locked || acceptanceClosed} onClick={() => void act(async () => {
       setRoom(await ready(token, room.id, !mySeat.ready));
     })}>{locked ? 'Ready locked' : mySeat.ready ? 'Unready' : 'Ready'}</button>}
     {!room.mode && !playing && <>
@@ -54,7 +58,7 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
     </>}
     <button className="wide" aria-expanded={chatOpen} onClick={() => setChatOpen(open => !open)}>{chatOpen ? 'Hide room chat' : 'Open room chat'}</button>
     {chatOpen && <RoomChat key={room.id} roomId={room.id} token={token} />}
-    {!playing && <button className="wide" disabled={busy || locked} onClick={() => void act(async () => {
+    {!playing && <button className="wide" disabled={busy || locked || acceptanceClosed} onClick={() => void act(async () => {
       await leaveRoom(token, room.id);
       setRoom(undefined);
       setShare('');

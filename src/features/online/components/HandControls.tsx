@@ -2,17 +2,17 @@ import { useRef, useState } from 'react';
 import { cardKey } from '../../../domain/cards';
 import type { Card, View } from '../../../domain/match';
 import { CardFace } from '../../table/components/CardFace';
+import { readHandPreferences, saveHandPreferences, type HandOrder, type HandPreferences } from '../helpers/matchPreferences';
 
 const ranks = ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King', 'Ace'];
 const suits: Card['suit'][] = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
-type Order = 'ascending' | 'descending' | 'custom';
-
-export function HandControls({ view, preparing, playable, pending, selected, onSelect, onPlay }: {
+export function HandControls({ playerId, gameId, view, preparing, playable, pending, selected, onSelect, onPlay }: {
+  playerId: string; gameId: string;
   view: View; preparing: boolean; playable: boolean; pending: boolean; selected?: Card;
   onSelect: (card: Card) => void; onPlay: () => void;
 }) {
-  const [order, setOrder] = useState<Order>('ascending');
-  const [custom, setCustom] = useState<string[]>([]);
+  const [preferences, setPreferences] = useState(() => readHandPreferences(playerId, gameId));
+  const { order, custom } = preferences;
   const [arranging, setArranging] = useState(false);
   const [picked, setPicked] = useState<string>();
   const drag = useRef<string | undefined>(undefined);
@@ -29,22 +29,26 @@ export function HandControls({ view, preparing, playable, pending, selected, onS
   const keys = hand.map(cardKey);
   const pickedIndex = picked ? keys.indexOf(picked) : -1;
 
+  function changePreferences(next: HandPreferences) {
+    setPreferences(next);
+    saveHandPreferences(playerId, gameId, next);
+  }
+
   function move(key: string, target: number) {
     const from = keys.indexOf(key);
     if (from < 0 || target < 0 || target >= keys.length || from === target) return;
     const next = keys.slice();
     next.splice(from, 1);
     next.splice(target, 0, key);
-    setCustom(next);
+    changePreferences({ order, custom: next });
   }
 
   return <section className="controls online-hand" data-preparing={preparing}>
     <div className="hand-toolbar">
       <strong>Your hand <span>{hand.length}</span></strong>
       <label>Sort <select value={order} onChange={event => {
-        const next = event.target.value as Order;
-        if (next === 'custom') setCustom(keys);
-        setOrder(next);
+        const next = event.target.value as HandOrder;
+        changePreferences({ order: next, custom: next === 'custom' && !custom.length ? keys : custom });
         setArranging(false);
       }}>
         <option value="ascending">Ascending</option><option value="descending">Descending</option><option value="custom">Custom</option>

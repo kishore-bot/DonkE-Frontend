@@ -107,7 +107,8 @@ export function fakeBackend(overrides: Route[] = [], preparing = false) {
     if (!match) return Response.json({ error: { code: 'not_found', message: 'No fake for ' + key } }, { status: 404 });
     const body = match[1];
     if (body === null && method !== 'GET') return new Response(null, { status: 204 });
-    return Response.json(typeof body === 'function' ? await body() : body);
+    const value = typeof body === 'function' ? await body() : body;
+    return value instanceof Response ? value : Response.json(value);
   }) as typeof fetch;
 
   class Socket extends EventTarget {

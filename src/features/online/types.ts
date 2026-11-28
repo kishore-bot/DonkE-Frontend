@@ -6,7 +6,7 @@ export type Room = {
   id: string; host_id: string; capacity: number; seats: Seat[];
   status: 'waiting' | 'ready' | 'playing' | 'finished'; game_id?: string | null;
   mode?: Mode | null; revision?: number; start_at_ms?: number | null;
-  ready_locks_at_ms?: number | null; server_now_ms?: number | null;
+  ready_locks_at_ms?: number | null; accept_until_ms?: number | null; server_now_ms?: number | null;
 };
 export type Queue = { status: 'idle' | 'queued' | 'matching' | 'matched' | 'room'; room_id?: string | null; mode?: Mode | null; enqueued_at_ms?: number | null };
 

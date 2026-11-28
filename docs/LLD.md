@@ -33,11 +33,13 @@ Imports name the file that defines the symbol; there are no barrel `index` files
 ## Online lifecycle
 
 1. Google supplies an ID token. The frontend exchanges it for a player session and fetches the profile. The lobby polls queue status or room state while active.
-2. The room renders the server's 20-second ready countdown and its 12-second lock cutoff. The playing room supplies the game ID. The client requests a short-lived match ticket over authenticated REST, then opens WSS with the last applied event cursor.
+2. A matchmade room gives humans 20 seconds to accept. The server requeues ready solo players and wholly ready parties if a ready check expires. When all humans accept, the room renders a separate 20-second start countdown and its 12-second lock cutoff. The playing room supplies the game ID. The client opens WSS with a short-lived authenticated match ticket.
 3. A snapshot with `prepare_until_ms` gives each player 20 seconds to sort their private hand. A 45-second human turn starts after setup. The live table uses the server clock and enables only the current player's legal cards. On reconnect, the latest snapshot restores the table and allows retransmission of an unacknowledged command using the same request UUID.
 4. Explicit leave requests hand the seat to a bot after the backend acknowledges. The socket closes when the live table unmounts.
 
 Live event batches feed a bounded presentation queue, which displays plays, pile pickups, escapes, and timeouts in sequence. Captions remain readable while the optional audio queue uses commentary clips when available and device speech as a fallback. Card sounds and commentary run independently of the server turn clock.
+
+A per-tab marker restores the online route after a refresh, then the server resolves the player's current room. The browser saves custom ordering only for the player's most recent match and saves commentary preference per player. When a browser requires a new interaction for audio, the next table click or **Resume commentary** enables playback.
 
 Browser live play depends on a backend implementation of `POST /api/v1/games/{id}/ws-ticket` returning `{ "ticket": "..." }`. The frontend offers `donke.v1` and `ticket.<value>` as WebSocket subprotocols. Connect and reconnect still require end-to-end verification with the deployed backend.
 

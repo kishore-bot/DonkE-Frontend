@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { me, signIn } from '../../auth/api/auth';
 import { GoogleSignIn } from '../../auth/components/GoogleSignIn';
@@ -13,7 +14,7 @@ export function Online({ theme, active, session, setSession, onMatchActive }: {
   theme: ThemeId; active: boolean; session?: Session; setSession: (session?: Session) => void; onMatchActive: (active: boolean) => void;
 }) {
   const lobby = useLobby(session, active);
-  const { queue, room, game, error, act, exitGame } = lobby;
+  const { queue, room, game, error, notice, act, exitGame } = lobby;
   useEffect(() => {
     onMatchActive(active && Boolean(session && game));
     return () => onMatchActive(false);
@@ -41,7 +42,7 @@ export function Online({ theme, active, session, setSession, onMatchActive }: {
         : queued ? <QueuedPanel lobby={lobby} token={token} />
         : <LobbyMenu lobby={lobby} token={token} setSession={setSession} />}
     </div>
+    {notice && <p className="notice" role="status">{notice}</p>}
     {error && <p className="error" role="alert">{error}</p>}
   </>;
 }
-import { useEffect } from 'react';

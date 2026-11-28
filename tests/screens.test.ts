@@ -42,6 +42,7 @@ function open({ path = '/', signedIn = false, overrides = [] as [RegExp, unknown
   const backend = fakeBackend(overrides, preparing);
   visit(path);
   localStorage.clear();
+  sessionStorage.clear();
   if (signedIn) localStorage.setItem('donke.session', JSON.stringify({ access_token: 'a', refresh_token: 'r', player: me }));
   document.body.innerHTML = '<div id="root"></div>';
   root = createRoot(document.getElementById('root')!);
@@ -202,6 +203,49 @@ describe('signed-in player', () => {
     await see('Pal played Two of Hearts');
     await see('Pal cut. You picked up');
     await see('Pal escaped.');
+  });
+
+  test('resumes the live match and restores card order and commentary after a refresh', async () => {
+    const backend = open({ signedIn: true, preparing: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
+    await click('Enter lobby');
+    await see('Arrange your hand');
+    const sort = document.querySelector('select')!;
+    sort.value = 'custom';
+    sort.dispatchEvent(new Event('change', { bubbles: true }));
+    await click('Ace of Spades');
+    await click('Move left');
+    await click('Commentary off');
+    await see('Commentary on');
+
+    root.unmount();
+    root = createRoot(document.getElementById('root')!);
+    root.render(createElement(App));
+    await see('Arrange your hand');
+    expect(document.querySelector('select')?.value).toBe('custom');
+    expect(document.querySelector('[aria-label="Your hand"] button')?.getAttribute('aria-label')).toBe('Ace of Spades');
+    await see('Resume commentary');
+    await click('Resume commentary');
+    await see('Commentary on');
+    expect(backend.calls.filter(call => call.startsWith('WS /api/v1/games/g9/ws')).length).toBe(2);
+  });
+
+  test('shows the acceptance cutoff and continues searching when the server requeues the player', async () => {
+    let closed = false;
+    const now = Date.now();
+    open({ signedIn: true, overrides: [
+      [/^GET \/matchmaking\/status$/, () => closed ? { status: 'queued' } : { status: 'matched', room_id: 'accept' }],
+      [/^GET \/rooms\/accept$/, () => closed
+        ? Response.json({ error: { code: 'room_not_found', message: 'Room not found' } }, { status: 404 })
+        : { id: 'accept', host_id: me.id, status: 'waiting', mode: 'classic', capacity: 4,
+          accept_until_ms: now + 20000, server_now_ms: now,
+          seats: [{ player_id: me.id, display_name: me.display_name, ready: true, bot: false }] }],
+    ] });
+    await click('Enter lobby');
+    await see('Accept before time runs out');
+    expect(document.querySelector('[aria-label="Seconds left to accept"]')).not.toBeNull();
+    closed = true;
+    await see('You’re back in matchmaking.');
+    await see('Finding a match…');
   });
 
   test('speaks a live Strike when the commentary clip is unavailable', async () => {
