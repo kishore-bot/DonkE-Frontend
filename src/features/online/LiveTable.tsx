@@ -4,6 +4,7 @@ import { OnlineResult } from './OnlineResult';
 import { MatchTable } from '../table/MatchTable';
 import { Narrate } from '../commentary/Narrate';
 import { openSocket, type Frame, type Sync } from './api';
+import { ApiError } from '../../shared/http';
 import { cardKey, type Card, type MatchEvent, type Move } from '../../domain/match';
 import type { ThemeId } from '../../shared/themes';
 
@@ -20,6 +21,12 @@ export function LiveTable({ id, token, playerId, theme, onExit }: {
   const cursor = useRef(0);
   const socket = useRef<WebSocket>(null);
   const command = useRef<Move | null>(null);
+  // Commands sent on the current socket, oldest first. The server answers each
+  // in order, so an error frame belongs to the oldest one.
+  const outstanding = useRef<('play' | 'leave')[]>([]);
+  // A refreshed token is used for the next ticket without tearing down the open socket.
+  const currentToken = useRef(token);
+  useEffect(() => { currentToken.current = token; }, [token]);
 
   useEffect(() => {
     let stopped = false;
@@ -29,9 +36,10 @@ export function LiveTable({ id, token, playerId, theme, onExit }: {
     async function connect() {
       setConnected(false);
       try {
-        connection = await openSocket(token, id, cursor.current);
+        connection = await openSocket(currentToken.current, id, cursor.current);
         if (stopped) { connection.close(); return; }
         socket.current = connection;
+        outstanding.current = [];
         let restored = false;
         connection.onmessage = ({ data }) => {
           let frame: Frame;
@@ -45,6 +53,7 @@ export function LiveTable({ id, token, playerId, theme, onExit }: {
               setError('');
               delay = 700;
               if (!restored && command.current && connection?.readyState === WebSocket.OPEN) {
+                outstanding.current.push('play');
                 connection.send(JSON.stringify({ action: 'play_card', ...command.current }));
               }
               restored = true;
@@ -55,6 +64,7 @@ export function LiveTable({ id, token, playerId, theme, onExit }: {
               setMoment(frame.events.findLast(event => ['vettu', 'player_escaped', 'game_finished'].includes(event.event)));
               break;
             case 'ack':
+              outstanding.current.shift();
               if (frame.request_id === command.current?.request_id) {
                 command.current = null;
                 setPending(false);
@@ -62,8 +72,11 @@ export function LiveTable({ id, token, playerId, theme, onExit }: {
               }
               break;
             case 'error':
-              command.current = null;
-              setPending(false);
+              // A failed leave keeps the move that is still waiting for its ack.
+              if (outstanding.current.shift() !== 'leave') {
+                command.current = null;
+                setPending(false);
+              }
               setError(frame.code.replaceAll('_', ' '));
               break;
           }
@@ -78,8 +91,15 @@ export function LiveTable({ id, token, playerId, theme, onExit }: {
           retry = window.setTimeout(() => void connect(), delay);
           delay = Math.min(delay * 2, 6000);
         };
-      } catch {
-        if (!stopped) setError('Could not obtain a browser match ticket. Check that the server supports browser play.');
+      } catch (failure) {
+        if (stopped) return;
+        const status = failure instanceof ApiError ? failure.status : 0;
+        if (status === 401) { setError('Your session ended. Sign in again to rejoin the match.'); return; }
+        if (status === 404) { setError('This match is no longer available.'); return; }
+        // Network errors, rate limits and server errors are temporary: keep retrying.
+        setError(status === 429 ? 'Too many reconnect attempts. Retrying shortly…' : 'Could not reach the match server. Retrying…');
+        retry = window.setTimeout(() => void connect(), status === 429 ? Math.max(delay, 10_000) : delay);
+        delay = Math.min(delay * 2, 6000);
       }
     }
     void connect();
@@ -89,12 +109,13 @@ export function LiveTable({ id, token, playerId, theme, onExit }: {
       connection?.close();
       socket.current = null;
     };
-  }, [id, token, attempt]);
+  }, [id, attempt]);
 
   function submit() {
     if (!state || !selected || command.current || socket.current?.readyState !== WebSocket.OPEN) return;
     command.current = { card: selected, request_id: crypto.randomUUID(), expected_version: state.version };
     setPending(true);
+    outstanding.current.push('play');
     socket.current.send(JSON.stringify({ action: 'play_card', ...command.current }));
   }
 
@@ -106,6 +127,7 @@ export function LiveTable({ id, token, playerId, theme, onExit }: {
       try { if (JSON.parse(data).type === 'left') { active.removeEventListener('message', confirmLeft); onExit(); } }
       catch { /* Ignore unrelated frames while waiting for confirmation. */ }
     });
+    outstanding.current.push('leave');
     active.send(JSON.stringify({ action: 'leave' }));
   }
 
