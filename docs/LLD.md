@@ -55,6 +55,8 @@ Run `bun install --frozen-lockfile`, then `bun run typecheck`, `bun run test` an
 
 ## Hosting and public files
 
+The local Podman image installs the locked dependencies with Bun and runs Vite on port 5173 with Node.js available for its tooling. Compose defaults to host loopback and mounts the source and public assets for local edits. Windows can use a loopback forward to the WSL interface when NAT requires it. The Vite proxy reaches the separately published backend through `host.containers.internal:8000` by default. [Podman setup](../README.md#podman)
+
 Every file under `public/` is addressed through [`shared/helpers/asset.ts`](../src/shared/helpers/asset.ts), which prefixes Vite's base path. Set `DONKE_BASE_PATH` (for example `/donke/`) to serve the site from a subfolder. `/api` requests and the match socket stay at the root of the origin, so the host forwards them there. Invite paths are read below the base and at the root. Published season media comes from the backend's `/api/v1/story/media/` route and is not affected.
 
 New room share links use the public origin and invite query returned by the API. When the frontend is hosted under a subfolder, it sets the share link path to that subfolder. To keep previously shared root invites and legacy `/join/<code>` links working on a subfolder-only deployment, route them to the app and preserve the invite code.

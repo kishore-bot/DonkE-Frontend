@@ -17,6 +17,31 @@ DonkE brings Kazhutha, Kerala’s card game, to an animated anime-style table in
 
 ## Local setup
 
+### Podman
+
+From `DonkE-Frontend`, run with Podman and a Compose provider installed. On Windows, use the same WSL distribution as the backend stack.
+
+```sh
+podman compose up --build
+```
+
+Open [the frontend](http://localhost:5173). The container includes Bun and Node.js. Vite watches the mounted source and public assets. Rebuild when the lockfile, Vite config, or other files copied into the image change.
+
+If Windows cannot reach the WSL localhost port in NAT mode, find the WSL IPv4 address with `ip -4 addr show eth0`. Start Compose in WSL with `DONKE_FRONTEND_BIND=<WSL-IP> podman compose up -d`. From an elevated PowerShell, forward only Windows loopback to that address using `netsh interface portproxy add v4tov4 listenaddress=127.0.0.1 listenport=5173 connectaddress=<WSL-IP> connectport=5173`. Update the address if WSL changes it. Remove the forwarding rule with `netsh interface portproxy delete v4tov4 listenaddress=127.0.0.1 listenport=5173`.
+
+The sample replay works with the frontend alone. For practice, story, or online play, start the backend separately with its API published on port 8000. The frontend container forwards `/api` HTTP and WebSocket requests to `http://host.containers.internal:8000`. Set `DONKE_API_PROXY` to another URL if the backend is elsewhere. Set `VITE_GOOGLE_CLIENT_ID` for Google sign-in and `DONKE_BASE_PATH` for a subfolder. Export these values in the shell or put them in an optional `.env.podman` file and run `podman compose --env-file .env.podman up --build`.
+
+```sh
+podman compose run --rm frontend bun run typecheck
+podman compose run --rm frontend bun run test
+podman compose run --rm frontend bun run build
+podman compose down
+```
+
+The last build command checks the production bundle inside the container. For deployment, use the static-hosting workflow below. [Podman Compose documentation](https://docs.podman.io/en/latest/markdown/podman-compose.1.html)
+
+### Bun on the host
+
 Install Bun and put Node.js 22.12 or newer on your PATH. This setup was verified with Bun 1.4.5 and Node.js 22.22.
 
 ```sh
