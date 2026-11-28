@@ -15,10 +15,6 @@ export const TABLE_THEMES = {
     textMuted: '#9898A6',
     glassBg: 'rgba(22, 22, 30, 0.72)',
     glassBorder: 'rgba(255, 255, 255, 0.14)',
-    heroTitle: 'CRIMSON STRIKE',
-    heroBadge: 'KALARI · IRON STANCE',
-    manaLabel: 'FOCUS (9,850)',
-    strikeLabel: 'STRIKE',
   },
   monsoon_night: {
     id: 'monsoon_night',
@@ -36,10 +32,6 @@ export const TABLE_THEMES = {
     textMuted: '#94A3B8',
     glassBg: 'rgba(18, 20, 36, 0.74)',
     glassBorder: 'rgba(139, 92, 246, 0.25)',
-    heroTitle: 'THUNDERTIDE STRIKE',
-    heroBadge: 'MONSOON · STORM TIDE',
-    manaLabel: 'STORM CHARGE (12,400)',
-    strikeLabel: 'TIDE STRIKE',
   },
   temple_lamp: {
     id: 'temple_lamp',
@@ -57,10 +49,6 @@ export const TABLE_THEMES = {
     textMuted: '#A8A29E',
     glassBg: 'rgba(28, 19, 16, 0.74)',
     glassBorder: 'rgba(251, 191, 36, 0.22)',
-    heroTitle: 'LAMPLIGHT STRIKE',
-    heroBadge: 'NILAVILAKKU · FESTIVAL FIRE',
-    manaLabel: 'FLAME FOCUS (MAX)',
-    strikeLabel: 'FLAME STRIKE',
   },
 };
 

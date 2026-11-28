@@ -51,12 +51,18 @@ export function useLobby(session: Session | undefined, active: boolean) {
       throw failure;
     });
     function applyRoom(next: Room) {
-      rememberRoom(next.status === 'finished' || (next.game_id && next.game_id === exitedGame) ? undefined : next);
-      if (next.status === 'finished') clearLiveMatch(auth.player.id);
-      if (next.status === 'playing' && next.game_id && next.game_id !== exitedGame) {
+      if (next.status === 'finished' || (next.game_id && next.game_id === exitedGame)) {
+        rememberRoom(undefined);
+        setQueue({ status: 'idle' });
+        clearLiveMatch(auth.player.id);
+        return false;
+      }
+      rememberRoom(next);
+      if (next.status === 'playing' && next.game_id) {
         rememberLiveMatch(auth.player.id);
         setGame(next.game_id);
       }
+      return true;
     }
     async function poll() {
       try {
@@ -70,7 +76,6 @@ export function useLobby(session: Session | undefined, active: boolean) {
         }
         const next = await getQueue(auth.access_token);
         if (stopped || operating.current) return;
-        setQueue(next);
         if (roomId) {
           setRoom(undefined);
           setError('');
@@ -79,8 +84,10 @@ export function useLobby(session: Session | undefined, active: boolean) {
         }
         if (next.room_id) {
           const assigned = await readRoom(next.room_id);
-          if (!stopped && !operating.current && assigned) applyRoom(assigned);
+          if (stopped || operating.current) return;
+          if (!assigned || applyRoom(assigned)) setQueue(next);
         } else {
+          setQueue(next);
           clearLiveMatch(auth.player.id);
         }
       } catch (failure) {

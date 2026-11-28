@@ -43,7 +43,10 @@ export function SeasonPanel({ session, onStory }: {
     <button type="button" onClick={() => setAttempt(value => value + 1)}>Retry</button>
   </section>;
   if (manifest === undefined) return <p className="season-panel" role="status">Loading season…</p>;
-  if (manifest === null || Date.parse(manifest.ends_at) <= Date.now()) return null;
+  if (manifest === null || Date.parse(manifest.ends_at) <= Date.now()) return <section className="season-panel">
+    <h2>Seasonal chapters</h2>
+    <p>No seasonal campaign is active. You can still train in the prologue.</p>
+  </section>;
 
   return <section className="season-panel" aria-labelledby="season-heading">
     <p className="season-window">Ends {schedule.format(new Date(manifest.ends_at))} UTC</p>

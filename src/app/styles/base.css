@@ -29,6 +29,7 @@ small{display:block}
 .face{display:grid;place-items:center;min-width:2.65rem;min-height:3.9rem;padding:.2rem .35rem;color:#20202a;background:#fcf2de;border-radius:7px;font-weight:800}
 .face strong{font-size:1.5rem;line-height:1}
 .face.red{color:#a51c31}
+.card-index-end{display:none}
 .actions .primary{flex:1}
 .error{margin-top:.7rem;color:#ffb6b6}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}

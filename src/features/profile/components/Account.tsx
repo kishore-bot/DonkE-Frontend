@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useApiAction } from '../../../shared/hooks/useApiAction';
+import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
 import { ApiError } from '../../../shared/api/http';
 import { logout, me } from '../../auth/api/auth';
 import type { Session } from '../../auth/types';
@@ -11,11 +12,13 @@ export function Account({ session, setSession, signIn }: {
   const [copied, setCopied] = useState(false);
   const [copyHint, setCopyHint] = useState('');
   const playerId = useRef<HTMLInputElement>(null);
+  const name = session?.player.display_name ?? 'Guest';
 
   return <section className="panel">
-    <h2>{session?.player.display_name ?? 'Guest'}</h2>
+    <div className="account-identity"><CloverAvatar name={name} player />
+      <div><h2>{name}</h2><p>{session ? session.player.mmr + ' MMR' : 'Guest profile'}</p></div>
+    </div>
     {session ? <>
-      <p>{session.player.mmr} MMR</p>
       <label>Player ID<input ref={playerId} readOnly value={session.player.id} onFocus={event => event.target.select()} /></label>
       <div className="player-actions">
         <button disabled={busy} onClick={() => void run(async () => {
@@ -40,7 +43,7 @@ export function Account({ session, setSession, signIn }: {
         })}>Sign out</button>
       </div>
       {copyHint && <p role="status">{copyHint}</p>}
-    </> : <button onClick={signIn}>Sign in</button>}
+    </> : <button className="primary" onClick={signIn}>Sign in</button>}
     {error && <p className="error" role="alert">{error}</p>}
   </section>;
 }

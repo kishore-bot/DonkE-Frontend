@@ -3,7 +3,7 @@ import type { Card, Move } from '../../../domain/match';
 import { ApiError } from '../../../shared/api/http';
 import { requestId } from '../../../shared/helpers/requestId';
 import { openSocket } from '../api/match';
-import type { Frame, Sync } from '../types';
+import type { Frame, Sync, TableFeedEntry, TableSocialCommand } from '../types';
 import { useMatchEvents } from './useMatchEvents';
 
 const moveErrors: Record<string, string> = {
@@ -27,13 +27,16 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
   const [connected, setConnected] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const [socialError, setSocialError] = useState('');
+  const [feed, setFeed] = useState<TableFeedEntry[]>([]);
   const [attempt, setAttempt] = useState(0);
   const cursor = useRef(0);
   const socket = useRef<WebSocket>(null);
   const command = useRef<Move | null>(null);
   // Commands sent on the current socket, oldest first. The server answers each
   // in order, so an error frame belongs to the oldest one.
-  const outstanding = useRef<('play' | 'leave')[]>([]);
+  const outstanding = useRef<('play' | 'leave' | 'social')[]>([]);
+  const socialReply = useRef<{ failed: boolean; resolve: (sent: boolean) => void }>(null);
   // A refreshed token is used for the next ticket without tearing down the open socket.
   const currentToken = useRef(token);
   useEffect(() => { currentToken.current = token; }, [token]);
@@ -85,10 +88,31 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
                 setError('');
               }
               break;
+            case 'feed':
+              if (typeof frame.id === 'string' && Number.isInteger(frame.seat) && frame.seat >= 0 && frame.seat < 5
+                && (frame.kind === 'chat' || frame.kind === 'emote') && typeof frame.value === 'string') {
+                setFeed(previous => previous.some(item => item.id === frame.id) ? previous : [...previous.slice(-29), frame]);
+              }
+              break;
+            case 'pong':
+              if (outstanding.current[0] === 'social') {
+                outstanding.current.shift();
+                const reply = socialReply.current;
+                socialReply.current = null;
+                reply?.resolve(!reply.failed);
+              }
+              break;
             case 'left':
               returnToLobby();
               break;
             case 'error':
+              if (outstanding.current[0] === 'social') {
+                if (socialReply.current) socialReply.current.failed = true;
+                setSocialError(frame.code === 'chat_muted' ? 'Chat is muted for your account.'
+                  : frame.code === 'rate_limited' ? 'Give the table a moment before sending again.'
+                  : 'The table could not send that. Please try again.');
+                break;
+              }
               // A failed leave keeps the move that is still waiting for its ack.
               if (outstanding.current.shift() !== 'leave') {
                 command.current = null;
@@ -101,6 +125,11 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
         connection.onclose = ({ code }) => {
           setConnected(false);
           if (stopped) return;
+          if (socialReply.current) {
+            socialReply.current.resolve(false);
+            socialReply.current = null;
+            setSocialError('Connection lost. Check the feed before sending again.');
+          }
           if (code === 4404) { returnToLobby(); return; }
           if (code === 1000 || code === 4401 || code === 4409) {
             setError('The live connection ended. Reconnect or return to the lobby.');
@@ -126,6 +155,8 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
       window.clearTimeout(retry);
       connection?.close();
       socket.current = null;
+      socialReply.current?.resolve(false);
+      socialReply.current = null;
     };
   }, [id, attempt, receive, restore]);
 
@@ -151,5 +182,19 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
 
   const reconnect = () => setAttempt(attempt + 1);
 
-  return { state, selected, setSelected, current, caption, clockOffset, connected, pending, error, submit, leave, reconnect };
+  function sendSocial(command: TableSocialCommand) {
+    const connection = socket.current;
+    if (!connection || connection.readyState !== WebSocket.OPEN || socialReply.current) return Promise.resolve(false);
+    setSocialError('');
+    // Social commands echo feed entries without an acknowledgement. The
+    // server handles frames in order, so this ping marks that command's end.
+    return new Promise<boolean>(resolve => {
+      socialReply.current = { failed: false, resolve };
+      outstanding.current.push('social');
+      connection.send(JSON.stringify(command));
+      connection.send(JSON.stringify({ action: 'ping' }));
+    });
+  }
+
+  return { state, selected, setSelected, current, caption, clockOffset, connected, pending, error, submit, leave, reconnect, feed, socialError, sendSocial };
 }

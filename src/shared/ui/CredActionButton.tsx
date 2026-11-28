@@ -18,7 +18,7 @@ export function CredActionButton({
   rightIcon?: string;
 }) {
   return (
-    <ExpressivePressable onPress={onPress} disabled={disabled}>
+    <ExpressivePressable onPress={onPress} disabled={disabled} feedback={primary ? 'confirm' : undefined}>
       <LinearGradient
         colors={primary ? [theme.accent, '#7F121D'] : [theme.bgElevated, theme.bgRecessed]}
         style={[

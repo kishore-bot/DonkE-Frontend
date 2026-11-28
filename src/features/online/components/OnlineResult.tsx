@@ -1,19 +1,30 @@
+import type { View } from '../../../domain/match';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
+import { CloverHeading } from '../../../shared/ui/CloverHeading';
+import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ArchivedMatch } from '../../replay/components/ArchivedMatch';
+import { MatchPlacements } from '../../table/components/MatchPlacements';
 import { resultTitle } from '../helpers/resultTitle';
 import { useMatchResult } from '../hooks/useMatchResult';
+import type { Seat } from '../types';
 
-export function OnlineResult({ id, token, theme }: { id: string; token: string; theme: ThemeId }) {
+export function OnlineResult({ id, token, theme, view, seats, playerSeat, onExit }: {
+  id: string; token: string; theme: ThemeId; view?: View; seats?: Seat[]; playerSeat?: number; onExit?: () => void;
+}) {
   const { result, error, waiting, retry } = useMatchResult(id, token);
 
   const season = result?.admission?.season_title;
-  return <section className="panel" aria-label="Match result">
-    <h2>{result?.status === 'settled' ? resultTitle(result) : 'Match finished'}</h2>
-    {season && <p>{season}</p>}
+  const title = result?.status === 'settled' ? resultTitle(result) : 'Match finished';
+  return <section className={view ? 'match-results-body' : 'panel'} aria-label="Match result">
+    {view ? <CloverHeading title={title} description={season ?? 'Live match results'} icon="crown" art="archive" />
+      : <h2>{title}</h2>}
+    {!view && season && <p>{season}</p>}
+    {view && seats && playerSeat !== undefined && <MatchPlacements view={view} playerSeat={playerSeat}
+      seats={seats.map(seat => ({ name: seat.display_name, bot: seat.bot, forfeited: seat.forfeited }))} />}
     {result?.status === 'settled' ? <>
       {result.place !== null && <p>Escape place {result.place}</p>}
       {result.rewards && <ul className="player-list" aria-label="Settled rewards">
-        <li><span>Coins earned</span><strong>{result.rewards.coins}</strong></li>
+        <li><span><CloverIcon name="coin" /> Coins earned</span><strong>{result.rewards.coins}</strong></li>
         {result.rewards.season_points > 0 && <li><span>Season points</span><strong>{result.rewards.season_points}</strong></li>}
         {result.rewards.bank_coins > 0 && <li><span>Season bank coins</span><strong>{result.rewards.bank_coins}</strong></li>}
         {result.rewards.mmr_delta !== 0 && <li><span>Rating change</span><strong>{result.rewards.mmr_delta > 0 ? '+' : ''}{result.rewards.mmr_delta} MMR</strong></li>}
@@ -24,5 +35,6 @@ export function OnlineResult({ id, token, theme }: { id: string; token: string; 
       {!waiting && <button onClick={retry}>Retry result</button>}
     </>}
     {(result?.status === 'settled' || error) && <ArchivedMatch gameId={id} token={token} theme={theme} />}
+    {onExit && <button className="clover-button clover-primary" onClick={onExit}>Return to lobby</button>}
   </section>;
 }

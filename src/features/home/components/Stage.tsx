@@ -6,12 +6,12 @@ import { themes, type ThemeId } from '../../../shared/theme/sceneThemes';
 
 const StageScene = lazy(() => import('./StageScene'));
 
-export default function Stage({ theme, action = false, signature = 0, hero = false, modelUrl, fallbackModel, motion }: {
-  theme: ThemeId; action?: boolean; signature?: number; hero?: boolean; modelUrl?: string; fallbackModel?: string; motion?: StageMotion;
+export default function Stage({ theme, action = false, signature = 0, hero = false, modelUrl, fallbackModel, motion, fallbackMark = '♠' }: {
+  theme: ThemeId; action?: boolean; signature?: number; hero?: boolean; modelUrl?: string; fallbackModel?: string; motion?: StageMotion; fallbackMark?: string;
 }) {
   const { accent, model } = themes[theme];
   const { target, visible } = useSceneVisibility();
-  const fallback = <div className="stage-fallback">♠</div>;
+  const fallback = <div className="stage-fallback">{fallbackMark}</div>;
   return <div ref={target} className={'stage' + (hero ? ' hero' : '')} aria-hidden="true">
     {visible ? <SceneBoundary key={theme} fallback={fallback}>
       <Suspense fallback={fallback}>

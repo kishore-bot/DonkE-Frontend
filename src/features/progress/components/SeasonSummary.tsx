@@ -1,3 +1,4 @@
+import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { claim, loadBoard } from '../api/progress';
 import { seasonRewards, starCount } from '../helpers/rewards';
 import type { Season, Standing } from '../types';
@@ -9,7 +10,7 @@ export function SeasonSummary({ token, playerId, season, board, setBoard, busy, 
 }) {
   const rewards = seasonRewards(season);
   return <section className="panel">
-    <h2>{season?.season.theme ?? 'Season'}</h2>
+    <h2><CloverIcon name="crest" />{season?.season.theme ?? 'Season'}</h2>
     {season ? <>
       <p>{season.points} points · {starCount(season.stars)}</p>
       <button disabled={busy} onClick={() => void run(async () => setBoard(await loadBoard(token, season.season.id)))}>View leaderboard</button>

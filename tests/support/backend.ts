@@ -138,6 +138,17 @@ export function fakeBackend(overrides: Route[] = [], preparing = false) {
     send(text: string) {
       calls.push('WS send ' + text);
       const message = JSON.parse(text);
+      if (message.action === 'ping') {
+        setTimeout(() => this.push({ type: 'pong' }), 8);
+        return;
+      }
+      if (message.action === 'chat' || message.action === 'emote') {
+        setTimeout(() => this.push({
+          type: 'feed', id: String(calls.length), seat: 0,
+          kind: message.action, value: message.text ?? message.emote,
+        }), 5);
+        return;
+      }
       setTimeout(() => this.push(message.action === 'leave'
         ? { type: 'left' }
         : { type: 'ack', request_id: message.request_id, version: 2, sequence: 2 }), 5);

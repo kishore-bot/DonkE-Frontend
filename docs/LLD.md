@@ -25,7 +25,7 @@ Imports name the file that defines the symbol; there are no barrel `index` files
 
 ## Practice lifecycle
 
-1. Setup passes seat count and difficulty to the app. The practice hook creates the session and stores its ID, bearer token, snapshot, and events.
+1. The illustrated setup offers two to five seats and three difficulty levels. It passes the selection to the app. The practice hook creates the session and stores its ID, bearer token, snapshot, and events.
 2. The table enables only cards in the latest `legal_moves`. On click, the hook submits the selected card, the last snapshot version, and a request UUID. An in-flight flag prevents duplicate submissions.
 3. Success replaces the view and event batch. If the response is lost, **Retry move** sends the stored command unchanged. **Refresh table** fetches the authoritative snapshot and clears the pending selection.
 4. A terminal outcome displays the result and offers a new session using the current setup.
@@ -39,6 +39,8 @@ Imports name the file that defines the symbol; there are no barrel `index` files
 
 Practice and story keep the hand controls outside the scrolling playfield. The Events panel scrolls independently. Both move transports generate API-compatible request UUIDs on HTTPS, localhost, and development HTTP addresses.
 
+The arena art and character portraits live under `public/art/`. The arena seats and card face are shared by practice and live tables. The relative live-seat portrait remains stable as the turn changes. Chat and emotes share the live connection with moves. The server echoes accepted activity as feed entries and answers a subsequent ping, so the client can keep social failures separate from pending card submissions. It keeps the last 30 entries and deduplicates by stream ID after reconnecting.
+
 Live event batches feed a bounded presentation queue, which displays plays, pile pickups, escapes, and timeouts in sequence. Captions remain readable while the optional audio queue uses commentary clips when available and device speech as a fallback. Card sounds and commentary run independently of the server turn clock.
 
 A per-tab marker restores the online route after a refresh, then the server resolves the player's current room. The browser saves custom ordering only for the player's most recent match and saves commentary preference per player. When a browser requires a new interaction for audio, the next table click or **Resume commentary** enables playback.
@@ -46,6 +48,12 @@ A per-tab marker restores the online route after a refresh, then the server reso
 Browser live play depends on a backend implementation of `POST /api/v1/games/{id}/ws-ticket` returning `{ "ticket": "..." }`. The frontend offers `donke.v1` and `ticket.<value>` as WebSocket subprotocols. Connect and reconnect still require end-to-end verification with the deployed backend.
 
 The online result also offers participant-only archived replay and decision analysis. The replay feature flattens public event batches in server order and reuses the sample player. A missing archive can be retried after settlement.
+
+## Illustrated game controls
+
+`clover.css` defines the shared game controls and portrait layouts. `CloverHeading`, `CloverIcon`, `CloverAvatar` and `CloverSegments` keep text, actions and decorative art separate. The icon uses one cell of `public/art/clover-icons.png` with an accessible text label supplied by its control. Practice and live results share `MatchPlacements`, which orders escapes from the final snapshot and marks forfeits and remaining hands from the recorded outcome. Live hand preparation switches to labeled sort buttons while preserving the same hand and ordering state through the first turn. The replay speed changes only its playback timer. Coach, Progress and Friends group their existing features into selectable sections.
+
+The built-in image generator produced the [icon atlas](../public/art/clover-icons.png) using the owner's Showcase 6 and Grimoire Trials Showcase 3 as style references. The prompt asked for a transparent, evenly spaced 4 × 4 atlas of beveled fantasy gold symbols with no text, characters, or outer frames. Its rows are clover, book, bull crest and paired clovers. The next rows are robe, spade, wind-ring play and crossed blades, followed by chat, emote, lamp and lock, then crown, fanned cards, clock and coin. The frontend packs the result into a 640 × 640 transparent PNG.
 
 ## Signed-in player tabs
 
@@ -71,7 +79,9 @@ Character cues and published models are stored with the pack, character and mome
 
 ## Seasonal feature
 
-`features/season/schemas/season.ts` validates the public manifest and character choice response. Preview models must be GLBs served under the website's `/models/` directory. `SeasonPanel.tsx` owns the loading, retry and expiry states and refreshes while Home is open. The roster resets when its season or player changes. Guests can choose a character for the current preview. Signed-in selections persist through the season character API. Opening a preview lazy-loads the existing Stage with the manifest's model URL. Stage uses the same visibility and reduced-motion handling as the hero.
+`features/season/schemas/season.ts` validates the public manifest and character choice response. Preview models must be GLBs served under the website's `/models/` directory. `SeasonPanel.tsx` owns the loading, retry and expiry states and refreshes while the story hub is open. The roster resets when its season or player changes. Guests can choose a character for the current preview. Signed-in selections persist through the season character API. Both the roster and relic showcase lazy-load the existing Stage, which honors visibility and reduced-motion preferences.
+
+The home and story hub use the shared pressable for spring-style release and optional vibration on supported devices. Both effects honor reduced motion. The story hub loads relics through the same root-aware asset resolver as seasonal characters. The prologue uses the normal practice move transport and its own story introduction and ending.
 
 ## Story table and settlement
 
