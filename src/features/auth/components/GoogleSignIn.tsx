@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CloverHeading } from '../../../shared/ui/CloverHeading';
 
 type Identity = {
   initialize(config: { client_id: string; callback: (answer: { credential: string }) => void }): void;
@@ -6,33 +7,52 @@ type Identity = {
 };
 type GoogleWindow = Window & { google?: { accounts: { id: Identity } } };
 
-export function GoogleSignIn({ onCredential }: { onCredential: (token: string) => void }) {
+export function GoogleSignIn({ onCredential, onPractice }: { onCredential: (token: string) => void; onPractice: () => void }) {
   const node = useRef<HTMLDivElement>(null);
   const callback = useRef(onCredential);
   useEffect(() => { callback.current = onCredential; }, [onCredential]);
-  const [error, setError] = useState('');
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   useEffect(() => {
     if (!clientId) return;
     const browser = window as GoogleWindow;
     const render = () => {
-      if (!node.current || !browser.google) return;
-      browser.google.accounts.id.initialize({ client_id: clientId, callback: response => callback.current(response.credential) });
-      browser.google.accounts.id.renderButton(node.current, { theme: 'filled_black', size: 'large' });
+      const identity = browser.google?.accounts.id;
+      if (!node.current || !identity) { setState('failed'); return; }
+      try {
+        identity.initialize({ client_id: clientId, callback: response => callback.current(response.credential) });
+        identity.renderButton(node.current, { theme: 'outline', size: 'large' });
+        setState('ready');
+      } catch { setState('failed'); }
     };
     if (browser.google) { render(); return; }
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
-    script.onload = render;
-    script.onerror = () => setError('Google sign-in could not load.');
+    const timeout = window.setTimeout(() => setState('failed'), 10000);
+    script.onload = () => { window.clearTimeout(timeout); render(); };
+    script.onerror = () => { window.clearTimeout(timeout); setState('failed'); };
     document.head.append(script);
-    return () => { script.onload = null; script.onerror = null; script.remove(); };
-  }, [clientId]);
-  return <section className="panel">
-    <h1>Play online</h1>
+    return () => {
+      window.clearTimeout(timeout);
+      script.onload = null;
+      script.onerror = null;
+      script.remove();
+    };
+  }, [clientId, attempt]);
+  return <section className="online-auth">
+    <CloverHeading title="Play online" icon="spade" art="asta" />
     <p>{clientId ? 'Sign in to join a room or find a match.' : 'Online sign-in needs a Google client ID for this site.'}</p>
-    <div ref={node} />
-    {error && <p role="alert">{error}</p>}
+    <div className="google-sign-in" ref={node} />
+    {clientId && state === 'loading' && <p role="status">Loading Google sign-in…</p>}
+    {clientId && state === 'failed' && <>
+      <p role="alert">Google sign-in could not load.</p>
+      <button type="button" className="clover-button clover-primary" onClick={() => {
+        setState('loading');
+        setAttempt(value => value + 1);
+      }}>Retry sign-in</button>
+    </>}
+    <button type="button" className="clover-button" onClick={onPractice}>Practice as guest</button>
   </section>;
 }

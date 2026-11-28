@@ -1,32 +1,18 @@
-import type { TableTheme } from '../../shared/theme/tableThemes';
-import { Block } from '../../shared/ui/Block';
 import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
-import { Text } from '../../shared/ui/Text';
-import { styles } from '../styles/styles';
+import { asset } from '../../shared/helpers/asset';
+import { CloverIcon } from '../../shared/ui/CloverIcon';
 
-export function AppHeader({ theme, showBack, onHome, onProfile }: {
-  theme: TableTheme; showBack: boolean; onHome: () => void; onProfile: () => void;
+export function AppHeader({ showBack, playerName, onHome, onProfile }: {
+  showBack: boolean; playerName?: string; onHome: () => void; onProfile: () => void;
 }) {
-  return (
-    <Block style={styles.topHeader}>
-      <Block style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        {showBack && (
-          <ExpressivePressable onPress={onHome}>
-            <Block style={[styles.backChip, { backgroundColor: theme.bgElevated, borderColor: theme.glassBorder }]}>
-              <Text style={{ color: theme.textPrimary, fontWeight: '800' }}>← Home</Text>
-            </Block>
-          </ExpressivePressable>
-        )}
-        <Text style={[styles.brandTitle, { color: theme.textPrimary }]}>
-          Donk<Text style={{ color: theme.accent }}>E</Text>
-        </Text>
-      </Block>
-
-      <ExpressivePressable onPress={onProfile}>
-        <Block style={[styles.mmrPill, { backgroundColor: theme.bgElevated, borderColor: theme.glassBorder }]}>
-          <Text style={[styles.mmrText, { color: theme.secondary }]}>Profile</Text>
-        </Block>
-      </ExpressivePressable>
-    </Block>
-  );
+  return <header className="realm-header">
+    <div className="realm-brand-group">
+      {showBack && <ExpressivePressable className="realm-header-back" label="Home" feedback="tap" onPress={onHome}>‹</ExpressivePressable>}
+      <span className="realm-brand"><CloverIcon name="spade" /> DonKE</span>
+    </div>
+    <ExpressivePressable className="realm-profile" label="Profile" feedback="tap" onPress={onProfile}>
+      <img className="realm-profile-glyph" alt="" src={asset('/art/clover-avatar.webp')} />
+      <span>{playerName ?? 'Guest'}<small>{playerName ? 'Profile' : 'Player profile'}</small></span>
+    </ExpressivePressable>
+  </header>;
 }

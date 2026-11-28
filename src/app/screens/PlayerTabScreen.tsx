@@ -3,10 +3,17 @@ import { Coach } from '../../features/coach/components/Coach';
 import { Friends } from '../../features/friends/components/Friends';
 import { Progress } from '../../features/progress/components/Progress';
 import type { ThemeId } from '../../shared/theme/sceneThemes';
+import { CloverHeading } from '../../shared/ui/CloverHeading';
+import { CloverIcon, type CloverMark } from '../../shared/ui/CloverIcon';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
-import { styles } from '../styles/styles';
 
 const titles = { coach: 'Rules Coach', progress: 'Progress', friends: 'Friends & parties' };
+const marks = { coach: 'book', progress: 'crest', friends: 'friends' } satisfies Record<string, CloverMark>;
+const descriptions = {
+  coach: 'Ask about the rules and see your match insights.',
+  progress: 'Track achievements and use your earned rewards.',
+  friends: 'Add friends, accept invites and start a party.',
+};
 type PlayerTab = keyof typeof titles;
 export const isPlayerTab = (screen: string): screen is PlayerTab => Object.hasOwn(titles, screen);
 
@@ -15,13 +22,16 @@ export function PlayerTabScreen({ tab, session, sceneTheme, onOpenLobby, onHome 
   tab: PlayerTab; session?: Session; sceneTheme: ThemeId; onOpenLobby: () => void; onHome: () => void;
 }) {
   return (
-    <ScrollRegion contentStyle={styles.scrollBody}>
-      {!session ? <section className="player-feature">
-        <h1>{titles[tab]}</h1>
-        <div className="panel"><p>Sign in to use this feature.</p><button onClick={onOpenLobby}>Sign in</button></div>
+    <ScrollRegion>
+      <main className="clover-page clover-feature with-nav">
+        <CloverHeading title={titles[tab]} icon={marks[tab]} />
+        {!session ? <section className="clover-panel clover-guest">
+        <CloverIcon name="lock" /><p>{descriptions[tab]}</p>
+        <button className="primary" onClick={onOpenLobby}>Sign in</button>
       </section> : tab === 'coach' ? <Coach token={session.access_token} />
         : tab === 'progress' ? <Progress token={session.access_token} playerId={session.player.id} theme={sceneTheme} />
         : <Friends token={session.access_token} playerId={session.player.id} openLobby={onOpenLobby} openStory={onHome} />}
+      </main>
     </ScrollRegion>
   );
 }

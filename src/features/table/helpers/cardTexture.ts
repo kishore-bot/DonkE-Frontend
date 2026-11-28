@@ -9,10 +9,16 @@ export function cardTexture(played: PlayedCard) {
   canvas.height = 264;
   const ink = canvas.getContext('2d')!;
   const { card } = played;
-  ink.fillStyle = '#fff2dd';
+  const parchment = ink.createLinearGradient(0, 0, 192, 264);
+  parchment.addColorStop(0, '#fff9e9');
+  parchment.addColorStop(1, '#ecd7b8');
+  ink.fillStyle = parchment;
   ink.fillRect(0, 0, 192, 264);
+  ink.strokeStyle = '#b0976c';
+  ink.lineWidth = 3;
+  ink.strokeRect(5, 5, 182, 254);
   ink.fillStyle = isRedSuit(card.suit) ? '#a31d38' : '#201d2b';
-  ink.font = 'bold 48px sans-serif';
+  ink.font = 'bold 48px Georgia, serif';
   ink.fillText(rankLabel(card.rank), 16, 55);
   ink.font = '104px serif';
   ink.textAlign = 'center';

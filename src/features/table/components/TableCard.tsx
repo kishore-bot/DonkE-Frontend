@@ -27,5 +27,5 @@ export function TableCard({ played, offset, receiver }: { played: PlayedCard; of
     mesh.current.scale.setScalar(1 - .48 * collect);
     if (receiver === undefined ? arrive < 1 : collect < 1) invalidate();
   });
-  return <mesh ref={mesh}><planeGeometry args={[.68, .93]} /><meshBasicMaterial map={texture} /></mesh>;
+  return <mesh ref={mesh}><planeGeometry args={[.68, .93]} /><meshBasicMaterial map={texture} toneMapped={false} /></mesh>;
 }

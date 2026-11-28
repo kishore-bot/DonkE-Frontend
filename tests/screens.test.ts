@@ -71,18 +71,35 @@ describe('guest', () => {
   test('replays the bundled sample match without the backend', async () => {
     open();
     await click('Watch a sample match');
-    await see('A replay from the DonkE rules engine.');
+    await see('A replay from the DonKE rules engine.');
     await click('Next');
     await see('Event 2 of');
     await click('Strike');
     await see('picked up');
   });
 
+  test('plays the campaign prologue when no seasonal campaign is active', async () => {
+    const backend = open({ overrides: [[/^GET \/seasons\/active\/manifest$/, null]] });
+    await click('Enter story mode');
+    await see('No seasonal campaign is active.');
+    await click('Storm Grimoire');
+    await click('Play animation');
+    await click('Play prologue');
+    await see('The Gatekeeper');
+    expect(backend.called('POST /practice {"seats":2,"level":"easy"}')).toBe(true);
+    await click('Hint');
+    await click('Play card');
+    await click('View result');
+    await see('The Gatekeeper yields.');
+    await click('Story mode');
+    await see('The Grimoire Trials');
+  });
+
   test('is asked to sign in on player tabs and can switch the table theme', async () => {
     open();
     await click('Coach');
     await see('Rules Coach');
-    await see('Sign in to use this feature.');
+    await see('Ask about the rules and see your match insights.');
     await click('Profile');
     await click('Monsoon Night');
     await waitFor(() => localStorage.getItem('donke-approved-theme') === 'monsoon_night', 'saved theme');
@@ -106,6 +123,7 @@ describe('signed-in player', () => {
 
   test('plays a story duel, calls a Strike and reviews the result', async () => {
     const backend = open({ signedIn: true });
+    await click('Enter story mode');
     await see('Season One');
     await click('Play story duel');
     await see('STORY DUEL');
@@ -127,7 +145,8 @@ describe('signed-in player', () => {
     await click('Ask Coach');
     await see('A Strike sends the pile.');
     await click('Progress');
-    await see('Balance: 100 coins');
+    await see('100 coins');
+    await click('Rewards');
     await click('Claim');
     await waitFor(() => backend.called('POST /seasons/season/tiers/1/claim'), 'claim');
     await click('Friends');
@@ -152,13 +171,34 @@ describe('signed-in player', () => {
     const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
     await click('Enter lobby');
     await see('Live match');
-    expect(backend.called('WS /api/v1/games/g9/ws donke.v1,ticket.t')).toBe(true);
+    await waitFor(() => backend.called('WS /api/v1/games/g9/ws donke.v1,ticket.t'), 'live socket connection');
     await click('Ace of Spades');
     await click('Play card');
     await waitFor(() => backend.called('"action":"play_card"'), 'move sent');
     await click('Leave match');
-    await see('Match room');
+    await see('Find ranked match');
     expect(backend.called('"action":"leave"')).toBe(true);
+  });
+
+  test('shows the character and sends live chat and emotes without blocking a move', async () => {
+    const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
+    await click('Enter lobby');
+    await see('Live match');
+    await click('Character');
+    await see('Asta');
+    await click('Chat');
+    await type('input[maxlength="200"]', 'Good luck at the table');
+    await click('Send');
+    await see('Message sent.');
+    await see('Good luck at the table');
+    await click('Close');
+    await click('Emote');
+    await click('Applause');
+    await see('Emote sent.');
+    await click('Close');
+    await click('Ace of Spades');
+    await click('Play card');
+    await waitFor(() => backend.called('"action":"play_card"'), 'move after social commands');
   });
 
   test('locks the ready button from the server cutoff', async () => {
@@ -181,12 +221,9 @@ describe('signed-in player', () => {
     await click('Enter lobby');
     await see('Arrange your hand');
     const cardOrder = () => [...document.querySelectorAll('[aria-label="Your hand"] button')].map(card => card.getAttribute('aria-label'));
-    const sort = document.querySelector('select')!;
-    sort.value = 'descending';
-    sort.dispatchEvent(new Event('change', { bubbles: true }));
+    await click('Descending');
     await waitFor(() => cardOrder()[0] === 'Ace of Spades', 'descending hand');
-    sort.value = 'custom';
-    sort.dispatchEvent(new Event('change', { bubbles: true }));
+    await click('Custom');
     await click('Ace of Spades');
     await click('Move right');
     expect(cardOrder()).toEqual(['Two of Hearts', 'Ace of Spades']);
@@ -209,9 +246,7 @@ describe('signed-in player', () => {
     const backend = open({ signedIn: true, preparing: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
     await click('Enter lobby');
     await see('Arrange your hand');
-    const sort = document.querySelector('select')!;
-    sort.value = 'custom';
-    sort.dispatchEvent(new Event('change', { bubbles: true }));
+    await click('Custom');
     await click('Ace of Spades');
     await click('Move left');
     await click('Commentary off');
@@ -221,7 +256,7 @@ describe('signed-in player', () => {
     root = createRoot(document.getElementById('root')!);
     root.render(createElement(App));
     await see('Arrange your hand');
-    expect(document.querySelector('select')?.value).toBe('custom');
+    expect(document.querySelector('[aria-label="Sort hand"] [aria-pressed="true"]')?.textContent).toBe('Custom');
     expect(document.querySelector('[aria-label="Your hand"] button')?.getAttribute('aria-label')).toBe('Ace of Spades');
     await see('Resume commentary');
     await click('Resume commentary');

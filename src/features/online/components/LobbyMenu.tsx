@@ -1,3 +1,5 @@
+import { CloverIcon } from '../../../shared/ui/CloverIcon';
+import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { logout } from '../../auth/api/auth';
 import type { Session } from '../../auth/types';
 import { joinQueue } from '../api/matchmaking';
@@ -9,20 +11,25 @@ export function LobbyMenu({ lobby, token, setSession }: {
 }) {
   const { busy, act, setQueue, setRoom, inviteCode, setInviteCode } = lobby;
   return <>
-    <div className="actions">{(['classic', 'ranked'] as const).map(mode => <button key={mode} disabled={busy} onClick={() => void act(async () => {
-      setQueue(await joinQueue(token, mode));
-    })}>{mode === 'classic' ? 'Find classic match' : 'Find ranked match'}</button>)}</div>
-    <button className="wide" disabled={busy} onClick={() => void act(async () => {
-      setRoom(await createRoom(token));
-    })}>Create private room</button>
-    <form onSubmit={event => {
+    <div className="lobby-modes">{(['classic', 'ranked'] as const).map(mode => <ExpressivePressable
+      key={mode} className={'clover-button clover-choice lobby-mode-' + mode} label={'Find ' + mode + ' match'} disabled={busy} feedback="confirm" onPress={() => void act(async () => {
+        setQueue(await joinQueue(token, mode));
+      })}><CloverIcon name={mode === 'classic' ? 'clover' : 'crown'} />
+        <span><strong>{mode === 'classic' ? 'Find classic match' : 'Find ranked match'}</strong>
+          <small>{mode === 'classic' ? 'Casual play' : 'Compete for rating'}</small></span><span aria-hidden="true">›</span>
+      </ExpressivePressable>)}
+      <ExpressivePressable className="clover-button clover-choice lobby-mode-private" label="Create private room" disabled={busy} feedback="confirm" onPress={() => void act(async () => {
+        setRoom(await createRoom(token));
+      })}><CloverIcon name="lock" /><span><strong>Create private room</strong><small>Play with friends</small></span><span aria-hidden="true">›</span></ExpressivePressable>
+    </div>
+    <form className="clover-panel room-join" onSubmit={event => {
       event.preventDefault();
       void act(async () => setRoom(await joinInvite(token, inviteCode.trim())));
     }}>
-      <label className="timeline">Invite code<input value={inviteCode} onChange={event => setInviteCode(event.target.value)} required /></label>
-      <button disabled={busy || !inviteCode.trim()}>Join room</button>
+      <label>Invite code<input value={inviteCode} onChange={event => setInviteCode(event.target.value)} placeholder="Enter room code" required /></label>
+      <button className="clover-button clover-primary" disabled={busy || !inviteCode.trim()}>Join room</button>
     </form>
-    <button className="wide" disabled={busy} onClick={() => void act(async () => {
+    <button className="clover-button clover-quiet" disabled={busy} onClick={() => void act(async () => {
       await logout(token);
       setSession(undefined);
       setQueue(undefined);

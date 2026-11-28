@@ -1,74 +1,69 @@
-import type { ComponentProps } from 'react';
+import type { CSSProperties } from 'react';
 import type { Session } from '../../features/auth/types';
-import { SeasonPanel } from '../../features/season/components/SeasonPanel';
-import { PendingAwakening } from '../../features/story/components/PendingAwakening';
-import { ResumeStory } from '../../features/story/components/ResumeStory';
-import type { StoryEntry } from '../../features/story/types';
-import type { TableTheme } from '../../shared/theme/tableThemes';
-import { Block } from '../../shared/ui/Block';
-import { CredActionButton } from '../../shared/ui/CredActionButton';
-import { CredGlassCard } from '../../shared/ui/CredGlassCard';
+import { asset } from '../../shared/helpers/asset';
+import { CloverIcon, type CloverMark } from '../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
-import { Text } from '../../shared/ui/Text';
-import { EventCards } from '../components/EventCards';
-import { HeroCard } from '../components/HeroCard';
-import { OnlineCard } from '../components/OnlineCard';
-import { styles } from '../styles/styles';
 
-export function HomeScreen({ theme, notice, hero, seats, session, onSetup, onReplay, onStory, onShowRules, onOpenLobby }: {
-  theme: TableTheme;
-  notice: string;
-  hero: Omit<ComponentProps<typeof HeroCard>, 'theme'>;
-  seats: number;
-  session?: Session;
-  onSetup: () => void;
-  onReplay: () => void;
-  onStory: (entry: StoryEntry) => void;
-  onShowRules: () => void;
-  onOpenLobby: () => void;
+type HomeActionProps = {
+  title: string; description: string; icon: CloverMark; variant: string; label?: string; onPress: () => void;
+};
+
+function HomeAction({ title, description, icon, variant, label, onPress }: HomeActionProps) {
+  return <ExpressivePressable className={'realm-tile ' + variant} label={label ?? title} onPress={onPress} feedback="tap">
+    <span className="realm-tile-icon"><CloverIcon name={icon} /></span>
+    <span className="realm-tile-copy"><strong>{title}</strong><small>{description}</small></span>
+    <span className="realm-arrow" aria-hidden="true">›</span>
+  </ExpressivePressable>;
+}
+
+export function HomeScreen({ notice, seats, session, onSetup, onReplay, onCampaign, onShowRules, onOpenLobby }: {
+  notice: string; seats: number; session?: Session;
+  onSetup: () => void; onReplay: () => void; onCampaign: () => void;
+  onShowRules: () => void; onOpenLobby: () => void;
 }) {
-  return (
-    <ScrollRegion contentStyle={styles.scrollBody}>
-      {notice && <CredGlassCard theme={theme} style={styles.noticeBanner}>
-        <Block style={[styles.liveDot, { backgroundColor: theme.accent }]} />
-        <Text style={[styles.noticeText, { color: theme.textPrimary }]}>{notice}</Text>
-      </CredGlassCard>}
+  return <ScrollRegion>
+    <main className="realm-home" style={{
+      '--realm-cover': 'url(' + asset('/art/clover-home.webp') + ')',
+      '--realm-banner-art': 'url(' + asset('/art/clover-challenge.webp') + ')',
+      '--tile-bots': 'url(' + asset('/art/clover-tile-bots.webp') + ')',
+      '--tile-replay': 'url(' + asset('/art/clover-tile-replay.webp') + ')',
+      '--tile-rules': 'url(' + asset('/art/clover-tile-rules.webp') + ')',
+      '--tile-power': 'url(' + asset('/art/clover-tile-power.webp') + ')',
+      '--tile-online': 'url(' + asset('/art/clover-tile-online.webp') + ')',
+    } as CSSProperties}>
+      <section className="realm-hero" aria-labelledby="realm-title">
+        <div className="realm-hero-copy">
+          <ExpressivePressable label="Enter story mode" feedback="confirm" className="realm-story-link" onPress={onCampaign}>
+            <CloverIcon name="book" /><span>Story mode</span><span aria-hidden="true">›</span>
+          </ExpressivePressable>
+          <h1 id="realm-title">Black Clover<em>Anti-Magic Awakening</em></h1>
+          <p>Enter the Clover Kingdom, master the Strike, and escape the last seat.</p>
+        </div>
+      </section>
 
-      <HeroCard theme={theme} {...hero} />
+      {notice && <p className="realm-notice" role="status">{notice}</p>}
 
-      <CredActionButton
-        theme={theme}
-        title="Play vs bots"
-        badge="INSTANT DEMO"
-        subtitle={`You + ${seats - 1} bots · No sign-in needed`}
-        onPress={onSetup}
-      />
+      <section className="realm-actions" aria-label="Play DonKE">
+        <div className="realm-featured">
+          <HomeAction title="Play vs bots" description={`Practice · You + ${seats - 1} ${seats === 2 ? 'bot' : 'bots'}`} icon="spade" variant="realm-bots" onPress={onSetup} />
+          <HomeAction title="Watch a sample match" description="Replay & highlights" icon="replay" variant="realm-replay" onPress={onReplay} />
+        </div>
+        <div className="realm-utilities">
+          <HomeAction title="How to Play" description="Learn the rules" icon="book" variant="realm-rules" onPress={onShowRules} />
+          <HomeAction title="Power System" description="Grimoires & magic" icon="crest" variant="realm-power" onPress={onCampaign} />
+          <HomeAction title="Play Online" label={session ? 'Enter lobby' : 'Sign in'} description="Classic · Ranked · Private" icon="blades" variant="realm-online" onPress={onOpenLobby} />
+        </div>
+      </section>
 
-      <Block style={{ marginTop: 12 }}>
-        <CredActionButton
-          theme={theme}
-          primary={false}
-          title="Watch a sample match"
-          subtitle="Server events · Strikes & escapes"
-          rightIcon="OPEN"
-          onPress={onReplay}
-        />
-      </Block>
-
-      {session && <ResumeStory key={'resume:' + session.player.id} token={session.access_token}
-        onResume={() => onStory({ resumeToken: session.access_token })} />}
-      {session && <PendingAwakening key={'reward:' + session.player.id} token={session.access_token} />}
-      <SeasonPanel session={session} onStory={onStory} />
-
-      <ExpressivePressable onPress={onShowRules} style={{ alignSelf: 'center', marginBlock: 14 }}>
-        <Text style={[styles.howToLink, { color: theme.secondary }]}>
-          How to play DonkE (60-sec rules) →
-        </Text>
-      </ExpressivePressable>
-
-      <EventCards theme={theme} />
-      <OnlineCard theme={theme} signedIn={Boolean(session)} onOpenLobby={onOpenLobby} />
-    </ScrollRegion>
-  );
+      <section className="realm-banner" aria-labelledby="realm-banner-title">
+        <div>
+          <p className="realm-eyebrow">✦ &nbsp; CAMPAIGN</p>
+          <h2 id="realm-banner-title">Black Bulls<br />Challenge</h2>
+          <p>Take on the Moon Gate and explore the seasonal duels.</p>
+        </div>
+        <ExpressivePressable label="View campaign" feedback="tap" className="realm-banner-action" onPress={onCampaign}><span aria-hidden="true">›</span></ExpressivePressable>
+      </section>
+    </main>
+  </ScrollRegion>;
 }

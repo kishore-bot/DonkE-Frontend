@@ -2,6 +2,8 @@
 
 DonkE is a portrait-first React and TypeScript website built with Vite. The approved visual layout uses browser controls, CSS and the typed feature modules. A guest can run a real practice match against the backend or replay a bundled game without signing in. A signed-in player can use REST for the lobby and a WebSocket for live play when the deployed backend supports the browser ticket contract.
 
+Every screen runs in the same phone-sized canvas. Wider displays leave black bars around it. The Black Clover home and arena illustrations are separate layers beneath the interactive controls and match state. The game screens use the illustrated DonKE controls, public art, and a shared sprite for decorative icons. Matchmaking, hand preparation, recovery and results each show the phase reported by the existing game services.
+
 ```mermaid
 flowchart LR
     User["Mobile browser"] --> Shell["React app shell"]
@@ -22,6 +24,7 @@ flowchart LR
 - **Server-owned live match phases.** Matchmaking seats human players as unready, with a deadline to accept the match. The live client follows the room start and lock timestamps, then lets each player sort their private hand during preparation. Live turns use the server deadline. A browser refresh reopens an active match and restores its hand order and the player's commentary preference. Leaving clears the player's lobby membership so they can search again while the previous match continues.
 - **Feature-first React with view models where needed.** UI sits beside the state and API adapters for its user flow. The practice hook orchestrates session changes and command retries. The shell composes screens and keeps the practice session alive while switching screens or themes.
 - **Server-authoritative gameplay.** The frontend shows the hand, legal moves, and outcomes from server snapshots. It uses event history for presentation and replay. It never computes legality or resolves a real trick.
+- **Shared match presentation.** Practice, the prologue, seasonal story duels, and live matches share an illustrated arena, character seats, and a fixed hand dock. The current turn, card eligibility, countdown, and exit remain visually separate. Live chat and emotes use the server's filtered side feed. Practice retains its existing hint action.
 - **Separate presentation and game state.** React and HTML own controls, labels, focus, and status. WebGL is a lazy-loaded presentation layer. It mounts when a scene enters the viewport and the document is visible. With reduced motion, the site uses HTML and leaves the renderer unloaded.
 - **Same-origin delivery.** Static frontend bundles and model assets can be hosted independently of backend compute, at the root of a site or in a subfolder (`DONKE_BASE_PATH`). New room share links use that path and the public origin supplied by the API. The deployed website routes `/api/v1` to FastAPI and forwards WebSocket upgrades. Local Vite proxies the same path. Google sign-in requires the configured web client ID.
 - **State ownership.** The player session is saved in local storage so a reload keeps the player signed in, and the visual theme is saved there too. Practice and story match capabilities stay in memory. The sample replay contains public events only.
@@ -30,7 +33,7 @@ Backend is a separate ownership boundary. Record integration changes on the fron
 
 ## Seasonal landing and cast
 
-The home screen reads the public active season manifest while the signed-in character choice uses authenticated endpoints. Theme preferences stay independent of the server's season and cast. The season feature renders the schedule and roster. The existing lazy Three.js stage renders the selected preview asset. The home's practice and replay actions work when no season is scheduled or the manifest is unavailable.
+Home opens a dedicated story hub that reads the public active season manifest. Signed-in character choices still use authenticated endpoints. Theme preferences stay independent of the server's season and cast. The season feature renders the schedule and roster. The lazy Three.js stage renders both original grimoire relics and the selected seasonal preview. The guest prologue uses the existing authoritative two-seat practice game and awards no season rewards. Home's practice and replay actions and the prologue are available outside the season.
 
 ## Story duels and rewards
 

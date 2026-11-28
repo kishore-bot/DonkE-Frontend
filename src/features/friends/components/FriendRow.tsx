@@ -1,3 +1,4 @@
+import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
 import { headToHead } from '../api/social';
 import type { SocialState } from '../hooks/useSocial';
 import type { Friend } from '../types';
@@ -10,8 +11,10 @@ export function FriendRow({ token, friend, leader, social }: {
   const { records, setRecords, run, busy, mutate } = social;
   const key = encodeURIComponent(player.id);
   const record = records.get(player.id);
-  return <li className="player-stack">
-    <span><strong>{player.display_name}</strong><small>{status === 'friends' ? (online ? 'Online' : 'Offline') : status === 'incoming' ? 'Incoming request' : 'Request sent'}</small></span>
+  return <li className="player-stack" data-online={status === 'friends' && online}>
+    <div className="friend-identity"><CloverAvatar name={player.display_name} />
+      <span><strong>{player.display_name}</strong><small>{status === 'friends' ? (online ? 'Online' : 'Offline') : status === 'incoming' ? 'Incoming request' : 'Request sent'}</small></span>
+    </div>
     <div className="player-actions">
       {status === 'incoming' && <button disabled={busy} onClick={() => mutate('/friends/' + key, 'PUT')}>Accept</button>}
       {status === 'friends' && <>

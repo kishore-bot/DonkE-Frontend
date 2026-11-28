@@ -17,3 +17,14 @@ for (const theme of ['crimson', 'tempest']) {
     expect(Math.max(size.x, size.y, size.z)).toBeLessThan(3);
   });
 }
+
+for (const relic of ['ember-grimoire', 'storm-grimoire']) {
+  test(relic + ' loads with all of its showcase meshes', async () => {
+    const contents = await readFile(new URL('../public/models/' + relic + '.glb', import.meta.url));
+    const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(contents).buffer, '');
+    const meshes: string[] = [];
+    scene.traverse(node => { if (node instanceof Mesh) meshes.push(node.name); });
+    expect(meshes).toEqual(['Binding', 'Pages', 'PageEdges', 'Filigree', 'Prop', 'Card']);
+    expect(new Box3().setFromObject(scene).getSize(new Vector3()).y).toBeGreaterThan(1.5);
+  });
+}

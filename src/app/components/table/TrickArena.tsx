@@ -17,8 +17,8 @@ export function TrickArena({ view, events, sceneTheme, storyAttempt }: {
   const narrationMoment = events.findLast(event => ['vettu', 'player_escaped', 'game_finished'].includes(event.event));
   const playerStrike = narrationMoment?.event === 'vettu' && narrationMoment.cutter === 0;
   return (
-    <Block style={styles.centerTrickArena}>
-      <div style={{ width: '100%' }}><MatchTable cards={tableMoment?.event === 'vettu' ? tableMoment.pile ?? view.table : view.table} theme={sceneTheme}
+    <Block style={[styles.centerTrickArena, { marginBlock: 'auto' }]}>
+      <div className="arena-practice-trick" data-strike={tableMoment?.event === 'vettu'}><MatchTable cards={tableMoment?.event === 'vettu' ? tableMoment.pile ?? view.table : view.table} theme={sceneTheme}
         moment={tableMoment}
         version={view.version} /></div>
       {storyAttempt && tableMoment?.event === 'vettu' && tableMoment.cutter === 0 && <div className="season-preview">

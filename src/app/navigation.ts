@@ -1,6 +1,6 @@
 export type Screen =
   | 'home' | 'practice_setup' | 'table' | 'result' | 'replay' | 'live_online'
-  | 'coach' | 'progress' | 'friends' | 'profile' | 'challenge';
+  | 'coach' | 'progress' | 'friends' | 'profile' | 'campaign' | 'challenge';
 
 export const TABS = [
   { id: 'home', label: 'Play' },

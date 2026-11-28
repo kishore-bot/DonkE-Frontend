@@ -1,3 +1,4 @@
+import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import type { SocialState } from '../hooks/useSocial';
 import type { Social } from '../types';
 import { FriendRow } from './FriendRow';
@@ -9,7 +10,7 @@ export function FriendList({ token, data, leader, social }: {
 }) {
   const { friendId, setFriendId, busy, mutate } = social;
   return <section className="panel">
-    <h2>Friends</h2>
+    <h2><CloverIcon name="friends" />Friends</h2>
     <form onSubmit={event => {
       event.preventDefault();
       const id = friendId.trim();
@@ -19,7 +20,7 @@ export function FriendList({ token, data, leader, social }: {
       <label>Player ID<input value={friendId} onChange={event => setFriendId(event.target.value)} maxLength={36} required /></label>
       <button disabled={busy || !uuid.test(friendId.trim())}>Send friend request</button>
     </form>
-    {data.friends.length ? <ul className="player-list">{data.friends.map(friend =>
+    {data.friends.length ? <ul className="player-list friend-cards">{data.friends.map(friend =>
       <FriendRow key={friend.player.id} token={token} friend={friend} leader={leader} social={social} />
     )}</ul> : <p>No friends or requests yet.</p>}
   </section>;

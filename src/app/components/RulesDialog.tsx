@@ -9,7 +9,7 @@ export function RulesDialog({ visible, onDismiss, children }: {
     if (visible && !node.open) node.showModal();
     if (!visible && node.open) node.close();
   }, [visible]);
-  return <dialog ref={dialog} className="rules-dialog" aria-label="How to play DonkE"
+  return <dialog ref={dialog} className="rules-dialog" aria-label="How to play DonKE"
     onCancel={event => { event.preventDefault(); onDismiss(); }}>
     {children}
   </dialog>;

@@ -1,3 +1,6 @@
+import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
+import { CloverHeading } from '../../../shared/ui/CloverHeading';
+import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import type { Session } from '../../auth/types';
 import { invite, inviteFriend, kick, leaveRoom, ready } from '../api/rooms';
 import { roomInviteUrl } from '../helpers/invite';
@@ -18,31 +21,37 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
   const playing = room.status === 'playing';
   const humanSeats = room.seats.filter(seat => !seat.bot);
   const readyCount = humanSeats.filter(seat => seat.ready).length;
+  const mode = room.mode === 'ranked' ? 'Ranked' : room.mode === 'classic' ? 'Classic' : 'Private room';
+  const clock = deadline ?? acceptUntil;
   return <>
-    <div className="ready-board">
-      <div role="status">{playing ? 'Match in progress' : deadline ? locked ? 'Ready locked' : 'Everyone is ready' : room.mode ? 'Match found' : room.seats.length + ' of ' + room.capacity + ' seats filled'}</div>
-      {deadline ? <strong aria-label="Seconds until hand setup">{secondsLeft(deadline, now)}s</strong>
-        : acceptUntil ? <strong aria-label="Seconds left to accept">{secondsLeft(acceptUntil, now)}s</strong>
-        : !playing && <span>{readyCount}/{humanSeats.length} players ready</span>}
-      {acceptUntil && <small>{readyCount}/{humanSeats.length} players ready · {acceptanceClosed ? 'Ready check expired' : 'Accept before time runs out'}</small>}
+    <CloverHeading title={room.mode ? 'Ready check' : 'Match room'} description={mode} icon="clover" />
+    <div className="ready-board" data-locked={locked}>
+      <strong role="status">{playing ? 'Match in progress' : deadline ? locked ? 'Ready locked' : 'Everyone is ready' : room.mode ? 'Match found' : room.seats.length + ' of ' + room.capacity + ' seats filled'}</strong>
+      {clock && <span className="ready-clock" aria-label={deadline ? 'Seconds until hand setup' : 'Seconds left to accept'}>{secondsLeft(clock, now)}<small>s</small></span>}
+      {!playing && <span>{readyCount}/{humanSeats.length} players ready</span>}
+      {acceptUntil && <small>{acceptanceClosed ? 'Ready check expired' : 'Accept before time runs out'}</small>}
       {deadline && !locked && room.ready_locks_at_ms && <small>Unready closes in {secondsLeft(room.ready_locks_at_ms, now)}s</small>}
+      {deadline && locked && <small>Hand preparation begins at zero.</small>}
     </div>
-    <ul className="room-roster">{room.seats.map((seat, index) => <li key={seat.player_id ?? index}>{seat.player_id === session.player.id ? 'You' : seat.display_name} · {seat.bot ? 'Bot' : seat.ready ? 'Ready' : 'Waiting'}
+    <ul className="room-roster" aria-label="Seats">{room.seats.map((seat, index) => <li key={seat.player_id ?? index} data-ready={seat.ready || seat.bot}>
+      <CloverAvatar name={seat.display_name} player={seat.player_id === session.player.id} />
+      <strong>{seat.player_id === session.player.id ? 'You' : seat.display_name}</strong>
+      <span>{seat.bot ? 'Bot' : seat.ready ? 'Ready' : 'Waiting'}</span>
       {!room.mode && room.status === 'waiting' && room.host_id === session.player.id && seat.player_id && seat.player_id !== session.player.id &&
         <button disabled={busy} onClick={() => void act(async () => {
           setRoom(await kick(token, room.id, seat.player_id!));
         })}>Remove {seat.display_name}</button>}
     </li>)}</ul>
-    {mySeat && !playing && <button className="primary wide" disabled={busy || locked || acceptanceClosed} onClick={() => void act(async () => {
+    {mySeat && !playing && <button className={'clover-button ' + (mySeat.ready ? '' : 'clover-positive')} disabled={busy || locked || acceptanceClosed} onClick={() => void act(async () => {
       setRoom(await ready(token, room.id, !mySeat.ready));
-    })}>{locked ? 'Ready locked' : mySeat.ready ? 'Unready' : 'Ready'}</button>}
+    })}><CloverIcon name={locked ? 'lock' : 'clover'} />{locked ? 'Ready locked' : mySeat.ready ? 'Unready' : 'Ready'}</button>}
     {!room.mode && !playing && <>
-    <button className="wide" disabled={busy} onClick={() => void act(async () => {
+    <button className="clover-button" disabled={busy} onClick={() => void act(async () => {
       const result = await invite(token, room.id);
       setShare(roomInviteUrl(result.url));
     })}>Get invite link</button>
     {share && <label className="timeline">Share link<input value={share} readOnly onFocus={event => event.target.select()} /></label>}
-    <form onSubmit={event => {
+    <form className="clover-panel room-join" onSubmit={event => {
       event.preventDefault();
       void act(async () => {
         setInviteStatus('');
@@ -51,14 +60,14 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
         setInviteStatus('Room invitation sent.');
       });
     }}>
-      <label className="timeline">Friend player ID<input value={friendId} onChange={event => setFriendId(event.target.value)} required /></label>
-      <button disabled={busy || !friendId.trim()}>Invite friend</button>
+      <label>Friend player ID<input value={friendId} onChange={event => setFriendId(event.target.value)} required /></label>
+      <button className="clover-button" disabled={busy || !friendId.trim()}>Invite friend</button>
       {inviteStatus && <p role="status">{inviteStatus}</p>}
     </form>
     </>}
-    <button className="wide" aria-expanded={chatOpen} onClick={() => setChatOpen(open => !open)}>{chatOpen ? 'Hide room chat' : 'Open room chat'}</button>
+    <button className="clover-button" aria-expanded={chatOpen} onClick={() => setChatOpen(open => !open)}><CloverIcon name="chat" />{chatOpen ? 'Hide room chat' : 'Open room chat'}</button>
     {chatOpen && <RoomChat key={room.id} roomId={room.id} token={token} />}
-    {!playing && <button className="wide" disabled={busy || locked || acceptanceClosed} onClick={() => void act(async () => {
+    {!playing && <button className="clover-button clover-quiet" disabled={busy || locked || acceptanceClosed} onClick={() => void act(async () => {
       await leaveRoom(token, room.id);
       setRoom(undefined);
       setShare('');

@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
+import { CloverHeading } from '../../../shared/ui/CloverHeading';
+import { CloverIcon } from '../../../shared/ui/CloverIcon';
+import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
+import { ScrollRegion } from '../../../shared/ui/ScrollRegion';
 import { LiveCommentary } from '../../commentary/components/LiveCommentary';
+import { ArenaSeats, seatPortrait } from '../../table/components/ArenaSeats';
 import { liveEventLabel } from '../helpers/liveEventLabel';
 import { readCommentary, saveCommentary } from '../helpers/matchPreferences';
 import { useLiveMatch } from '../hooks/useLiveMatch';
@@ -8,12 +13,13 @@ import { secondsLeft, useMatchClock } from '../hooks/useMatchClock';
 import { HandControls } from './HandControls';
 import { LiveTrick } from './LiveTrick';
 import { OnlineResult } from './OnlineResult';
-import { SeatList } from './SeatList';
+import { TableSocial, tableEmotes } from './TableSocial';
 
-export function LiveTable({ id, token, playerId, language, theme, onExit }: {
-  id: string; token: string; playerId: string; language?: string; theme: ThemeId; onExit: () => void;
+export function LiveTable({ id, token, playerId, language, theme, onExit, onShowRules }: {
+  id: string; token: string; playerId: string; language?: string; theme: ThemeId; onExit: () => void; onShowRules: () => void;
 }) {
-  const { state, selected, setSelected, current, caption, clockOffset, connected, pending, error, submit, leave, reconnect } = useLiveMatch(id, token, onExit);
+  const { state, selected, setSelected, current, caption, clockOffset, connected, pending, error, submit, leave, reconnect,
+    feed, socialError, sendSocial } = useLiveMatch(id, token, onExit);
   const [commentaryEnabled] = useState(() => readCommentary(playerId));
   const view = state?.view;
   const seat = state?.seats.findIndex(item => item.player_id === playerId) ?? -1;
@@ -32,32 +38,61 @@ export function LiveTable({ id, token, playerId, language, theme, onExit }: {
   const status = finished ? 'Match complete' : !connected ? 'Connecting to table…'
     : preparing ? 'Arrange your hand' : ownTurn ? 'Your turn' : turnName ? turnName + '’s turn' : 'Waiting for the table';
   const batchVoice = current && ['vettu', 'player_escaped', 'game_finished'].includes(current.event.event);
-  return <main className="live-match">
-    <header className="match-hud">
+  const portrait = theme === 'tempest' ? 'storm' : 'ember';
+  const lastReaction = feed.at(-1);
+  const emoteAge = lastReaction ? now - Number(lastReaction.id.split('-')[0]) : Infinity;
+  const resultVisible = finished && !current;
+  return <main className="arena-match" data-preparing={preparing} data-finished={resultVisible}>
+    <header className="arena-hud">
       <div>
-        <span className="match-name">DonkE · Live match</span>
-        <h1>{status}</h1>
-        {state?.admission?.season_title && !finished && <small>{state.admission.season_title}</small>}
+        <span className="arena-hall-title"><CloverIcon name="spade" />DonKE Match</span>
+        <span className="arena-kicker">Clover Kingdom · Live match{state?.admission?.season_title ? ' · ' + state.admission.season_title : ''}</span>
+        <h1 aria-live="polite" data-own-turn={playable}>{status}</h1>
       </div>
       {remaining !== undefined && !finished && <div className="match-clock" data-urgent={remaining <= 10 && !preparing && ownTurn}>
-        <span>{preparing ? 'Hand setup' : 'Time left'}</span>
+        <span><CloverIcon name="clock" />{preparing ? 'Hand setup' : 'Time left'}</span>
         <strong aria-label="Seconds remaining">{remaining}<small>s</small></strong>
       </div>}
     </header>
-    <div className="match-actions">
+    <div className="arena-tools arena-live-tools">
       <LiveCommentary game={id} token={token} language={language} initiallyEnabled={commentaryEnabled}
         onPreference={enabled => saveCommentary(playerId, enabled)}
         cue={current && state ? { sequence: current.sequence, kind: current.event.event, caption: liveEventLabel(current.event, state.seats, seat), serverVoice: Boolean(batchVoice) } : undefined} />
-      <button onClick={leave}>{finished ? 'Back to lobby' : 'Leave match'}</button>
+      <ExpressivePressable className="arena-control arena-icon-action" feedback="tap" onPress={onShowRules}><CloverIcon name="book" />Rules</ExpressivePressable>
+      <ExpressivePressable className="arena-control" feedback="tap" onPress={leave}>{finished ? 'Back to lobby' : 'Leave match'}</ExpressivePressable>
     </div>
-    {error && state?.status !== 'finished' && <p className="error" role="alert">{error} {!connected && <button onClick={reconnect}>Reconnect</button>}</p>}
+    {!connected && !finished && <section className="arena-recovery">
+      <div className="queue-sigil" data-error={Boolean(error)}><CloverIcon name="clover" /></div>
+      <div><strong>{error ? 'Connection interrupted' : 'Connecting to the table'}</strong>
+        {error && <p role="alert">{error}</p>}</div>
+      {error && <button className="clover-button" onClick={reconnect}>Reconnect</button>}
+    </section>}
+    {connected && error && !finished && <p className="error" role="alert">{error}</p>}
     {state && view && <>
-      <SeatList seats={state.seats} view={view} you={seat} />
-      <LiveTrick cards={current?.cards ?? view.table} event={current?.event} seats={state.seats} you={seat} preparing={preparing} />
-      {caption && <p className="match-caption" role="status">{liveEventLabel(caption, state.seats, seat)}</p>}
-      {finished ? !current && <OnlineResult id={id} token={token} theme={theme} />
-        : <HandControls playerId={playerId} gameId={id} view={view} preparing={preparing} playable={playable} pending={pending} selected={selected}
-          onSelect={setSelected} onPlay={submit} />}
+      {preparing ? <CloverHeading title="Hand preparation" description="Choose how to arrange your cards" icon="cards" />
+        : <ScrollRegion>
+        {resultVisible ? <div className="clover-page match-results">
+          <OnlineResult id={id} token={token} theme={theme} view={view} seats={state.seats} playerSeat={seat} onExit={leave} />
+        </div> : <div className="arena-battlefield">
+          <ArenaSeats seats={state.seats.flatMap((item, index) => index === seat ? [] : [{
+            index, name: item.display_name, portrait: seatPortrait((index - seat + state.seats.length) % state.seats.length),
+            count: view.card_counts[index] ?? 0, bot: item.bot,
+            status: view.escape_order.includes(index) ? 'escaped' : item.forfeited ? 'forfeited' : view.turn === index ? 'turn' : 'waiting',
+          }])} />
+          <div className="arena-trick-zone">
+            <LiveTrick cards={current?.cards ?? view.table} event={current?.event} seats={state.seats} you={seat} />
+            {caption && <p className="match-caption" role="status">{liveEventLabel(caption, state.seats, seat)}</p>}
+            {lastReaction?.kind === 'emote' && emoteAge >= 0 && emoteAge < 4500 && <p className="arena-reaction" role="status">
+              {lastReaction.seat === seat ? 'You' : state.seats[lastReaction.seat]?.display_name ?? 'A player'} · {tableEmotes[lastReaction.value] ?? 'Emote'}
+            </p>}
+          </div>
+        </div>}
+      </ScrollRegion>}
+      {!finished && <HandControls playerId={playerId} gameId={id} view={view} preparing={preparing} playable={playable} pending={pending} selected={selected}
+        playerName={state.seats[seat]?.bot ? 'Your seat · Bot' : 'You'} portrait={portrait}
+        tools={<TableSocial feed={feed} seats={state.seats} connected={connected} turnSeconds={playable ? remaining : undefined}
+          error={socialError} onSend={sendSocial} />}
+        onSelect={setSelected} onPlay={submit} />}
     </>}
   </main>;
 }

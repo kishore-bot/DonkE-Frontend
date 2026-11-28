@@ -1,7 +1,7 @@
 import type { MatchEvent, Outcome, View } from '../../domain/match';
 
 export type Mode = 'classic' | 'ranked';
-export type Seat = { player_id?: string | null; display_name: string; ready: boolean; bot: boolean };
+export type Seat = { player_id?: string | null; display_name: string; ready: boolean; bot: boolean; forfeited?: boolean };
 export type Room = {
   id: string; host_id: string; capacity: number; seats: Seat[];
   status: 'waiting' | 'ready' | 'playing' | 'finished'; game_id?: string | null;
@@ -21,7 +21,11 @@ export type Frame = Sync
   | { type: 'events'; sequence: number; events: MatchEvent[] }
   | { type: 'ack'; request_id: string; version: number; sequence: number }
   | { type: 'error'; code: string }
-  | { type: 'left' | 'pong' | 'feed' };
+  | ({ type: 'feed' } & TableFeedEntry)
+  | { type: 'left' | 'pong' };
+
+export type TableFeedEntry = { id: string; seat: number; kind: 'chat' | 'emote'; value: string };
+export type TableSocialCommand = { action: 'chat'; text: string } | { action: 'emote'; emote: string };
 
 export type Rewards = { coins: number; season_points: number; bank_coins: number; mmr_delta: number };
 export type Placement = 'escaped' | 'donkey' | 'forfeited' | 'holding';

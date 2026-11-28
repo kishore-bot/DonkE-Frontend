@@ -1,49 +1,49 @@
-import type { TableTheme } from '../../shared/theme/tableThemes';
-import { Block } from '../../shared/ui/Block';
-import { CredActionButton } from '../../shared/ui/CredActionButton';
-import { CredGlassCard } from '../../shared/ui/CredGlassCard';
+import { CloverHeading } from '../../shared/ui/CloverHeading';
+import { CloverIcon, type CloverMark } from '../../shared/ui/CloverIcon';
+import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
-import { Text } from '../../shared/ui/Text';
-import { ChoiceChips } from '../components/ChoiceChips';
-import { styles } from '../styles/styles';
 
 const BOT_LEVELS = ['Easy', 'Medium', 'Hard'] as const;
 export type BotLevel = (typeof BOT_LEVELS)[number];
+const levelDetails: Record<BotLevel, { icon: CloverMark; summary: string }> = {
+  Easy: { icon: 'book', summary: 'Learn the basics' },
+  Medium: { icon: 'clover', summary: 'Balanced play' },
+  Hard: { icon: 'blades', summary: 'More tactical opponents' },
+};
 
-export function PracticeSetupScreen({ theme, seats, onSeats, botLevel, onBotLevel, onStart }: {
-  theme: TableTheme; seats: number; onSeats: (seats: number) => void;
+export function PracticeSetupScreen({ seats, onSeats, botLevel, onBotLevel, onStart }: {
+  seats: number; onSeats: (seats: number) => void;
   botLevel: BotLevel; onBotLevel: (level: BotLevel) => void; onStart: () => void;
 }) {
   return (
-    <ScrollRegion contentStyle={styles.scrollBody}>
-      <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>
-        Practice setup
-      </Text>
-      <Text style={[styles.cardSub, { color: theme.textMuted }]}>
-        Authoritative Rust rules engine
-      </Text>
-
-      <CredGlassCard theme={theme} style={{ marginTop: 16 }}>
-        <Text style={[styles.sectionEyebrow, { color: theme.textMuted }]}>
-          TOTAL SEATS
-        </Text>
-        <ChoiceChips theme={theme} options={[3, 4, 5]} selected={seats} onSelect={onSeats}
-          title={count => <>{count} Seats</>} hint={count => <>You + {count - 1} bots</>} />
-
-        <Text style={[styles.sectionEyebrow, { color: theme.textMuted, marginTop: 18 }]}>
-          BOT DIFFICULTY
-        </Text>
-        <ChoiceChips theme={theme} options={BOT_LEVELS} selected={botLevel} onSelect={onBotLevel} title={level => level} />
-      </CredGlassCard>
-
-      <Block style={{ marginTop: 22 }}>
-        <CredActionButton
-          theme={theme}
-          title="Start practice"
-          subtitle={`You + ${seats - 1} bots · ${botLevel} AI`}
-          onPress={onStart}
-        />
-      </Block>
+    <ScrollRegion>
+      <main className="clover-page practice-page">
+        <CloverHeading title="Practice match" description="Play against bots" icon="spade" />
+        <section className="clover-panel practice-options" aria-label="Match setup">
+          <fieldset>
+            <legend>Total seats</legend>
+            <div className="practice-seats">{[2, 3, 4, 5].map(count =>
+              <ExpressivePressable key={count} className="clover-button" label={count + ' Seats'}
+                pressed={seats === count} feedback="tap" onPress={() => onSeats(count)}>{count}</ExpressivePressable>)}</div>
+          </fieldset>
+          <fieldset>
+            <legend>Bot difficulty</legend>
+            {BOT_LEVELS.map(level =>
+              <ExpressivePressable key={level} className="clover-button clover-choice" label={level}
+                pressed={botLevel === level} feedback="tap" onPress={() => onBotLevel(level)}>
+                <CloverIcon name={levelDetails[level].icon} />
+                <span><strong>{level}</strong><small>{levelDetails[level].summary}</small></span>
+                <span aria-hidden="true" className="choice-mark">{botLevel === level ? '✓' : '○'}</span>
+              </ExpressivePressable>)}
+          </fieldset>
+        </section>
+        <div className="clover-footer">
+          <p>You + {seats - 1} {seats === 2 ? 'bot' : 'bots'}</p>
+          <ExpressivePressable className="clover-button clover-primary" label="Start practice" feedback="confirm" onPress={onStart}>
+            <CloverIcon name="cards" /> Deal &amp; start
+          </ExpressivePressable>
+        </div>
+      </main>
     </ScrollRegion>
   );
 }
