@@ -1,0 +1,15 @@
+services:
+  frontend:
+    image: localhost/donke-frontend:dev
+    build:
+      context: .
+      dockerfile: Containerfile
+    ports:
+      - "${DONKE_FRONTEND_BIND:-127.0.0.1}:5173:5173"
+    environment:
+      DONKE_API_PROXY: "${DONKE_API_PROXY:-http://host.containers.internal:8000}"
+      DONKE_BASE_PATH: "${DONKE_BASE_PATH:-/}"
+      VITE_GOOGLE_CLIENT_ID: "${VITE_GOOGLE_CLIENT_ID:-}"
+    volumes:
+      - ./src:/home/node/app/src:ro,z
+      - ./public:/home/node/app/public:ro,z
