@@ -7,7 +7,7 @@ import { Text } from '../../shared/ui/Text';
 import { ChoiceChips } from '../components/ChoiceChips';
 import { styles } from '../styles/styles';
 
-export const BOT_LEVELS = ['Easy', 'Medium', 'Hard'] as const;
+const BOT_LEVELS = ['Easy', 'Medium', 'Hard'] as const;
 export type BotLevel = (typeof BOT_LEVELS)[number];
 
 export function PracticeSetupScreen({ theme, seats, onSeats, botLevel, onBotLevel, onStart }: {

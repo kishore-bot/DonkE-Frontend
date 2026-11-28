@@ -18,7 +18,7 @@ const manifest = {
 };
 
 test('parses the published cast and the off-season response', () => {
-  expect(decodeManifest(manifest)).toEqual(manifest);
+  expect<unknown>(decodeManifest(manifest)).toEqual(manifest);
   expect(decodeManifest(null)).toBeNull();
 });
 

@@ -14,10 +14,10 @@ export function ExpressivePressable({
   scaleTo?: number;
 }) {
   return (
-    <button type="button" className="approved-pressable" aria-label={label} aria-pressed={pressed}
+    <button type="button" className="ui-pressable" aria-label={label} aria-pressed={pressed}
       style={{ ...mergeStyles(containerStyle), '--press-scale': scaleTo } as CSSProperties}
       onClick={onPress} disabled={disabled}>
-      <span className="approved-pressable-content" style={mergeStyles(style)}>{children}</span>
+      <span className="ui-pressable-content" style={mergeStyles(style)}>{children}</span>
     </button>
   );
 }

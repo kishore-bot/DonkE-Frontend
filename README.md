@@ -36,14 +36,14 @@ bun run test
 bun run build
 ```
 
-The build type-checks the application and writes static assets to `dist/`. Serve that directory over HTTPS and forward `/api` to DonkE Backend on the same origin, with WebSocket upgrades enabled. `bun run build` does not read `.env.dev`: set `VITE_GOOGLE_CLIENT_ID` in the build environment or in `.env.production.local` when account sign-in is enabled. Browser-only replay and theme previews can be hosted with static assets alone.
+The build type-checks the application and writes static assets to `dist/`. Serve that directory over HTTPS and forward `/api` to DonkE Backend on the same origin, with WebSocket upgrades enabled. `bun run build` does not read `.env.dev`: set `VITE_GOOGLE_CLIENT_ID` in the build environment or in `.env.production.local` when account sign-in is enabled. To serve the site from a subfolder, also set `DONKE_BASE_PATH` (for example `/donke/`) and see [hosting](docs/LLD.md#hosting-and-public-files). Browser-only replay and theme previews can be hosted with static assets alone.
 
 ## Code and assets
 
 - `src/app/` is the shell: navigation, screens and styles.
 - `src/features/` has one folder per flow, split into `types`, `api`, `schemas`, `hooks`, `helpers` and `components`.
 - `src/domain/` and `src/shared/` contain shared game types, transport, session, UI primitives and scene behavior. [Layout rules](docs/LLD.md#source-layout)
-- `public/` contains the sample match, theme artwork, and GLB models. The current models use procedural animation. [Model notes](public/models/README.md)
-- `tests/` covers adapter contracts, invite links, and replay indexing.
+- `public/` contains the sample match, theme artwork, and original GLB models. [Model notes](public/models/README.md)
+- `tests/` covers adapter contracts, session refresh, invite links, subfolder paths, replay indexing, the models and the main screens.
 
 React and TypeScript drive the interface, Vite builds it, and Three.js with React Three Fiber renders the 3D scenes. The backend Rust engine owns game rules and move scoring. The scene renderer loads when needed and respects the browser’s reduced-motion setting. [Technology notes](docs/FRONTEND_TECH_2026.md) · [Season roadmap](docs/SEASONAL_AI_GAME_PLAN.md)

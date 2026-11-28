@@ -1,6 +1,9 @@
+import { asset } from '../helpers/asset';
+
+/** The two 3D scene looks: a light colour and the bundled model. */
 export const themes = {
-  crimson: { label: 'Crimson', accent: '#ff635c', glow: '#8b242e', model: '/models/crimson.glb' },
-  tempest: { label: 'Tempest', accent: '#ffc668', glow: '#414291', model: '/models/tempest.glb' },
+  crimson: { accent: '#ff635c', model: asset('/models/crimson.glb') },
+  tempest: { accent: '#ffc668', model: asset('/models/tempest.glb') },
 } as const;
 
 export type ThemeId = keyof typeof themes;

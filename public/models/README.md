@@ -1,8 +1,14 @@
 # Theme models
 
-- `crimson.glb` is the user-supplied `01_asta_anti_magic_vettu.glb`. It has a static mesh scene. The website animates its stage, card, and blade with transforms.
-- `tempest.glb` uses the supplied Yuno wind scene, with code-driven stage movement.
+Both themes are original models generated from simple geometry by [`scripts/generate-theme-models.py`](../../scripts/generate-theme-models.py). `crimson.glb` is a lamp keeper with a flame crest and spear. `tempest.glb` is a storm navigator with a tilted orbit and orb staff.
 
-Rigged replacements can include clips named Idle and Action. The website plays the idle loop and previews the action on demand. Confirm framing and scale on a phone after replacing a model.
+Each static model has six meshes named `Plinth`, `Halo`, `Torso`, `Head`, `Card` and `Prop`, with no skins or clips. The website adds the stage movement and animates `Card` and `Prop` in code.
 
-The versioned `*-rig-v1.glb` models contain a rigid-joint skin and named Idle, Strike, Victory, and Transform clips. They preserve the existing stylized card-table geometry. Regenerate them with `python scripts/rig-season-models.py`. A published rig can replace the bundled model through the season media API. [glTF animations and skins](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#animations)
+The versioned `*-rig-v1.glb` models add a rigid-joint skin and named Idle, Strike, Victory and Transform clips to the same geometry. Rebuild both sets after changing a shape:
+
+```sh
+python scripts/generate-theme-models.py
+python scripts/rig-season-models.py
+```
+
+A published rig can replace the bundled model through the season media API. Use only models you made or are licensed to ship, and confirm framing and scale on a phone after replacing one. [glTF animations and skins](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#animations)

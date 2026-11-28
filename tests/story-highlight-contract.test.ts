@@ -15,7 +15,7 @@ const review = {
 
 test('renders a versioned Strike review and accepts an abstention', () => {
   expect(decodeHighlight(null)).toBeNull();
-  expect(decodeHighlight(review)?.emote).toEqual(review.emote);
+  expect<unknown>(decodeHighlight(review)?.emote).toEqual(review.emote);
 });
 
 test('rejects unknown review versions, probabilities and motion cues', () => {

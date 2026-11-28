@@ -8,7 +8,7 @@
 | `src/app/` | The shell: `App.tsx` (navigation and cross-screen state), `screens/`, shell `components/`, `hooks/` and style sheets. |
 | `src/features/<feature>/` | One folder per user flow: `auth`, `coach`, `commentary`, `friends`, `home` (3D stage), `online`, `practice`, `profile`, `progress`, `replay`, `season`, `story`, `table`. |
 | `src/domain/` | Transport- and React-free game types and card, story and emote rules shared across features. |
-| `src/shared/` | `api/http.ts`, `session/`, `ui/` primitives, `theme/`, `scene/` (error boundary and visibility), shared hooks and schemas. |
+| `src/shared/` | `api/http.ts`, `session/`, `ui/` primitives, `theme/`, `scene/` (error boundary and visibility), shared helpers, hooks and schemas. |
 
 Inside a feature, each kind of code has its own folder. A feature has only the folders it needs.
 
@@ -51,7 +51,15 @@ The app shell owns the player session. [`shared/session/session.ts`](../src/shar
 
 ## Verification
 
-Run `bun install --frozen-lockfile` then `bun test` and `bun run build`. Test at a mobile viewport with reduced motion on and off. Exercise practice create, snapshot, hint, play, theme switch, and replay against a locally running backend. Test the live flow separately with two authenticated clients after the ticket endpoint is available.
+Run `bun install --frozen-lockfile`, then `bun run typecheck`, `bun run test` and `bun run build`. [CI](../.github/workflows/ci.yml) runs the same steps on every push and pull request, and also builds under a subfolder. [`tests/screens.test.ts`](../tests/screens.test.ts) mounts the whole app in a happy-dom document against the [fake backend](../tests/support/backend.ts) and fails on any React console error. It is the only file that creates a DOM, because React keeps references to the first window it loads in. The 3D scenes and Google sign-in need a real browser. Test at a mobile viewport with reduced motion on and off. Exercise practice create, snapshot, hint, play, theme switch, and replay against a locally running backend. Test the live flow separately with two authenticated clients after the ticket endpoint is available.
+
+## Hosting and public files
+
+Every file under `public/` is addressed through [`shared/helpers/asset.ts`](../src/shared/helpers/asset.ts), which prefixes Vite's base path. Set `DONKE_BASE_PATH` (for example `/donke/`) to serve the site from a subfolder. `/api` requests and the match socket stay at the root of the origin, so the host forwards them there. Invite paths are read below the base and at the root. Published season media comes from the backend's `/api/v1/story/media/` route and is not affected.
+
+**Backend requirement for subfolder hosting.** The backend builds invite links as `DONKE_PUBLIC_BASE_URL` + `/join/<code>`, and its landing page links to `/?invite=<code>`. The setting accepts an origin without a path, so those links open the origin root. Either the host redirects root invite URLs into the subfolder, or the backend accepts a path in the setting while still comparing only the origin for socket tickets.
+
+Character cues and published models are stored with the pack, character and moment they belong to, so a change of character never shows the previous one's line or model while the next loads.
 
 ## Seasonal feature
 
