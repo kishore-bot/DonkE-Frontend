@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { browserInvite } from '../src/features/online/helpers/invite';
+import { browserInvite, roomInviteUrl } from '../src/features/online/helpers/invite';
 import { asset } from '../src/shared/helpers/asset';
 
 test('resolves public files under the served base path', () => {
@@ -14,4 +14,13 @@ test('reads invite paths below a subfolder and at the root', () => {
   expect(read('/join/Ab3_-x9Z')).toBe('Ab3_-x9Z');
   expect(read('/other/join/Ab3_-x9Z')).toBe('');
   expect(browserInvite({ pathname: '/donke/', search: '?invite=Ab3_-x9Z' }, '/donke/')).toBe('Ab3_-x9Z');
+});
+
+test('shares a room invite at the served path using the API public origin', () => {
+  const apiUrl = 'https://play.example.com/?invite=Ab3_-x9Z';
+  expect(roomInviteUrl(apiUrl, '/')).toBe(apiUrl);
+
+  const shared = new URL(roomInviteUrl(apiUrl, '/donke/'));
+  expect(shared.href).toBe('https://play.example.com/donke/?invite=Ab3_-x9Z');
+  expect(browserInvite(shared, '/donke/')).toBe('Ab3_-x9Z');
 });

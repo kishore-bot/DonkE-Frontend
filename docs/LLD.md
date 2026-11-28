@@ -57,7 +57,7 @@ Run `bun install --frozen-lockfile`, then `bun run typecheck`, `bun run test` an
 
 Every file under `public/` is addressed through [`shared/helpers/asset.ts`](../src/shared/helpers/asset.ts), which prefixes Vite's base path. Set `DONKE_BASE_PATH` (for example `/donke/`) to serve the site from a subfolder. `/api` requests and the match socket stay at the root of the origin, so the host forwards them there. Invite paths are read below the base and at the root. Published season media comes from the backend's `/api/v1/story/media/` route and is not affected.
 
-**Backend requirement for subfolder hosting.** The backend builds invite links as `DONKE_PUBLIC_BASE_URL` + `/join/<code>`, and its landing page links to `/?invite=<code>`. The setting accepts an origin without a path, so those links open the origin root. Either the host redirects root invite URLs into the subfolder, or the backend accepts a path in the setting while still comparing only the origin for socket tickets.
+New room share links use the public origin and invite query returned by the API. When the frontend is hosted under a subfolder, it sets the share link path to that subfolder. To keep previously shared root invites and legacy `/join/<code>` links working on a subfolder-only deployment, route them to the app and preserve the invite code.
 
 Character cues and published models are stored with the pack, character and moment they belong to, so a change of character never shows the previous one's line or model while the next loads.
 
