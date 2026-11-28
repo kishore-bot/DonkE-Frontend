@@ -1,0 +1,32 @@
+import { headToHead } from '../api/social';
+import type { SocialState } from '../hooks/useSocial';
+import type { Friend } from '../types';
+import { ReportForm } from './ReportForm';
+
+export function FriendRow({ token, friend, leader, social }: {
+  token: string; friend: Friend; leader: boolean; social: SocialState;
+}) {
+  const { player, status, online } = friend;
+  const { records, setRecords, run, busy, mutate } = social;
+  const key = encodeURIComponent(player.id);
+  const record = records.get(player.id);
+  return <li className="player-stack">
+    <span><strong>{player.display_name}</strong><small>{status === 'friends' ? (online ? 'Online' : 'Offline') : status === 'incoming' ? 'Incoming request' : 'Request sent'}</small></span>
+    <div className="player-actions">
+      {status === 'incoming' && <button disabled={busy} onClick={() => mutate('/friends/' + key, 'PUT')}>Accept</button>}
+      {status === 'friends' && <>
+        <button disabled={busy} onClick={() => void run(async () => {
+          const result = await headToHead(token, player.id);
+          setRecords(previous => new Map(previous).set(player.id, result));
+        })}>Head-to-head</button>
+        {leader && <button disabled={busy} onClick={() => mutate('/parties/invite/' + key, 'POST', 'Party invite sent')}>Invite to party</button>}
+      </>}
+      <button disabled={busy} onClick={() => mutate('/friends/' + key, 'DELETE')}>{status === 'friends' ? 'Remove' : 'Dismiss'}</button>
+      <button disabled={busy} onClick={() => {
+        if (window.confirm('Block ' + player.display_name + '? This removes the friendship and pending invites.')) mutate('/blocks/' + key);
+      }}>Block</button>
+    </div>
+    <ReportForm token={token} playerId={player.id} social={social} />
+    {record && <p>{record.games} games · {record.ahead} ahead · {record.behind} behind · {record.tied} tied</p>}
+  </li>;
+}

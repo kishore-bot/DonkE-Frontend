@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { browserInvite } from '../src/features/online/invite';
+import { browserInvite } from '../src/features/online/helpers/invite';
 
 test('reads current and legacy browser invites', () => {
   expect(browserInvite({ pathname: '/', search: '?invite=Ab3_-x9Z' })).toBe('Ab3_-x9Z');

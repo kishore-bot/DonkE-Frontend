@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { decodeHighlight } from '../src/features/story/api';
+import { decodeHighlight } from '../src/features/story/schemas/highlight';
 
 const review = {
   version: 'strike-review-v1',

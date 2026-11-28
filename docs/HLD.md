@@ -23,7 +23,7 @@ flowchart LR
 - **Server-authoritative gameplay.** The frontend shows the hand, legal moves, and outcomes from server snapshots. It uses event history for presentation and replay. It never computes legality or resolves a real trick.
 - **Separate presentation and game state.** React and HTML own controls, labels, focus, and status. WebGL is a lazy-loaded presentation layer. It mounts when a scene enters the viewport and the document is visible. With reduced motion, the site uses HTML and leaves the renderer unloaded.
 - **Same-origin delivery.** Static frontend bundles and model assets can be hosted independently of backend compute. The deployed website routes `/api/v1` to FastAPI and forwards WebSocket upgrades. Local Vite proxies the same path. Google sign-in requires the configured web client ID.
-- **State ownership.** API tokens and active sessions stay in memory. Only the visual theme is persisted in local storage. The sample replay contains public events only.
+- **State ownership.** The player session is saved in local storage so a reload keeps the player signed in, and the visual theme is saved there too. Practice and story match capabilities stay in memory. The sample replay contains public events only.
 
 Backend is a separate ownership boundary. Record integration changes on the frontend side and leave backend files to their owner. [Low-level design](LLD.md)
 

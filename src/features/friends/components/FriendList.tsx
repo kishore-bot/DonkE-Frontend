@@ -1,0 +1,26 @@
+import type { SocialState } from '../hooks/useSocial';
+import type { Social } from '../types';
+import { FriendRow } from './FriendRow';
+
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export function FriendList({ token, data, leader, social }: {
+  token: string; data: Social; leader: boolean; social: SocialState;
+}) {
+  const { friendId, setFriendId, busy, mutate } = social;
+  return <section className="panel">
+    <h2>Friends</h2>
+    <form onSubmit={event => {
+      event.preventDefault();
+      const id = friendId.trim();
+      if (!uuid.test(id)) return;
+      mutate('/friends/' + id, 'POST', 'Friend request sent');
+    }}>
+      <label>Player ID<input value={friendId} onChange={event => setFriendId(event.target.value)} maxLength={36} required /></label>
+      <button disabled={busy || !uuid.test(friendId.trim())}>Send friend request</button>
+    </form>
+    {data.friends.length ? <ul className="player-list">{data.friends.map(friend =>
+      <FriendRow key={friend.player.id} token={token} friend={friend} leader={leader} social={social} />
+    )}</ul> : <p>No friends or requests yet.</p>}
+  </section>;
+}

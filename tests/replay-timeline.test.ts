@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { MatchEvent, PlayedCard } from '../src/domain/match';
-import { indexReplay } from '../src/features/replay/timeline';
+import { indexReplay } from '../src/features/replay/helpers/timeline';
 
 test('indexes seek frames and first highlights without mutating earlier tricks', () => {
   const ace: PlayedCard = { seat: 0, card: { rank: 'Ace', suit: 'Spades' } };

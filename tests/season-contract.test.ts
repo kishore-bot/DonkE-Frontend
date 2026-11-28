@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { decodeManifest } from '../src/features/season/api';
+import { decodeManifest } from '../src/features/season/schemas/season';
 
 const manifest = {
   season_id: 'season-one',

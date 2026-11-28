@@ -1,0 +1,31 @@
+import type { MatchEvent, Outcome, View } from '../../domain/match';
+
+export type Mode = 'classic' | 'ranked';
+export type Seat = { player_id?: string | null; display_name: string; ready: boolean; bot: boolean };
+export type Room = {
+  id: string; host_id: string; capacity: number; seats: Seat[];
+  status: 'waiting' | 'ready' | 'playing' | 'finished'; game_id?: string | null;
+};
+export type Queue = { status: 'idle' | 'queued' | 'matching' | 'matched' | 'room'; room_id?: string | null };
+
+export type MatchAdmission = { season_title: string | null };
+export type Sync = {
+  type: 'state_sync'; sequence: number; version: number; seats: Seat[];
+  status: 'active' | 'finished'; turn_deadline_ms: number | null; outcome: Outcome | { reason: 'time_limit' } | null; view: View;
+  admission?: MatchAdmission | null;
+};
+export type Frame = Sync
+  | { type: 'events'; sequence: number; events: MatchEvent[] }
+  | { type: 'ack'; request_id: string; version: number; sequence: number }
+  | { type: 'error'; code: string }
+  | { type: 'left' | 'pong' | 'feed' };
+
+export type Rewards = { coins: number; season_points: number; bank_coins: number; mmr_delta: number };
+export type Placement = 'escaped' | 'donkey' | 'forfeited' | 'holding';
+export type MatchResult =
+  | { status: 'pending' | 'in_progress'; admission: MatchAdmission | null }
+  | { status: 'settled'; admission: MatchAdmission | null; outcome: string; placement: Placement; place: number | null; rewards: Rewards | null };
+export type RecentMatch = { game_id: string; finished_at: string };
+
+export type Message = { id: string; name: string; text: string };
+export type ChatPage = { messages: Message[]; next_after: string | null };
