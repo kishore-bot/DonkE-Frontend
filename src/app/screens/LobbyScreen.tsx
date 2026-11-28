@@ -10,15 +10,16 @@ import { styles } from '../styles/styles';
 const Online = lazy(() => import('../../features/online/components/Online').then(module => ({ default: module.Online })));
 
 /** Stays mounted once opened, so a room or live match survives switching tabs. */
-export function LobbyScreen({ theme, sceneTheme, active, session, setSession }: {
+export function LobbyScreen({ theme, sceneTheme, active, session, setSession, matchActive, onMatchActive }: {
   theme: TableTheme; sceneTheme: ThemeId; active: boolean; session?: Session; setSession: (session?: Session) => void;
+  matchActive: boolean; onMatchActive: (active: boolean) => void;
 }) {
   return (
     <Block style={{ display: active ? 'flex' : 'none', flex: 1 }}>
-      <ScrollRegion contentStyle={styles.scrollBody}>
+      <ScrollRegion contentStyle={matchActive ? { padding: '8px 12px 18px' } : styles.scrollBody}>
         <Suspense fallback={<Text style={{ color: theme.textPrimary }}>Loading lobby…</Text>}>
           <Online key={session?.player.id ?? 'guest'} theme={sceneTheme} active={active}
-            session={session} setSession={setSession} />
+            session={session} setSession={setSession} onMatchActive={onMatchActive} />
         </Suspense>
       </ScrollRegion>
     </Block>

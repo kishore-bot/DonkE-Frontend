@@ -7,12 +7,17 @@ import { LiveTable } from './LiveTable';
 import { LobbyMenu } from './LobbyMenu';
 import { QueuedPanel } from './QueuedPanel';
 import { RoomPanel } from './RoomPanel';
+import './online.css';
 
-export function Online({ theme, active, session, setSession }: {
-  theme: ThemeId; active: boolean; session?: Session; setSession: (session?: Session) => void;
+export function Online({ theme, active, session, setSession, onMatchActive }: {
+  theme: ThemeId; active: boolean; session?: Session; setSession: (session?: Session) => void; onMatchActive: (active: boolean) => void;
 }) {
   const lobby = useLobby(session, active);
   const { queue, room, game, error, act, exitGame } = lobby;
+  useEffect(() => {
+    onMatchActive(active && Boolean(session && game));
+    return () => onMatchActive(false);
+  }, [active, game, onMatchActive, session]);
 
   if (!active) return null;
 
@@ -25,7 +30,7 @@ export function Online({ theme, active, session, setSession }: {
   </>;
 
   const token = session.access_token;
-  if (game) return <LiveTable key={game} id={game} token={token} playerId={session.player.id} theme={theme}
+  if (game) return <LiveTable key={game} id={game} token={token} playerId={session.player.id} language={session.player.language} theme={theme}
     onExit={exitGame} />;
   const queued = queue?.status === 'queued' || queue?.status === 'matching';
   return <>
@@ -39,3 +44,4 @@ export function Online({ theme, active, session, setSession }: {
     {error && <p className="error" role="alert">{error}</p>}
   </>;
 }
+import { useEffect } from 'react';

@@ -38,6 +38,7 @@ export default function App() {
   const { themeKey, setThemeKey, theme, sceneTheme } = useTableTheme();
   const [session, setSession] = usePlayerSession();
   const [onlineOpened, setOnlineOpened] = useState(screen === 'live_online');
+  const [matchActive, setMatchActive] = useState(false);
   const notice = useNotice();
   const [showRules, setShowRules] = useState(false);
   const [showModel, setShowModel] = useState(false);
@@ -65,7 +66,7 @@ export default function App() {
   return (
     <div className="app-shell" style={{ '--accent': theme.accent, '--glow': theme.accentSoft } as CSSProperties}>
       <Block style={[styles.safeRoot, { backgroundColor: theme.bgPrimary }]}>
-        {screen !== 'table' && <AppHeader theme={theme} showBack={!isTab(screen)} onHome={goHome} onProfile={() => setScreen('profile')} />}
+        {screen !== 'table' && !(screen === 'live_online' && matchActive) && <AppHeader theme={theme} showBack={!isTab(screen)} onHome={goHome} onProfile={() => setScreen('profile')} />}
 
         {screen === 'home' && <HomeScreen theme={theme} notice={notice} seats={seats} session={session}
           hero={{ sceneTheme, showModel, onToggleModel: () => setShowModel(!showModel), action, onAnimate: () => setAction(value => value + 1) }}
@@ -87,7 +88,7 @@ export default function App() {
 
         {screen === 'replay' && <ScrollRegion contentStyle={styles.scrollBody}><Replay theme={sceneTheme} /></ScrollRegion>}
         {onlineOpened && <LobbyScreen theme={theme} sceneTheme={sceneTheme} active={screen === 'live_online'}
-          session={session} setSession={setSession} />}
+          session={session} setSession={setSession} matchActive={matchActive} onMatchActive={setMatchActive} />}
 
         {isPlayerTab(screen) && <PlayerTabScreen tab={screen} session={session} sceneTheme={sceneTheme}
           onOpenLobby={openLobby} onHome={goHome} />}

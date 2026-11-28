@@ -2,6 +2,7 @@ import type { Session } from '../../auth/types';
 import { invite, inviteFriend, kick, leaveRoom, ready } from '../api/rooms';
 import { roomInviteUrl } from '../helpers/invite';
 import type { Lobby } from '../hooks/useLobby';
+import { secondsLeft, useMatchClock } from '../hooks/useMatchClock';
 import type { Room } from '../types';
 import { RoomChat } from './RoomChat';
 
@@ -9,17 +10,29 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
   const { busy, act, setRoom, share, setShare, chatOpen, setChatOpen, friendId, setFriendId, inviteStatus, setInviteStatus } = lobby;
   const token = session.access_token;
   const mySeat = room.seats.find(seat => seat.player_id === session.player.id);
+  const deadline = room.status === 'ready' ? room.start_at_ms : null;
+  const now = useMatchClock(lobby.clockOffset, Boolean(deadline));
+  const locked = Boolean(deadline && now >= (room.ready_locks_at_ms ?? deadline));
+  const playing = room.status === 'playing';
+  const humanSeats = room.seats.filter(seat => !seat.bot);
+  const readyCount = humanSeats.filter(seat => seat.ready).length;
   return <>
-    <p>{room.status === 'ready' ? 'Starting match…' : room.seats.length + ' of ' + room.capacity + ' seats filled'}</p>
-    <ul>{room.seats.map((seat, index) => <li key={seat.player_id ?? index}>{seat.display_name} · {seat.bot ? 'Bot' : seat.ready ? 'Ready' : 'Waiting'}
-      {room.status === 'waiting' && room.host_id === session.player.id && seat.player_id && seat.player_id !== session.player.id &&
+    <div className="ready-board">
+      <div role="status">{playing ? 'Match in progress' : deadline ? locked ? 'Ready locked' : 'Everyone is ready' : room.mode ? 'Match found' : room.seats.length + ' of ' + room.capacity + ' seats filled'}</div>
+      {deadline ? <strong aria-label="Seconds until hand setup">{secondsLeft(deadline, now)}s</strong>
+        : !playing && <span>{readyCount}/{humanSeats.length} players ready</span>}
+      {deadline && !locked && room.ready_locks_at_ms && <small>Unready closes in {secondsLeft(room.ready_locks_at_ms, now)}s</small>}
+    </div>
+    <ul className="room-roster">{room.seats.map((seat, index) => <li key={seat.player_id ?? index}>{seat.player_id === session.player.id ? 'You' : seat.display_name} · {seat.bot ? 'Bot' : seat.ready ? 'Ready' : 'Waiting'}
+      {!room.mode && room.status === 'waiting' && room.host_id === session.player.id && seat.player_id && seat.player_id !== session.player.id &&
         <button disabled={busy} onClick={() => void act(async () => {
           setRoom(await kick(token, room.id, seat.player_id!));
         })}>Remove {seat.display_name}</button>}
     </li>)}</ul>
-    {mySeat && <button className="primary wide" disabled={busy} onClick={() => void act(async () => {
+    {mySeat && !playing && <button className="primary wide" disabled={busy || locked} onClick={() => void act(async () => {
       setRoom(await ready(token, room.id, !mySeat.ready));
-    })}>{mySeat.ready ? 'Not ready' : 'Ready'}</button>}
+    })}>{locked ? 'Ready locked' : mySeat.ready ? 'Unready' : 'Ready'}</button>}
+    {!room.mode && !playing && <>
     <button className="wide" disabled={busy} onClick={() => void act(async () => {
       const result = await invite(token, room.id);
       setShare(roomInviteUrl(result.url));
@@ -38,13 +51,14 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
       <button disabled={busy || !friendId.trim()}>Invite friend</button>
       {inviteStatus && <p role="status">{inviteStatus}</p>}
     </form>
+    </>}
     <button className="wide" aria-expanded={chatOpen} onClick={() => setChatOpen(open => !open)}>{chatOpen ? 'Hide room chat' : 'Open room chat'}</button>
     {chatOpen && <RoomChat key={room.id} roomId={room.id} token={token} />}
-    <button className="wide" disabled={busy} onClick={() => void act(async () => {
+    {!playing && <button className="wide" disabled={busy || locked} onClick={() => void act(async () => {
       await leaveRoom(token, room.id);
       setRoom(undefined);
       setShare('');
       setChatOpen(false);
-    })}>Leave room</button>
+    })}>Leave room</button>}
   </>;
 }
