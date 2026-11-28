@@ -51,7 +51,7 @@ export function useLobby(session: Session | undefined, active: boolean) {
       throw failure;
     });
     function applyRoom(next: Room) {
-      rememberRoom(next.status === 'finished' ? undefined : next);
+      rememberRoom(next.status === 'finished' || (next.game_id && next.game_id === exitedGame) ? undefined : next);
       if (next.status === 'finished') clearLiveMatch(auth.player.id);
       if (next.status === 'playing' && next.game_id && next.game_id !== exitedGame) {
         rememberLiveMatch(auth.player.id);
@@ -99,6 +99,8 @@ export function useLobby(session: Session | undefined, active: boolean) {
     if (session) clearLiveMatch(session.player.id);
     setExitedGame(game);
     setGame('');
+    setRoom(undefined);
+    setQueue(undefined);
   }
 
   return {

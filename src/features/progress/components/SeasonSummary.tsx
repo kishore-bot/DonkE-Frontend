@@ -1,5 +1,5 @@
 import { claim, loadBoard } from '../api/progress';
-import { seasonRewards } from '../helpers/rewards';
+import { seasonRewards, starCount } from '../helpers/rewards';
 import type { Season, Standing } from '../types';
 
 export function SeasonSummary({ token, playerId, season, board, setBoard, busy, run, reload }: {
@@ -11,10 +11,10 @@ export function SeasonSummary({ token, playerId, season, board, setBoard, busy, 
   return <section className="panel">
     <h2>{season?.season.theme ?? 'Season'}</h2>
     {season ? <>
-      <p>{season.points} points · {season.stars} stars</p>
+      <p>{season.points} points · {starCount(season.stars)}</p>
       <button disabled={busy} onClick={() => void run(async () => setBoard(await loadBoard(token, season.season.id)))}>View leaderboard</button>
       {board && (board.length ? <ol>{board.map(row => <li key={row.player_id}>
-        {row.player_id === playerId ? 'You' : row.player_id.slice(0, 8)} · {row.points} points · {row.peak_mmr} peak MMR
+        {row.player_id === playerId ? 'You' : row.display_name ?? 'Player'} · {row.points} points · {row.peak_mmr} peak MMR
       </li>)}</ol> : <p>No standings yet.</p>)}
       {season.season.pack_key ? <ul className="player-list">{season.weekly.map(item => <li key={item.key}>
         <span>{item.title}</span><strong>{item.progress} / {item.target}</strong>

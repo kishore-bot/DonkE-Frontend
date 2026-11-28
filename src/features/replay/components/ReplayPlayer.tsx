@@ -29,7 +29,7 @@ export function ReplayPlayer({ theme, events, title }: { theme: ThemeId; events:
     <p>A replay from the DonkE rules engine.</p>
     {!moment ? <p>No events to replay.</p> : <>
       <MatchTable cards={frame.cards} moment={moment} version={index} theme={theme} />
-      <Narrate moment={moment} />
+      <Narrate moment={moment} showCaption={false} />
       {moment.outcome && <p role="status">{moment.outcome.reason === 'donkey' ? 'Seat ' + ((moment.outcome.seat ?? 0) + 1) + ' was the Donkey' : moment.outcome.reason === 'all_safe' ? 'Everyone escaped' : moment.outcome.reason === 'time_limit' ? 'Time limit reached' : 'Play limit reached'}</p>}
       <div className="panel">
         <label className="timeline">Event {index + 1} of {events.length}

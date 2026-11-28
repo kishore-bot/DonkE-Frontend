@@ -44,6 +44,20 @@
 .ui-scroll-horizontal { flex: 0 1 auto; }
 .ui-scroll-horizontal > .ui-scroll-content { flex-direction: row; width: max-content; }
 
+.table-event-log {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  max-height: min(22dvh, 9rem);
+  overflow-y: auto;
+  margin: 0 14px 8px;
+  padding: 10px;
+  border: 1px solid #ffffff26;
+  border-radius: 12px;
+  background: #090c0be6;
+}
+
 .ui-pressable {
   display: block;
   min-width: 0;
