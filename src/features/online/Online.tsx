@@ -5,8 +5,9 @@ import { RoomChat } from './RoomChat';
 import * as api from './api';
 import { browserInvite } from './invite';
 import type { ThemeId } from '../../shared/themes';
+import type { StoredSession } from '../../shared/session';
 
-export type Session = { access_token: string; refresh_token: string; player: api.Player };
+export type Session = StoredSession<api.Player>;
 
 export function Online({ theme, active, session, setSession }: {
   theme: ThemeId; active: boolean; session?: Session; setSession: (session?: Session) => void;

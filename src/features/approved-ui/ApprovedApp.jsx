@@ -1,7 +1,9 @@
 import { lazy, Suspense, useState, useEffect } from 'react';
 import { Block, ScrollRegion, Text, RulesDialog } from './components/WebLayout';
 import { LinearGradient } from './components/LinearGradient';
-import { ANIME_THEMES } from './theme/animeThemes';
+import { TABLE_THEMES } from './theme/tableThemes';
+import { bindSession, followOtherTabs, savedSession } from '../../shared/session';
+import { me } from '../online/api';
 import {
   ExpressivePressable,
   CredGlassCard,
@@ -45,10 +47,19 @@ export default function App() {
     if (challengeCode) return 'challenge';
     return browserInvite(location) ? 'live_online' : 'home';
   });
-  const [animeKey, setAnimeKey] = useState(() => { const saved = localStorage.getItem('donke-approved-theme'); return Object.hasOwn(ANIME_THEMES, saved) ? saved : 'black_clover'; });
-  const theme = ANIME_THEMES[animeKey];
+  const [themeKey, setThemeKey] = useState(() => { const saved = localStorage.getItem('donke-approved-theme'); return Object.hasOwn(TABLE_THEMES, saved) ? saved : 'kalari_crimson'; });
+  const theme = TABLE_THEMES[themeKey];
 
-  const [session, setSession] = useState();
+  // Restored from storage so a reload keeps the player signed in. See shared/session.
+  const [session, setSession] = useState(savedSession);
+  useEffect(() => bindSession(session, setSession), [session]);
+  useEffect(() => followOtherTabs(setSession), []);
+  const restoredPlayer = session?.player.id;
+  useEffect(() => {
+    if (!restoredPlayer) return;
+    // Refreshes the saved profile; an expired session renews or signs out through the request layer.
+    void me(savedSession()?.access_token ?? '').then(player => setSession(current => current?.player.id === player.id ? { ...current, player } : current)).catch(() => {});
+  }, [restoredPlayer]);
   const [onlineOpened, setOnlineOpened] = useState(screen === 'live_online');
   function openLobby() { setOnlineOpened(true); setScreen('live_online'); }
 
@@ -57,7 +68,7 @@ export default function App() {
   const [showModel, setShowModel] = useState(false);
   const [action, setAction] = useState(0);
   const game = usePractice();
-  const browserTheme = animeKey === 'black_clover' ? 'crimson' : 'tempest';
+  const browserTheme = themeKey === 'kalari_crimson' ? 'crimson' : 'tempest';
   const view = game.session?.view;
   const legalCards = new Set(view?.legal_moves.map(cardKey));
   const orderedHand = view ? [
@@ -65,7 +76,7 @@ export default function App() {
     ...view.hand.filter(card => !legalCards.has(cardKey(card))),
   ] : [];
   useEffect(() => { void notice().then(data => setNoticeMsg(data.message)).catch(() => {}); }, []);
-  useEffect(() => { localStorage.setItem('donke-approved-theme', animeKey); }, [animeKey]);
+  useEffect(() => { localStorage.setItem('donke-approved-theme', themeKey); }, [themeKey]);
 
   const [seats, setSeats] = useState(4);
   const [botLevel, setBotLevel] = useState('Medium');
@@ -480,7 +491,7 @@ export default function App() {
       {screen === 'profile' && (
         <ScrollRegion contentStyle={styles.scrollBody}>
           <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>
-            Profile & Anime UI Engine
+            Profile & Table Theme
           </Text>
 
           <div className="player-account"><Account session={session} setSession={setSession} signIn={openLobby} /></div>
@@ -488,19 +499,19 @@ export default function App() {
 
           <CredGlassCard theme={theme} highlighted style={{ marginTop: 14 }}>
             <Text style={[styles.cardHeading, { color: theme.textPrimary }]}>
-              Anime Universe UI Skin
+              Table Theme
             </Text>
             <Text style={[styles.cardSub, { color: theme.textMuted }]}>
               Switch the entire app palette, aura & power system theme
             </Text>
 
             <Block style={{ marginTop: 12, gap: 10 }}>
-              {Object.values(ANIME_THEMES).map((item) => {
-                const active = animeKey === item.id;
+              {Object.values(TABLE_THEMES).map((item) => {
+                const active = themeKey === item.id;
                 return (
                   <ExpressivePressable
                     key={item.id}
-                    onPress={() => setAnimeKey(item.id)}
+                    onPress={() => setThemeKey(item.id)}
                   >
                     <NeoRecessedWell
                       theme={theme}

@@ -24,7 +24,6 @@ export type Frame = Sync
 export const signIn = (credential: string) => request<{access_token: string; refresh_token: string}>('/auth/google', undefined, { id_token: credential });
 export const me = (token: string) => request<Player>('/auth/me', token);
 export const logout = (token: string) => request<void>('/auth/logout', token, {});
-export const refresh = (refresh_token: string) => request<{access_token: string; refresh_token: string}>('/auth/refresh', undefined, { refresh_token });
 export const getQueue = (token: string) => request<Queue>('/matchmaking/status', token);
 export const joinQueue = (token: string, mode: Mode) => request<Queue>('/matchmaking/join', token, { mode });
 export const cancelQueue = (token: string) => request<void>('/matchmaking/cancel', token, {});

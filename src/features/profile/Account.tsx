@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useApiAction } from '../../shared/useApiAction';
+import { ApiError } from '../../shared/http';
 import { logout, me } from '../online/api';
 import type { Session } from '../online/Online';
 
@@ -23,7 +24,8 @@ export function Account({ session, setSession, signIn }: {
           setSession({ ...session, player: await me(session.access_token) });
         })}>Refresh profile</button>
         <button disabled={busy} onClick={() => void run(async () => {
-          await logout(session.access_token);
+          // An already-ended session has nothing left to revoke on the server.
+          await logout(session.access_token).catch(error => { if (!(error instanceof ApiError && error.status === 401)) throw error; });
           setSession(undefined);
         })}>Sign out</button>
       </div>
