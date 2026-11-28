@@ -3,7 +3,7 @@ import type { StoryObjective } from './story';
 export type Card = { suit: 'Spades' | 'Hearts' | 'Diamonds' | 'Clubs'; rank: string };
 export type Outcome = { reason: 'donkey' | 'all_safe' | 'play_limit' | 'time_limit'; seat?: number };
 export type PlayedCard = { seat: number; card: Card };
-export type MatchEvent = { event: string; cutter?: number; receiver?: number; seat?: number; pile?: PlayedCard[]; card?: Card; outcome?: Outcome; success?: boolean };
+export type MatchEvent = { event: string; cutter?: number; receiver?: number; seat?: number; leader?: number; pile?: PlayedCard[]; card?: Card; outcome?: Outcome; success?: boolean; auto?: boolean; persona?: string; line?: string; reason?: string };
 export type View = {
   version: number;
   turn: number | null;

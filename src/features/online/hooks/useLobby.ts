@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Session } from '../../auth/types';
+import { ApiError } from '../../../shared/api/http';
 import { getQueue } from '../api/matchmaking';
 import { room as loadRoom } from '../api/rooms';
 import { browserInvite } from '../helpers/invite';
@@ -18,7 +19,13 @@ export function useLobby(session: Session | undefined, active: boolean) {
   const [inviteStatus, setInviteStatus] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [clockOffset, setClockOffset] = useState(0);
   const operating = useRef(false);
+
+  function rememberRoom(next?: Room) {
+    if (typeof next?.server_now_ms === 'number') setClockOffset(next.server_now_ms - Date.now());
+    setRoom(current => current && next?.id === current.id && (next.revision ?? 0) < (current.revision ?? 0) ? current : next);
+  }
 
   async function act(operation: () => Promise<void>) {
     if (operating.current) return;
@@ -41,7 +48,7 @@ export function useLobby(session: Session | undefined, active: boolean) {
         if (roomId) {
           const next = await loadRoom(auth.access_token, roomId);
           if (stopped || operating.current) return;
-          setRoom(next.status === 'finished' ? undefined : next);
+          rememberRoom(next.status === 'finished' ? undefined : next);
           if (next.status === 'playing' && next.game_id && next.game_id !== exitedGame) setGame(next.game_id);
         } else {
           const next = await getQueue(auth.access_token);
@@ -49,11 +56,19 @@ export function useLobby(session: Session | undefined, active: boolean) {
           setQueue(next);
           if (next.room_id) {
             const assigned = await loadRoom(auth.access_token, next.room_id);
-            if (!stopped && !operating.current && assigned.status !== 'finished') setRoom(assigned);
+            if (!stopped && !operating.current && assigned.status !== 'finished') rememberRoom(assigned);
           }
         }
       } catch (failure) {
-        if (!stopped && !operating.current) setError(failure instanceof Error ? failure.message : 'Could not refresh the lobby.');
+        if (!stopped && !operating.current) {
+          if (roomId && failure instanceof ApiError && failure.code === 'room_not_found') {
+            setRoom(undefined);
+            setQueue(undefined);
+            setError('That room closed. You can search again.');
+          } else {
+            setError(failure instanceof Error ? failure.message : 'Could not refresh the lobby.');
+          }
+        }
       } finally {
         if (!stopped) timer = window.setTimeout(() => void poll(), 1800);
       }
@@ -68,8 +83,8 @@ export function useLobby(session: Session | undefined, active: boolean) {
   }
 
   return {
-    queue, setQueue, room, setRoom, game, exitGame, inviteCode, setInviteCode, share, setShare,
-    chatOpen, setChatOpen, friendId, setFriendId, inviteStatus, setInviteStatus, error, busy, act,
+    queue, setQueue, room, setRoom: rememberRoom, game, exitGame, inviteCode, setInviteCode, share, setShare,
+    chatOpen, setChatOpen, friendId, setFriendId, inviteStatus, setInviteStatus, error, busy, act, clockOffset,
   };
 }
 

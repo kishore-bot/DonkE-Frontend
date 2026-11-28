@@ -10,20 +10,25 @@ let renewer: Renewer | undefined;
 /** Lets `request` replace an expired access token once and retry. See shared/session. */
 export function setTokenRenewer(next?: Renewer) { renewer = next; }
 
-function send(path: string, token: string | undefined, body: object | undefined, method: string) {
+function send(path: string, token: string | undefined, body: object | undefined, method: string, signal?: AbortSignal) {
   const headers = new Headers();
   if (token) headers.set('Authorization', 'Bearer ' + token);
   if (body) headers.set('Content-Type', 'application/json');
-  return fetch('/api/v1' + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  return fetch('/api/v1' + path, { method, headers, body: body ? JSON.stringify(body) : undefined, signal });
 }
 
-export async function request<T>(path: string, token?: string, body?: object, method = body ? "POST" : "GET"): Promise<T> {
-  let response = await send(path, token, body, method);
+export async function requestResponse(path: string, token?: string, body?: object, method = body ? "POST" : "GET", signal?: AbortSignal): Promise<Response> {
+  let response = await send(path, token, body, method, signal);
   // A 401 means the server rejected the request before acting on it, so one retry is safe.
   if (response.status === 401 && token && renewer) {
     const fresh = await renewer(token);
-    if (fresh) response = await send(path, fresh, body, method);
+    if (fresh) response = await send(path, fresh, body, method, signal);
   }
+  return response;
+}
+
+export async function request<T>(path: string, token?: string, body?: object, method = body ? "POST" : "GET"): Promise<T> {
+  const response = await requestResponse(path, token, body, method);
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     const detail = payload?.error?.message ?? payload?.detail;

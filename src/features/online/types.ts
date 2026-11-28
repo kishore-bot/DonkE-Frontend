@@ -5,13 +5,16 @@ export type Seat = { player_id?: string | null; display_name: string; ready: boo
 export type Room = {
   id: string; host_id: string; capacity: number; seats: Seat[];
   status: 'waiting' | 'ready' | 'playing' | 'finished'; game_id?: string | null;
+  mode?: Mode | null; revision?: number; start_at_ms?: number | null;
+  ready_locks_at_ms?: number | null; server_now_ms?: number | null;
 };
-export type Queue = { status: 'idle' | 'queued' | 'matching' | 'matched' | 'room'; room_id?: string | null };
+export type Queue = { status: 'idle' | 'queued' | 'matching' | 'matched' | 'room'; room_id?: string | null; mode?: Mode | null; enqueued_at_ms?: number | null };
 
 export type MatchAdmission = { season_title: string | null };
 export type Sync = {
   type: 'state_sync'; sequence: number; version: number; seats: Seat[];
   status: 'active' | 'finished'; turn_deadline_ms: number | null; outcome: Outcome | { reason: 'time_limit' } | null; view: View;
+  prepare_until_ms?: number | null; server_now_ms?: number | null;
   admission?: MatchAdmission | null;
 };
 export type Frame = Sync

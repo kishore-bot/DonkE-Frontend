@@ -1,8 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Card, MatchEvent, Move } from '../../../domain/match';
+import type { Card, Move } from '../../../domain/match';
 import { ApiError } from '../../../shared/api/http';
 import { openSocket } from '../api/match';
 import type { Frame, Sync } from '../types';
+import { useMatchEvents } from './useMatchEvents';
+
+const moveErrors: Record<string, string> = {
+  hand_preparation: 'Wait for hand setup to finish before playing.',
+  turn_expired: 'Time expired before the move reached the table.',
+  stale_version: 'The table advanced. Choose a card from the latest hand.',
+  out_of_turn: 'Wait until it is your turn.',
+  illegal_card: 'Choose a legal card for this trick.',
+};
 
 /**
  * The live match socket: connects with a fresh ticket, resumes from the last
@@ -12,7 +21,8 @@ import type { Frame, Sync } from '../types';
 export function useLiveMatch(id: string, token: string, onExit: () => void) {
   const [state, setState] = useState<Sync>();
   const [selected, setSelected] = useState<Card>();
-  const [moment, setMoment] = useState<MatchEvent>();
+  const { current, caption, receive, restore } = useMatchEvents();
+  const [clockOffset, setClockOffset] = useState(0);
   const [connected, setConnected] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -47,9 +57,11 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
           switch (frame.type) {
             case 'state_sync':
               cursor.current = Math.max(cursor.current, frame.sequence);
+              if (!restored) restore(frame.view.table);
+              if (typeof frame.server_now_ms === 'number') setClockOffset(frame.server_now_ms - Date.now());
               setState(frame);
               setConnected(true);
-              setError('');
+              if (!restored) setError('');
               delay = 700;
               if (!restored && command.current && connection?.readyState === WebSocket.OPEN) {
                 outstanding.current.push('play');
@@ -60,7 +72,7 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
             case 'events':
               if (frame.sequence <= cursor.current) break;
               cursor.current = frame.sequence;
-              setMoment(frame.events.findLast(event => ['vettu', 'player_escaped', 'game_finished'].includes(event.event)));
+              if (restored) receive(frame.sequence, frame.events);
               break;
             case 'ack':
               outstanding.current.shift();
@@ -68,6 +80,7 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
                 command.current = null;
                 setPending(false);
                 setSelected(undefined);
+                setError('');
               }
               break;
             case 'error':
@@ -76,7 +89,7 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
                 command.current = null;
                 setPending(false);
               }
-              setError(frame.code.replaceAll('_', ' '));
+              setError(moveErrors[frame.code] ?? frame.code.replaceAll('_', ' '));
               break;
           }
         };
@@ -108,10 +121,10 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
       connection?.close();
       socket.current = null;
     };
-  }, [id, attempt]);
+  }, [id, attempt, receive, restore]);
 
   function submit() {
-    if (!state || !selected || command.current || socket.current?.readyState !== WebSocket.OPEN) return;
+    if (!state || state.prepare_until_ms || !selected || command.current || socket.current?.readyState !== WebSocket.OPEN) return;
     command.current = { card: selected, request_id: crypto.randomUUID(), expected_version: state.version };
     setPending(true);
     outstanding.current.push('play');
@@ -119,7 +132,12 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
   }
 
   function leave() {
-    if (socket.current?.readyState !== WebSocket.OPEN || state?.status === 'finished') { onExit(); return; }
+    if (outstanding.current.includes('leave')) return;
+    if (state?.status === 'finished') { onExit(); return; }
+    if (socket.current?.readyState !== WebSocket.OPEN) {
+      setError('Reconnect before leaving the match.');
+      return;
+    }
     if (!window.confirm('Leave this match and hand your seat to a bot?')) return;
     const active = socket.current;
     active.addEventListener('message', function confirmLeft({ data }) {
@@ -132,5 +150,5 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
 
   const reconnect = () => setAttempt(attempt + 1);
 
-  return { state, selected, setSelected, moment, connected, pending, error, submit, leave, reconnect };
+  return { state, selected, setSelected, current, caption, clockOffset, connected, pending, error, submit, leave, reconnect };
 }

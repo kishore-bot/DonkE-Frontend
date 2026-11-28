@@ -14,6 +14,10 @@ const console_ = { error: console.error, warn: console.warn };
 
 beforeAll(async () => {
   openBrowser();
+  Object.defineProperty(window, 'google', { configurable: true, value: { accounts: { id: {
+    initialize() {},
+    renderButton() {},
+  } } } });
   // Imported after the DOM exists: React checks for it when it loads.
   ({ createRoot } = await import('react-dom/client'));
   ({ default: App } = await import('../src/app/App'));
@@ -34,8 +38,8 @@ afterEach(() => {
   expect(problems).toEqual([]);
 });
 
-function open({ path = '/', signedIn = false, overrides = [] as [RegExp, unknown][] } = {}) {
-  const backend = fakeBackend(overrides);
+function open({ path = '/', signedIn = false, overrides = [] as [RegExp, unknown][], preparing = false } = {}) {
+  const backend = fakeBackend(overrides, preparing);
   visit(path);
   localStorage.clear();
   if (signedIn) localStorage.setItem('donke.session', JSON.stringify({ access_token: 'a', refresh_token: 'r', player: me }));
@@ -85,7 +89,7 @@ describe('guest', () => {
 
   test('opens the lobby with the code from an invite link', async () => {
     open({ path: '/join/Ab3_-x9Z' });
-    await see('Online sign-in needs a Google client ID for this site.');
+    await waitFor(() => document.querySelector('h1')?.textContent === 'Play online', 'online sign-in screen');
   });
 });
 
@@ -151,9 +155,88 @@ describe('signed-in player', () => {
     await click('Ace of Spades');
     await click('Play card');
     await waitFor(() => backend.called('"action":"play_card"'), 'move sent');
-    await click('Back to lobby');
+    await click('Leave match');
     await see('Match room');
     expect(backend.called('"action":"leave"')).toBe(true);
+  });
+
+  test('locks the ready button from the server cutoff', async () => {
+    const now = Date.now();
+    open({ signedIn: true, overrides: [
+      [/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'ready-room' }],
+      [/^GET \/rooms\/ready-room$/, {
+        id: 'ready-room', host_id: me.id, capacity: 4, mode: 'ranked', status: 'ready',
+        start_at_ms: now + 7000, ready_locks_at_ms: now - 1000, server_now_ms: now,
+        seats: [{ player_id: me.id, display_name: me.display_name, ready: true, bot: false }],
+      }],
+    ] });
+    await click('Enter lobby');
+    await see('Ready locked');
+    expect([...document.querySelectorAll('button')].find(button => button.textContent === 'Ready locked')?.disabled).toBe(true);
+  });
+
+  test('sorts a dealt hand before the server opens the first turn and presents a Strike before an escape', async () => {
+    const backend = open({ signedIn: true, preparing: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
+    await click('Enter lobby');
+    await see('Arrange your hand');
+    const cardOrder = () => [...document.querySelectorAll('[aria-label="Your hand"] button')].map(card => card.getAttribute('aria-label'));
+    const sort = document.querySelector('select')!;
+    sort.value = 'descending';
+    sort.dispatchEvent(new Event('change', { bubbles: true }));
+    await waitFor(() => cardOrder()[0] === 'Ace of Spades', 'descending hand');
+    sort.value = 'custom';
+    sort.dispatchEvent(new Event('change', { bubbles: true }));
+    await click('Ace of Spades');
+    await click('Move right');
+    expect(cardOrder()).toEqual(['Two of Hearts', 'Ace of Spades']);
+    expect(document.body.textContent).not.toContain('Play card');
+    backend.startTurns();
+    await see('Your turn');
+    expect(cardOrder()).toEqual(['Two of Hearts', 'Ace of Spades']);
+    expect(document.querySelector('[aria-label="Seconds remaining"]')?.textContent).toBe('45s');
+    backend.publish({ type: 'events', sequence: 2, events: [
+      { event: 'card_played', seat: 1, card: { suit: 'Hearts', rank: 'Two' } },
+      { event: 'vettu', cutter: 1, receiver: 0, pile: [] },
+      { event: 'player_escaped', seat: 1 },
+    ] });
+    await see('Pal played Two of Hearts');
+    await see('Pal cut. You picked up');
+    await see('Pal escaped.');
+  });
+
+  test('speaks a live Strike when the commentary clip is unavailable', async () => {
+    const spoken: string[] = [];
+    const originalSpeech = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
+    const originalUtterance = Object.getOwnPropertyDescriptor(window, 'SpeechSynthesisUtterance');
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      configurable: true, value: class { constructor(readonly text: string) {} },
+    });
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+      getVoices: () => [],
+      speak(utterance: SpeechSynthesisUtterance) {
+        spoken.push(utterance.text);
+        utterance.onend?.(new Event('end') as SpeechSynthesisEvent);
+      },
+      cancel() {},
+    } });
+    try {
+      const backend = open({ signedIn: true, overrides: [
+        [/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }],
+        [/\/commentary\/2\/voice$/, { status: 'disabled' }],
+      ] });
+      await click('Enter lobby');
+      await see('Your turn');
+      await click('Commentary off');
+      await see('Commentary on');
+      backend.publish({ type: 'events', sequence: 2, events: [{ event: 'vettu', cutter: 1, receiver: 0, pile: [] }] });
+      await waitFor(() => spoken.some(line => line.includes('Pal cut. You picked up')), 'spoken Strike fallback');
+      expect(backend.called('GET /games/g9/commentary/2/voice')).toBe(true);
+    } finally {
+      if (originalSpeech) Object.defineProperty(window, 'speechSynthesis', originalSpeech);
+      else Reflect.deleteProperty(window, 'speechSynthesis');
+      if (originalUtterance) Object.defineProperty(window, 'SpeechSynthesisUtterance', originalUtterance);
+      else Reflect.deleteProperty(window, 'SpeechSynthesisUtterance');
+    }
   });
 });
 

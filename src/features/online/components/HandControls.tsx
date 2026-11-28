@@ -1,17 +1,75 @@
+import { useRef, useState } from 'react';
 import { cardKey } from '../../../domain/cards';
 import type { Card, View } from '../../../domain/match';
 import { CardFace } from '../../table/components/CardFace';
 
-export function HandControls({ view, seat, connected, pending, selected, onSelect, onPlay }: {
-  view: View; seat?: number; connected: boolean; pending: boolean; selected?: Card;
+const ranks = ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King', 'Ace'];
+const suits: Card['suit'][] = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
+type Order = 'ascending' | 'descending' | 'custom';
+
+export function HandControls({ view, preparing, playable, pending, selected, onSelect, onPlay }: {
+  view: View; preparing: boolean; playable: boolean; pending: boolean; selected?: Card;
   onSelect: (card: Card) => void; onPlay: () => void;
 }) {
-  const legal = (card: Card) => view.legal_moves.some(move => cardKey(move) === cardKey(card));
-  return <section className="controls">
-    <p role="status">{!connected ? 'Restoring the table…' : pending ? 'Sending move…' : view.turn === seat ? 'Your turn' : 'Waiting for the table'}</p>
-    <div className="hand" aria-label="Your hand">{view.hand.map(card => <button key={cardKey(card)} aria-label={cardKey(card)}
-      disabled={!connected || pending || !legal(card)} aria-pressed={selected && cardKey(selected) === cardKey(card)}
-      onClick={() => onSelect(card)}><CardFace card={card} /></button>)}</div>
-    <button className="primary wide" disabled={!connected || pending || !selected || !legal(selected)} onClick={onPlay}>Play card</button>
+  const [order, setOrder] = useState<Order>('ascending');
+  const [custom, setCustom] = useState<string[]>([]);
+  const [arranging, setArranging] = useState(false);
+  const [picked, setPicked] = useState<string>();
+  const drag = useRef<string | undefined>(undefined);
+  const sorting = order === 'custom' && (preparing || arranging);
+  const legal = new Set(view.legal_moves.map(cardKey));
+  const customPositions = new Map(custom.map((key, index) => [key, index]));
+  const hand = [...view.hand].sort((left, right) => {
+    if (order === 'custom') {
+      return (customPositions.get(cardKey(left)) ?? custom.length) - (customPositions.get(cardKey(right)) ?? custom.length);
+    }
+    return (order === 'ascending' ? 1 : -1) * (ranks.indexOf(left.rank) - ranks.indexOf(right.rank))
+      || suits.indexOf(left.suit) - suits.indexOf(right.suit);
+  });
+  const keys = hand.map(cardKey);
+  const pickedIndex = picked ? keys.indexOf(picked) : -1;
+
+  function move(key: string, target: number) {
+    const from = keys.indexOf(key);
+    if (from < 0 || target < 0 || target >= keys.length || from === target) return;
+    const next = keys.slice();
+    next.splice(from, 1);
+    next.splice(target, 0, key);
+    setCustom(next);
+  }
+
+  return <section className="controls online-hand" data-preparing={preparing}>
+    <div className="hand-toolbar">
+      <strong>Your hand <span>{hand.length}</span></strong>
+      <label>Sort <select value={order} onChange={event => {
+        const next = event.target.value as Order;
+        if (next === 'custom') setCustom(keys);
+        setOrder(next);
+        setArranging(false);
+      }}>
+        <option value="ascending">Ascending</option><option value="descending">Descending</option><option value="custom">Custom</option>
+      </select></label>
+    </div>
+    {order === 'custom' && !preparing && <button type="button" className="arrange-toggle" onClick={() => setArranging(!arranging)}>
+      {arranging ? 'Done arranging' : 'Arrange cards'}
+    </button>}
+    {sorting && <div className="hand-arrange" role="group" aria-label="Reorder selected card">
+      <button type="button" disabled={pickedIndex <= 0} onClick={() => picked && move(picked, pickedIndex - 1)}>Move left</button>
+      <button type="button" disabled={pickedIndex < 0 || pickedIndex === keys.length - 1} onClick={() => picked && move(picked, pickedIndex + 1)}>Move right</button>
+    </div>}
+    <div className="hand live-hand-grid" aria-label="Your hand">{hand.map((card, index) => {
+      const key = cardKey(card);
+      return <button key={key} type="button" aria-label={key}
+        data-legal={playable && legal.has(key)} disabled={!sorting && (!playable || pending || !legal.has(key))}
+        aria-pressed={sorting ? picked === key : Boolean(selected && cardKey(selected) === key)}
+        draggable={sorting} onDragStart={() => { drag.current = key; setPicked(key); }}
+        onDragEnd={() => { drag.current = undefined; }}
+        onDragOver={event => { if (sorting) event.preventDefault(); }}
+        onDrop={event => { event.preventDefault(); if (sorting && drag.current) move(drag.current, index); }}
+        onClick={() => sorting ? setPicked(key) : onSelect(card)}><CardFace card={card} /></button>;
+    })}</div>
+    {!preparing && <button className="primary wide" disabled={sorting || !playable || pending || !selected || !legal.has(cardKey(selected))} onClick={onPlay}>
+      {pending ? 'Sending move…' : 'Play card'}
+    </button>}
   </section>;
 }

@@ -90,8 +90,9 @@ const routes: Route[] = [
 ];
 
 /** Replaces `fetch` and `WebSocket`. Overrides are matched before the defaults. */
-export function fakeBackend(overrides: Route[] = []) {
+export function fakeBackend(overrides: Route[] = [], preparing = false) {
   const calls: string[] = [];
+  let connected: Socket | undefined;
 
   globalThis.fetch = (async (input: string, init: RequestInit = {}) => {
     const url = String(input);
@@ -116,11 +117,17 @@ export function fakeBackend(overrides: Route[] = []) {
     onclose: ((event: { code: number }) => void) | null = null;
     constructor(url: string | URL, protocols: string[]) {
       super();
+      connected = this;
       calls.push('WS ' + new URL(url).pathname + ' ' + protocols.join(','));
-      setTimeout(() => this.push({
-        type: 'state_sync', sequence: 1, version: 1, status: 'active', turn_deadline_ms: null, outcome: null,
-        view: hand, admission: null, seats: room.seats,
-      }), 5);
+      setTimeout(() => this.sync(preparing), 5);
+    }
+    sync(prep: boolean) {
+      const now = Date.now();
+      this.push({
+        type: 'state_sync', sequence: 1, version: 1, status: 'active', turn_deadline_ms: prep ? null : now + 45000,
+        prepare_until_ms: prep ? now + 20000 : null, server_now_ms: now, outcome: null,
+        view: prep ? { ...hand, turn: null, legal_moves: [] } : hand, admission: null, seats: room.seats,
+      });
     }
     push(frame: object) {
       const data = JSON.stringify(frame);
@@ -138,5 +145,10 @@ export function fakeBackend(overrides: Route[] = []) {
   }
   globalThis.WebSocket = Socket as unknown as typeof WebSocket;
 
-  return { calls, called: (text: string) => calls.some(call => call.includes(text)) };
+  return {
+    calls,
+    called: (text: string) => calls.some(call => call.includes(text)),
+    startTurns: () => connected?.sync(false),
+    publish: (frame: object) => connected?.push(frame),
+  };
 }
