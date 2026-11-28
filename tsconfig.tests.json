@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["bun"], "allowImportingTsExtensions": false },
+  "include": ["tests", "src/vite-env.d.ts"]
+}

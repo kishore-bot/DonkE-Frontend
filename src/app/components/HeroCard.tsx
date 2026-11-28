@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { asset } from '../../shared/helpers/asset';
 import type { ThemeId } from '../../shared/theme/sceneThemes';
 import type { TableTheme } from '../../shared/theme/tableThemes';
 import { Block } from '../../shared/ui/Block';
@@ -13,12 +14,12 @@ export function HeroCard({ theme, sceneTheme, showModel, onToggleModel, action, 
 }) {
   return (
     <CredGlassCard theme={theme} highlighted style={styles.heroFrame}>
-      <img className="approved-hero-art" src={'/art/' + sceneTheme + '.webp'} alt="" />
-      {showModel && <div className="approved-arena">
+      <img className="hero-art" src={asset('/art/' + sceneTheme + '.webp')} alt="" />
+      {showModel && <div className="hero-arena">
         <Suspense fallback={null}><Stage key={sceneTheme} theme={sceneTheme} hero
           action={action > 0} signature={action} /></Suspense>
       </div>}
-      <div className="approved-preview-actions">
+      <div className="hero-actions">
         <button onClick={onToggleModel}>{showModel ? 'Artwork' : '3D preview'}</button>
         {showModel && <button onClick={onAnimate}>Play animation</button>}
       </div>

@@ -1,0 +1,31 @@
+name: Verify DonkE web
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Type check the app and the tests
+        run: bun run typecheck
+      - name: Unit, contract, model and screen tests
+        run: bun run test
+      - name: Production build
+        run: bun run build
+      - name: Production build under a subfolder
+        env:
+          DONKE_BASE_PATH: /donke/
+        run: bun run build

@@ -13,7 +13,7 @@ const chapter = {
 };
 
 test('reads the campaign lock and award from the server', () => {
-  expect(decodeChapters([chapter])[0]).toEqual(chapter);
+  expect<unknown>(decodeChapters([chapter])[0]).toEqual(chapter);
   expect(() => decodeChapters([{ ...chapter, status: 'pending' }])).toThrow();
   expect(() => decodeChapters([{ ...chapter, opens_at: 'not a date' }])).toThrow();
 });

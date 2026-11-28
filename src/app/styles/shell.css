@@ -1,11 +1,11 @@
-.approved-shell {
+.app-shell {
   width: min(100%, 520px);
   height: 100dvh;
   margin: auto;
   overflow: hidden;
 }
-.approved-shell > div { height: 100%; }
-.approved-hero-art {
+.app-shell > div { height: 100%; }
+.hero-art {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -13,17 +13,17 @@
   object-fit: cover;
   object-position: center 12%;
 }
-.approved-arena {
+.hero-arena {
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse at center, #13121be8 12%, #13121b84 76%, #13121b46);
 }
-.approved-arena .stage.hero { height: 100%; background: transparent; }
-.approved-preview-actions { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
-.approved-preview-actions button { background: #191822d9; font-size: .8rem; }
-.approved-preview-actions { z-index: 4; }
+.hero-arena .stage.hero { height: 100%; background: transparent; }
+.hero-actions { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
+.hero-actions button { background: #191822d9; font-size: .8rem; }
+.hero-actions { z-index: 4; }
 
-.approved-block {
+.ui-block {
   display: flex;
   position: relative;
   flex-direction: column;
@@ -33,18 +33,18 @@
   border: 0 solid transparent;
 }
 
-.approved-text { white-space: pre-wrap; }
+.ui-text { white-space: pre-wrap; }
 
-.approved-scroll {
+.ui-scroll {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
 }
 
-.approved-scroll-horizontal { flex: 0 1 auto; }
-.approved-scroll-horizontal > .approved-scroll-content { flex-direction: row; width: max-content; }
+.ui-scroll-horizontal { flex: 0 1 auto; }
+.ui-scroll-horizontal > .ui-scroll-content { flex-direction: row; width: max-content; }
 
-.approved-pressable {
+.ui-pressable {
   display: block;
   min-width: 0;
   min-height: 0;
@@ -57,17 +57,17 @@
   touch-action: manipulation;
 }
 
-.approved-pressable-content {
+.ui-pressable-content {
   display: flex;
   flex-direction: column;
   transition: transform 160ms ease-out;
 }
 
-.approved-pressable:active:not(:disabled) > .approved-pressable-content {
+.ui-pressable:active:not(:disabled) > .ui-pressable-content {
   transform: scale(var(--press-scale, .96));
 }
 
-.approved-dialog {
+.rules-dialog {
   width: min(100%, 520px);
   max-height: 90dvh;
   padding: 0;
@@ -76,9 +76,9 @@
   color: inherit;
 }
 
-.approved-dialog::backdrop { background: #000c; }
+.rules-dialog::backdrop { background: #000c; }
 
 @media (prefers-reduced-motion: reduce) {
-  .approved-pressable-content { transition: none; }
-  .approved-pressable:active:not(:disabled) > .approved-pressable-content { transform: none; }
+  .ui-pressable-content { transition: none; }
+  .ui-pressable:active:not(:disabled) > .ui-pressable-content { transform: none; }
 }

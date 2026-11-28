@@ -4,15 +4,19 @@ import { loadCue } from '../api/scene';
 import type { Cue, CueMoment, SceneIdentity } from '../types';
 
 export function SceneCue({ attempt, scene, event }: { attempt: SceneIdentity; scene: CueMoment; event?: MatchEvent }) {
-  const [cue, setCue] = useState<Cue | null>();
-  const [audioUnavailable, setAudioUnavailable] = useState(false);
+  // A loaded cue belongs to one pack, character and moment. Once any of them
+  // changes it is ignored, so the previous character's line never shows.
+  const identity = attempt.pack_key + ':' + attempt.character.id + ':' + scene;
+  const [loaded, setLoaded] = useState<{ identity: string; cue: Cue | null }>();
+  const [silenced, setSilenced] = useState('');
   useEffect(() => {
     let active = true;
     void loadCue(attempt, scene)
-      .then(result => { if (active) setCue(result); })
-      .catch(() => { if (active) setCue(null); });
+      .then(cue => { if (active) setLoaded({ identity, cue }); })
+      .catch(() => { if (active) setLoaded({ identity, cue: null }); });
     return () => { active = false; };
-  }, [attempt.pack_key, attempt.character.id, scene]);
+  }, [identity]);
+  const cue = loaded?.identity === identity ? loaded.cue : undefined;
   if (!cue) {
     if (event?.event === 'vettu' && event.receiver !== undefined) {
       return <p>Seat {event.receiver + 1} picks up {event.pile?.length ?? 0} cards.</p>;
@@ -22,9 +26,9 @@ export function SceneCue({ attempt, scene, event }: { attempt: SceneIdentity; sc
   }
   return <section className="narration" aria-label="Character dialogue">
     <p>{cue.caption}</p>
-    {cue.audioUrl && !audioUnavailable && <audio
+    {cue.audioUrl && silenced !== identity && <audio key={cue.audioUrl}
       autoPlay controls preload="none" aria-label={cue.audioLocale === 'ja' ? 'Japanese character audio' : 'English character audio'}
-      src={cue.audioUrl} onError={() => setAudioUnavailable(true)}
+      src={cue.audioUrl} onError={() => setSilenced(identity)}
     />}
   </section>;
 }

@@ -2,12 +2,13 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ mode }) => {
-  // DONKE_ values configure the dev server only; they never reach the bundle.
+  // DONKE_ values configure the build and dev server; they never reach the bundle.
   const env = loadEnv(mode, '.', 'DONKE_');
   return {
+    // The path the site is served from, such as /donke/ for a subfolder.
+    base: env.DONKE_BASE_PATH || '/',
     plugins: [react()],
-    define: { global: "globalThis" },
-    resolve: { dedupe: ["react", "react-dom", "three", "@react-three/fiber"] },
+    resolve: { dedupe: ['react', 'react-dom', 'three', '@react-three/fiber'] },
     server: {
       // Fixed port: Google sign-in origins and the backend's media CORS name it.
       port: 5173,

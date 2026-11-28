@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { MatchEvent } from '../../../domain/match';
+import { asset } from '../../../shared/helpers/asset';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { ReplayPlayer } from './ReplayPlayer';
 
@@ -9,7 +10,7 @@ export function Replay({ theme }: { theme: ThemeId }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/sample-match.json', { signal: controller.signal }).then(response => {
+    fetch(asset('/sample-match.json'), { signal: controller.signal }).then(response => {
       if (!response.ok) throw new Error('Sample missing');
       return response.json();
     }).then(data => setEvents(data.events)).catch(() => { if (!controller.signal.aborted) setFailed(true); });

@@ -63,7 +63,7 @@ export default function App() {
   }
 
   return (
-    <div className="approved-shell" style={{ '--accent': theme.accent, '--glow': theme.accentSoft } as CSSProperties}>
+    <div className="app-shell" style={{ '--accent': theme.accent, '--glow': theme.accentSoft } as CSSProperties}>
       <Block style={[styles.safeRoot, { backgroundColor: theme.bgPrimary }]}>
         {screen !== 'table' && <AppHeader theme={theme} showBack={!isTab(screen)} onHome={goHome} onProfile={() => setScreen('profile')} />}
 

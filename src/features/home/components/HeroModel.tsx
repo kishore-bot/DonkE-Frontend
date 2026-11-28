@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef } from 'react';
 import { AnimationMixer, Box3, Group, LoopOnce, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { themes } from '../../../shared/theme/sceneThemes';
 import { profiles } from '../helpers/motionProfiles';
 import type { StageMotion } from '../types';
 
@@ -15,17 +14,18 @@ export function HeroModel({ url, signature, motion }: { url: string; signature: 
   const stage = useRef<Group>(null);
   const elapsed = useRef(0);
   const burst = useRef(0);
-  const { center, scale, card, sword } = useMemo(() => {
+  const { center, scale, card, prop } = useMemo(() => {
     const bounds = new Box3().setFromObject(scene);
     const size = bounds.getSize(new Vector3());
-    const crimson = url === themes.crimson.model && asset.animations.length === 0;
+    // A model without clips gets procedural motion on its named parts.
+    const still = asset.animations.length === 0;
     return {
       center: bounds.getCenter(new Vector3()).negate(),
       scale: 2.55 / Math.max(size.x, size.y, size.z, 0.01),
-      card: crimson ? scene.getObjectByName('node_4') : undefined,
-      sword: crimson ? scene.getObjectByName('node_5') : undefined,
+      card: still ? scene.getObjectByName('Card') : undefined,
+      prop: still ? scene.getObjectByName('Prop') : undefined,
     };
-  }, [asset, scene, url]);
+  }, [asset, scene]);
   useEffect(() => {
     const idle = asset.animations.find(({ name }) => /idle/i.test(name)) ?? asset.animations[0];
     const clip = signature ? asset.animations.find(({ name }) => profile.clips.test(name)) : undefined;
@@ -58,10 +58,10 @@ export function HeroModel({ url, signature, motion }: { url: string; signature: 
       card.position.y = Math.sin(time * 2.8) * 0.08 + strike * 0.24;
       card.position.z = strike * 0.2;
     }
-    if (sword) {
-      sword.rotation.z = strike * -0.62;
-      sword.position.x = -strike * 0.47;
-      sword.position.z = strike * 0.25;
+    if (prop) {
+      prop.rotation.z = strike * -0.62;
+      prop.position.x = -strike * 0.47;
+      prop.position.z = strike * 0.25;
     }
   });
   return <group ref={stage} position={[0, 0.25, 0]}>

@@ -7,7 +7,7 @@ import { ScrollRegion } from '../../shared/ui/ScrollRegion';
 import { styles } from '../styles/styles';
 
 const titles = { coach: 'Rules Coach', progress: 'Progress', friends: 'Friends & parties' };
-export type PlayerTab = keyof typeof titles;
+type PlayerTab = keyof typeof titles;
 export const isPlayerTab = (screen: string): screen is PlayerTab => Object.hasOwn(titles, screen);
 
 /** The tabs that need a signed-in player; guests are sent to sign in. */
