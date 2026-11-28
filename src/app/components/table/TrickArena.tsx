@@ -32,7 +32,7 @@ export function TrickArena({ view, events, sceneTheme, storyAttempt }: {
       </p>}
       {storyAttempt && playerStrike
         ? <SceneCue key={view.version} attempt={storyAttempt} scene="strike" event={narrationMoment} />
-        : <Narrate moment={narrationMoment} />}
+        : <Narrate moment={narrationMoment} showCaption={narrationMoment !== tableMoment} />}
     </Block>
   );
 }

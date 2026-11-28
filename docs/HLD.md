@@ -19,7 +19,7 @@ flowchart LR
 
 ## Architectural decisions
 
-- **Server-owned live match phases.** Matchmaking seats human players as unready, with a deadline to accept the match. The live client follows the room start and lock timestamps, then lets each player sort their private hand during preparation. Live turns use the server deadline. A browser refresh reopens an active match and restores its hand order and the player's commentary preference.
+- **Server-owned live match phases.** Matchmaking seats human players as unready, with a deadline to accept the match. The live client follows the room start and lock timestamps, then lets each player sort their private hand during preparation. Live turns use the server deadline. A browser refresh reopens an active match and restores its hand order and the player's commentary preference. Leaving clears the player's lobby membership so they can search again while the previous match continues.
 - **Feature-first React with view models where needed.** UI sits beside the state and API adapters for its user flow. The practice hook orchestrates session changes and command retries. The shell composes screens and keeps the practice session alive while switching screens or themes.
 - **Server-authoritative gameplay.** The frontend shows the hand, legal moves, and outcomes from server snapshots. It uses event history for presentation and replay. It never computes legality or resolves a real trick.
 - **Separate presentation and game state.** React and HTML own controls, labels, focus, and status. WebGL is a lazy-loaded presentation layer. It mounts when a scene enters the viewport and the document is visible. With reduced motion, the site uses HTML and leaves the renderer unloaded.

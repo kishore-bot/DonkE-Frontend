@@ -12,7 +12,7 @@ export function liveEventLabel(event: MatchEvent, seats: Seat[], you: number): s
     case 'turn_timed_out': return 'Time expired for ' + (event.seat === you ? 'you' : label(event.seat)) + '.';
     case 'seat_taken_over': return 'A bot took over ' + (event.seat === you ? 'your seat.' : label(event.seat) + '’s seat.');
     case 'persona_line': {
-      const lines: Record<string, string> = { cut: 'Vettu! Take the pile.', picked: 'That pickup changes things.', escaped: 'I’m out!' };
+      const lines: Record<string, string> = { cut: 'Strike! Take the pile.', picked: 'That pickup changes things.', escaped: 'I’m out!' };
       return label(event.seat) + ' · ' + (lines[event.line ?? ''] ?? 'Well played.');
     }
     case 'game_finished': return 'Match complete.';

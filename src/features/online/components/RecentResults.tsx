@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { recentResults } from '../api/results';
-import type { RecentMatch } from '../types';
+import type { Placement, RecentMatch } from '../types';
 import { OnlineResult } from './OnlineResult';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
+const placements: Record<Placement, string> = { escaped: 'Escaped', donkey: 'Donkey', forfeited: 'Forfeited', holding: 'Still holding cards' };
 
 export function RecentResults({ token, theme }: { token: string; theme: ThemeId }) {
   const [matches, setMatches] = useState<RecentMatch[]>();
@@ -26,8 +27,11 @@ export function RecentResults({ token, theme }: { token: string; theme: ThemeId 
       {loading ? 'Loading…' : error ? 'Retry match history' : 'Show recent matches'}
     </button>}
     {error && <p role="alert">{error}</p>}
-    {matches && (matches.length ? <ul className="player-list">{matches.map(match => <li key={match.game_id}>
-      <time dateTime={match.finished_at}>{dateFormat.format(new Date(match.finished_at))}</time>
+    {matches && (matches.length ? <ul className="player-list">{matches.map((match, index) => <li key={match.game_id}>
+      <span>
+        <strong>Match {index + 1}{match.mode ? (match.mode === 'ranked' ? ' · Ranked' : ' · Classic') : ''}{match.placement ? ' · ' + placements[match.placement] : ''}</strong>
+        <small><time dateTime={match.finished_at}>{dateFormat.format(new Date(match.finished_at))}</time></small>
+      </span>
       <button aria-pressed={selected === match.game_id} onClick={() => setSelected(
         current => current === match.game_id ? undefined : match.game_id
       )}>{selected === match.game_id ? 'Close result' : 'Open result'}</button>

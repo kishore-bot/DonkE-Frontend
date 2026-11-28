@@ -8,7 +8,7 @@ export type Season = {
   weekly: { key: string; title: string; progress: number; target: number; claimed: boolean }[];
   bonus: { tier: number; stars: number; reward: string; claimed: boolean }[];
 };
-export type Standing = { player_id: string; points: number; peak_mmr: number };
+export type Standing = { player_id: string; display_name?: string | null; points: number; peak_mmr: number };
 export type ProgressData = { wallet: { coins: number }; catalog: Item[]; season: Season | null; achievements: Achievement[] };
 export type Gift = {
   kind: 'tiers' | 'weekly' | 'bonus'; key: string; title: string; week: string | null; act: number | null;

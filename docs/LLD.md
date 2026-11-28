@@ -35,7 +35,9 @@ Imports name the file that defines the symbol; there are no barrel `index` files
 1. Google supplies an ID token. The frontend exchanges it for a player session and fetches the profile. The lobby polls queue status or room state while active.
 2. A matchmade room gives humans 20 seconds to accept. The server requeues ready solo players and wholly ready parties if a ready check expires. When all humans accept, the room renders a separate 20-second start countdown and its 12-second lock cutoff. The playing room supplies the game ID. The client opens WSS with a short-lived authenticated match ticket.
 3. A snapshot with `prepare_until_ms` gives each player 20 seconds to sort their private hand. A 45-second human turn starts after setup. The live table uses the server clock and enables only the current player's legal cards. On reconnect, the latest snapshot restores the table and allows retransmission of an unacknowledged command using the same request UUID.
-4. Explicit leave requests hand the seat to a bot after the backend acknowledges. The socket closes when the live table unmounts.
+4. An acknowledged leave frees the player's lobby membership immediately. An unfinished seat passes to a bot and the old live socket cannot reopen. Finished-match receipts remain available from Recent matches, which shows the match mode and recorded placement.
+
+Practice and story keep the hand controls outside the scrolling playfield. The Events panel scrolls independently. Both move transports generate API-compatible request UUIDs on HTTPS, localhost, and development HTTP addresses.
 
 Live event batches feed a bounded presentation queue, which displays plays, pile pickups, escapes, and timeouts in sequence. Captions remain readable while the optional audio queue uses commentary clips when available and device speech as a fallback. Card sounds and commentary run independently of the server turn clock.
 

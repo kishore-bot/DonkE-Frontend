@@ -186,7 +186,12 @@ export const styles = {
   },
   tableContainer: {
     flex: 1,
-    justifyContent: 'space-between',
+    minHeight: 0,
+    overflow: 'auto',
+  },
+  tablePlayfield: {
+    minHeight: '100%',
+    justifyContent: 'space-around',
   },
   tableTopBar: {
     flexDirection: 'row',
@@ -221,14 +226,6 @@ export const styles = {
     justifyContent: 'center',
     paddingBlock: 16,
     gap: 12,
-  },
-  eventsOverlay: {
-    marginInline: 14,
-    padding: 12,
-    borderRadius: 16,
-    backgroundColor: 'rgba(9, 12, 11, 0.9)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
   },
   bottomHandDock: {
     padding: 14,

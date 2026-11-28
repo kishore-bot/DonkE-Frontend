@@ -28,7 +28,7 @@ export type Placement = 'escaped' | 'donkey' | 'forfeited' | 'holding';
 export type MatchResult =
   | { status: 'pending' | 'in_progress'; admission: MatchAdmission | null }
   | { status: 'settled'; admission: MatchAdmission | null; outcome: string; placement: Placement; place: number | null; rewards: Rewards | null };
-export type RecentMatch = { game_id: string; finished_at: string };
+export type RecentMatch = { game_id: string; finished_at: string; mode?: Mode | null; placement?: Placement | null };
 
 export type Message = { id: string; name: string; text: string };
 export type ChatPage = { messages: Message[]; next_after: string | null };

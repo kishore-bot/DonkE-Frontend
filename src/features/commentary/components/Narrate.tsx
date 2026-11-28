@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { MatchEvent } from '../../../domain/match';
 import { eventLabel } from '../../table/helpers/eventLabel';
 
-export function Narrate({ moment }: { moment?: MatchEvent }) {
+export function Narrate({ moment, showCaption = true }: { moment?: MatchEvent; showCaption?: boolean }) {
   const [status, setStatus] = useState('');
   useEffect(() => {
     setStatus('');
@@ -36,7 +36,7 @@ export function Narrate({ moment }: { moment?: MatchEvent }) {
   }
 
   return <section className="narration">
-    <p>{caption}</p>
+    {showCaption && <p>{caption}</p>}
     <button onClick={play}>Play commentary</button>
     {status && <p role="status">{status}</p>}
   </section>;

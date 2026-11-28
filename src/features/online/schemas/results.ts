@@ -1,8 +1,12 @@
 import { isDateString, isRecord } from '../../../shared/api/http';
-import type { MatchAdmission, MatchResult, RecentMatch, Rewards } from '../types';
+import type { MatchAdmission, MatchResult, Placement, RecentMatch, Rewards } from '../types';
 
 const validNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value);
+
+function isPlacement(value: unknown): value is Placement {
+  return value === 'escaped' || value === 'donkey' || value === 'forfeited' || value === 'holding';
+}
 
 function validRewards(value: unknown): value is Rewards {
   return isRecord(value)
@@ -23,7 +27,7 @@ export function decodeResult(raw: unknown): MatchResult {
   if (status === 'pending' || status === 'in_progress') return { status, admission: season };
   const { outcome, placement, place, rewards } = raw;
   if (status !== 'settled' || typeof outcome !== 'string'
-    || (placement !== 'escaped' && placement !== 'donkey' && placement !== 'forfeited' && placement !== 'holding')
+    || !isPlacement(placement)
     || (place !== null && (!validNumber(place) || place < 1))
     || (rewards !== null && !validRewards(rewards))) {
     throw new Error('Could not read the settled match rewards.');
@@ -33,7 +37,9 @@ export function decodeResult(raw: unknown): MatchResult {
 
 function isRecentMatch(raw: unknown): raw is RecentMatch {
   return isRecord(raw) && typeof raw.game_id === 'string'
-    && isDateString(raw.finished_at);
+    && isDateString(raw.finished_at)
+    && (raw.mode == null || raw.mode === 'classic' || raw.mode === 'ranked')
+    && (raw.placement == null || isPlacement(raw.placement));
 }
 
 export function decodeRecentResults(raw: unknown): RecentMatch[] {

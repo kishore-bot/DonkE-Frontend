@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { startStory as createStory } from '../../story/api/attempts';
 import type { StoryAttempt, StoryEntry } from '../../story/types';
 import type { Card, Move } from '../../../domain/match';
+import { requestId } from '../../../shared/helpers/requestId';
 import { createPractice, hint, play, snapshot } from '../api/practice';
 import type { Difficulty, Practice } from '../types';
 
@@ -52,7 +53,7 @@ export function usePractice() {
       const move = pending ?? (selected && {
         card: selected,
         expected_version: session.view.version,
-        request_id: crypto.randomUUID(),
+        request_id: requestId(),
         ...(callStrike && session.can_call_strike ? { call_strike: true } : {}),
       });
       if (!move) return;

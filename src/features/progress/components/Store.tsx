@@ -8,7 +8,7 @@ export function Store({ token, coins, catalog, packedSeason, busy, run, reload }
   return <section className="panel"><h2>Store</h2><p>Balance: {coins} coins</p>
     {packedSeason && <p>Choose your story emote in Play.</p>}
     {catalog.length ? <ul className="player-list">{catalog.map(item => <li key={item.sku}>
-      <span><strong>{item.label}</strong><small>{item.slot} · {item.owned ? 'Owned' : item.price + ' coins'}</small></span>
+      <span><strong>{item.label}</strong><small>{item.slot.replaceAll('_', ' ')} · {item.owned ? 'Owned' : item.price + ' coins'}</small></span>
       {!(packedSeason && item.slot === 'emote' && item.owned) && (
         <button disabled={busy || item.equipped || (!item.owned && (!item.available || coins < item.price))} onClick={() => void run(async () => {
           await updateItem(token, item.sku, item.owned);

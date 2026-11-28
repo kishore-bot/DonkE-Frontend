@@ -47,6 +47,7 @@ export default function App() {
   const [seats, setSeats] = useState(4);
   const [botLevel, setBotLevel] = useState<BotLevel>('Medium');
   const [showEvents, setShowEvents] = useState(false);
+  const [storyTable, setStoryTable] = useState(false);
   const game = usePractice();
   const storyAttempt = asStoryAttempt(game.session);
   useEffect(() => {
@@ -56,10 +57,14 @@ export default function App() {
   const goHome = () => setScreen('home');
   function openLobby() { setOnlineOpened(true); setScreen('live_online'); }
   function startPracticeGame() {
+    setStoryTable(false);
+    setShowEvents(false);
     setScreen('table');
     void game.start(seats, botLevel.toLowerCase() as Difficulty);
   }
   function startStory(entry: StoryEntry) {
+    setStoryTable(true);
+    setShowEvents(false);
     setScreen('table');
     void game.startStory(entry);
   }
@@ -81,7 +86,7 @@ export default function App() {
         {screen === 'practice_setup' && <PracticeSetupScreen theme={theme} seats={seats} onSeats={setSeats}
           botLevel={botLevel} onBotLevel={setBotLevel} onStart={startPracticeGame} />}
 
-        {screen === 'table' && <TableScreen theme={theme} sceneTheme={sceneTheme} game={game} showEvents={showEvents}
+        {screen === 'table' && <TableScreen theme={theme} sceneTheme={sceneTheme} game={game} storyTable={storyTable} showEvents={showEvents}
           onToggleEvents={() => setShowEvents(value => !value)} onLeave={goHome} onViewResult={() => setScreen('result')} />}
 
         {screen === 'result' && <ResultScreen theme={theme} game={game} session={session}

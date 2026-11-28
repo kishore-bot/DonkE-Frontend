@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Card, Move } from '../../../domain/match';
 import { ApiError } from '../../../shared/api/http';
+import { requestId } from '../../../shared/helpers/requestId';
 import { openSocket } from '../api/match';
 import type { Frame, Sync } from '../types';
 import { useMatchEvents } from './useMatchEvents';
@@ -36,6 +37,7 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
   // A refreshed token is used for the next ticket without tearing down the open socket.
   const currentToken = useRef(token);
   useEffect(() => { currentToken.current = token; }, [token]);
+  const returnToLobby = useEffectEvent(onExit);
 
   useEffect(() => {
     let stopped = false;
@@ -83,6 +85,9 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
                 setError('');
               }
               break;
+            case 'left':
+              returnToLobby();
+              break;
             case 'error':
               // A failed leave keeps the move that is still waiting for its ack.
               if (outstanding.current.shift() !== 'leave') {
@@ -96,7 +101,8 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
         connection.onclose = ({ code }) => {
           setConnected(false);
           if (stopped) return;
-          if (code === 1000 || code === 4401 || code === 4404 || code === 4409) {
+          if (code === 4404) { returnToLobby(); return; }
+          if (code === 1000 || code === 4401 || code === 4409) {
             setError('The live connection ended. Reconnect or return to the lobby.');
             return;
           }
@@ -107,7 +113,7 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
         if (stopped) return;
         const status = failure instanceof ApiError ? failure.status : 0;
         if (status === 401) { setError('Your session ended. Sign in again to rejoin the match.'); return; }
-        if (status === 404) { setError('This match is no longer available.'); return; }
+        if (status === 404) { returnToLobby(); return; }
         // Network errors, rate limits and server errors are temporary: keep retrying.
         setError(status === 429 ? 'Too many reconnect attempts. Retrying shortly…' : 'Could not reach the match server. Retrying…');
         retry = window.setTimeout(() => void connect(), status === 429 ? Math.max(delay, 10_000) : delay);
@@ -125,7 +131,7 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
 
   function submit() {
     if (!state || state.prepare_until_ms || !selected || command.current || socket.current?.readyState !== WebSocket.OPEN) return;
-    command.current = { card: selected, request_id: crypto.randomUUID(), expected_version: state.version };
+    command.current = { card: selected, request_id: requestId(), expected_version: state.version };
     setPending(true);
     outstanding.current.push('play');
     socket.current.send(JSON.stringify({ action: 'play_card', ...command.current }));
@@ -139,13 +145,8 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
       return;
     }
     if (!window.confirm('Leave this match and hand your seat to a bot?')) return;
-    const active = socket.current;
-    active.addEventListener('message', function confirmLeft({ data }) {
-      try { if (JSON.parse(data).type === 'left') { active.removeEventListener('message', confirmLeft); onExit(); } }
-      catch { /* Ignore unrelated frames while waiting for confirmation. */ }
-    });
     outstanding.current.push('leave');
-    active.send(JSON.stringify({ action: 'leave' }));
+    socket.current.send(JSON.stringify({ action: 'leave' }));
   }
 
   const reconnect = () => setAttempt(attempt + 1);
