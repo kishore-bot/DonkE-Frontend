@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { LiveCommentary } from '../../commentary/components/LiveCommentary';
 import { liveEventLabel } from '../helpers/liveEventLabel';
+import { readCommentary, saveCommentary } from '../helpers/matchPreferences';
 import { useLiveMatch } from '../hooks/useLiveMatch';
 import { secondsLeft, useMatchClock } from '../hooks/useMatchClock';
 import { HandControls } from './HandControls';
@@ -12,6 +14,7 @@ export function LiveTable({ id, token, playerId, language, theme, onExit }: {
   id: string; token: string; playerId: string; language?: string; theme: ThemeId; onExit: () => void;
 }) {
   const { state, selected, setSelected, current, caption, clockOffset, connected, pending, error, submit, leave, reconnect } = useLiveMatch(id, token, onExit);
+  const [commentaryEnabled] = useState(() => readCommentary(playerId));
   const view = state?.view;
   const seat = state?.seats.findIndex(item => item.player_id === playerId) ?? -1;
   const preparing = Boolean(state?.prepare_until_ms);
@@ -22,7 +25,8 @@ export function LiveTable({ id, token, playerId, language, theme, onExit }: {
   const turn = view?.turn;
   const ownTurn = turn === seat && !state?.seats[seat]?.bot;
   const activeSeat = turn == null ? undefined : state?.seats[turn];
-  const turnName = activeSeat?.bot && turn != null
+  const duplicateName = state?.seats.some((entry, index) => index !== turn && entry.display_name === activeSeat?.display_name);
+  const turnName = duplicateName && activeSeat?.bot && turn != null
     ? activeSeat.display_name + ' · Seat ' + (turn + 1) : activeSeat?.display_name;
   const playable = connected && ownTurn && !preparing && !finished && (remaining === undefined || remaining > 0);
   const status = finished ? 'Match complete' : !connected ? 'Connecting to table…'
@@ -41,7 +45,8 @@ export function LiveTable({ id, token, playerId, language, theme, onExit }: {
       </div>}
     </header>
     <div className="match-actions">
-      <LiveCommentary game={id} token={token} language={language}
+      <LiveCommentary game={id} token={token} language={language} initiallyEnabled={commentaryEnabled}
+        onPreference={enabled => saveCommentary(playerId, enabled)}
         cue={current && state ? { sequence: current.sequence, kind: current.event.event, caption: liveEventLabel(current.event, state.seats, seat), serverVoice: Boolean(batchVoice) } : undefined} />
       <button onClick={leave}>{finished ? 'Back to lobby' : 'Leave match'}</button>
     </div>
@@ -51,7 +56,7 @@ export function LiveTable({ id, token, playerId, language, theme, onExit }: {
       <LiveTrick cards={current?.cards ?? view.table} event={current?.event} seats={state.seats} you={seat} preparing={preparing} />
       {caption && <p className="match-caption" role="status">{liveEventLabel(caption, state.seats, seat)}</p>}
       {finished ? !current && <OnlineResult id={id} token={token} theme={theme} />
-        : <HandControls view={view} preparing={preparing} playable={playable} pending={pending} selected={selected}
+        : <HandControls playerId={playerId} gameId={id} view={view} preparing={preparing} playable={playable} pending={pending} selected={selected}
           onSelect={setSelected} onPlay={submit} />}
     </>}
   </main>;

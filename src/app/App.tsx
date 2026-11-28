@@ -2,6 +2,7 @@
 import './styles/base.css';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { browserInvite } from '../features/online/helpers/invite';
+import { shouldResumeMatch } from '../features/online/helpers/matchPreferences';
 import { usePractice } from '../features/practice/hooks/usePractice';
 import type { Difficulty } from '../features/practice/types';
 import { Replay } from '../features/replay/components/Replay';
@@ -30,13 +31,13 @@ import { styles } from './styles/styles';
 
 /** Owns navigation and the state that must survive moving between screens. */
 export default function App() {
+  const [session, setSession] = usePlayerSession();
   const [challengeCode] = useState(() => new URLSearchParams(location.search).get('challenge'));
   const [screen, setScreen] = useState<Screen>(() => {
     if (challengeCode) return 'challenge';
-    return browserInvite(location) ? 'live_online' : 'home';
+    return browserInvite(location) || shouldResumeMatch(session?.player.id) ? 'live_online' : 'home';
   });
   const { themeKey, setThemeKey, theme, sceneTheme } = useTableTheme();
-  const [session, setSession] = usePlayerSession();
   const [onlineOpened, setOnlineOpened] = useState(screen === 'live_online');
   const [matchActive, setMatchActive] = useState(false);
   const notice = useNotice();

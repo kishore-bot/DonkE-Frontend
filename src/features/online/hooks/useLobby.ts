@@ -4,6 +4,7 @@ import { ApiError } from '../../../shared/api/http';
 import { getQueue } from '../api/matchmaking';
 import { room as loadRoom } from '../api/rooms';
 import { browserInvite } from '../helpers/invite';
+import { clearLiveMatch, rememberLiveMatch } from '../helpers/matchPreferences';
 import type { Queue, Room } from '../types';
 
 /** Lobby state. While active it polls the queue or the room, and one action runs at a time. */
@@ -18,6 +19,7 @@ export function useLobby(session: Session | undefined, active: boolean) {
   const [friendId, setFriendId] = useState('');
   const [inviteStatus, setInviteStatus] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [clockOffset, setClockOffset] = useState(0);
   const operating = useRef(false);
@@ -32,6 +34,7 @@ export function useLobby(session: Session | undefined, active: boolean) {
     operating.current = true;
     setBusy(true);
     setError('');
+    setNotice('');
     try { await operation(); }
     catch (failure) { setError(failure instanceof Error ? failure.message : 'Please try again.'); }
     finally { operating.current = false; setBusy(false); }
@@ -43,31 +46,46 @@ export function useLobby(session: Session | undefined, active: boolean) {
     const roomId = room?.id;
     let stopped = false;
     let timer: number;
+    const readRoom = (id: string) => loadRoom(auth.access_token, id).catch((failure: unknown) => {
+      if (failure instanceof ApiError && failure.code === 'room_not_found') return undefined;
+      throw failure;
+    });
+    function applyRoom(next: Room) {
+      rememberRoom(next.status === 'finished' ? undefined : next);
+      if (next.status === 'finished') clearLiveMatch(auth.player.id);
+      if (next.status === 'playing' && next.game_id && next.game_id !== exitedGame) {
+        rememberLiveMatch(auth.player.id);
+        setGame(next.game_id);
+      }
+    }
     async function poll() {
       try {
         if (roomId) {
-          const next = await loadRoom(auth.access_token, roomId);
+          const next = await readRoom(roomId);
           if (stopped || operating.current) return;
-          rememberRoom(next.status === 'finished' ? undefined : next);
-          if (next.status === 'playing' && next.game_id && next.game_id !== exitedGame) setGame(next.game_id);
-        } else {
-          const next = await getQueue(auth.access_token);
-          if (stopped || operating.current) return;
-          setQueue(next);
-          if (next.room_id) {
-            const assigned = await loadRoom(auth.access_token, next.room_id);
-            if (!stopped && !operating.current && assigned.status !== 'finished') rememberRoom(assigned);
+          if (next) {
+            applyRoom(next);
+            return;
           }
+        }
+        const next = await getQueue(auth.access_token);
+        if (stopped || operating.current) return;
+        setQueue(next);
+        if (roomId) {
+          setRoom(undefined);
+          setError('');
+          const searching = next.status === 'queued' || next.status === 'matching' || next.status === 'matched';
+          setNotice(searching ? 'Previous room closed. You’re back in matchmaking.' : 'That room closed. You can search again.');
+        }
+        if (next.room_id) {
+          const assigned = await readRoom(next.room_id);
+          if (!stopped && !operating.current && assigned) applyRoom(assigned);
+        } else {
+          clearLiveMatch(auth.player.id);
         }
       } catch (failure) {
         if (!stopped && !operating.current) {
-          if (roomId && failure instanceof ApiError && failure.code === 'room_not_found') {
-            setRoom(undefined);
-            setQueue(undefined);
-            setError('That room closed. You can search again.');
-          } else {
-            setError(failure instanceof Error ? failure.message : 'Could not refresh the lobby.');
-          }
+          setError(failure instanceof Error ? failure.message : 'Could not refresh the lobby.');
         }
       } finally {
         if (!stopped) timer = window.setTimeout(() => void poll(), 1800);
@@ -78,13 +96,14 @@ export function useLobby(session: Session | undefined, active: boolean) {
   }, [active, exitedGame, game, room?.id, session]);
 
   function exitGame() {
+    if (session) clearLiveMatch(session.player.id);
     setExitedGame(game);
     setGame('');
   }
 
   return {
     queue, setQueue, room, setRoom: rememberRoom, game, exitGame, inviteCode, setInviteCode, share, setShare,
-    chatOpen, setChatOpen, friendId, setFriendId, inviteStatus, setInviteStatus, error, busy, act, clockOffset,
+    chatOpen, setChatOpen, friendId, setFriendId, inviteStatus, setInviteStatus, error, notice, busy, act, clockOffset,
   };
 }
 
