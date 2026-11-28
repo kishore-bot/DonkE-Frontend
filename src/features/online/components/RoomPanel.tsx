@@ -1,5 +1,6 @@
 import type { Session } from '../../auth/types';
 import { invite, inviteFriend, kick, leaveRoom, ready } from '../api/rooms';
+import { roomInviteUrl } from '../helpers/invite';
 import type { Lobby } from '../hooks/useLobby';
 import type { Room } from '../types';
 import { RoomChat } from './RoomChat';
@@ -21,7 +22,7 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
     })}>{mySeat.ready ? 'Not ready' : 'Ready'}</button>}
     <button className="wide" disabled={busy} onClick={() => void act(async () => {
       const result = await invite(token, room.id);
-      setShare(result.url);
+      setShare(roomInviteUrl(result.url));
     })}>Get invite link</button>
     {share && <label className="timeline">Share link<input value={share} readOnly onFocus={event => event.target.select()} /></label>}
     <form onSubmit={event => {
