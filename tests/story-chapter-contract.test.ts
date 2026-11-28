@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { decodeChapters } from '../src/features/story/api';
+import { decodeChapters } from '../src/features/story/schemas/chapters';
 
 const chapter = {
   chapter_id: 'rival',

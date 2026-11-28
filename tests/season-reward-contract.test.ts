@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { decodeSquads } from '../src/features/friends/api';
-import { decodeSeasonGifts } from '../src/features/progress/api';
+import { decodeSquads } from '../src/features/friends/schemas/squads';
+import { decodeSeasonGifts } from '../src/features/progress/schemas/gifts';
 
 const season = { season_id: 'season', title: 'Grimoire', claim_deadline: '2042-06-25T00:00:00Z' };
 

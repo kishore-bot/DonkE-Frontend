@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { request } from '../src/shared/http';
-import { bindSession, savedSession, type StoredSession } from '../src/shared/session';
+import { request } from '../src/shared/api/http';
+import { bindSession, savedSession, type StoredSession } from '../src/shared/session/session';
 
 type Player = { id: string };
 const store = new Map<string, string>();

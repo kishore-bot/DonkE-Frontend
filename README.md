@@ -24,23 +24,25 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open the URL printed by Vite, usually `http://localhost:5173`. The bundled replay works on its own. For practice, story, or online play, start [DonkE Backend](https://github.com/kishore-bot/DonkE-Backend) on port 8000. Vite forwards `/api` HTTP requests and WebSocket upgrades there.
+Open the URL printed by Vite, usually `http://localhost:5173`. The bundled replay works on its own. For practice, story, or online play, start [DonkE Backend](https://github.com/kishore-bot/DonkE-Backend) on port 8000. Vite forwards `/api` HTTP requests and WebSocket upgrades there (see `DONKE_API_PROXY`).
 
-For Google sign-in, copy `.env.example` to `.env.local` and set `VITE_GOOGLE_CLIENT_ID` to the same Google web client ID configured as `DONKE_GOOGLE_CLIENT_ID` on the backend. Add your website origin in the Google client settings.
+Settings for local development live in `.env.dev`, which `bun run dev` reads and Git ignores. Copy `.env.example` to `.env.dev`. For Google sign-in, set `VITE_GOOGLE_CLIENT_ID` to the same Google web client ID configured as `DONKE_GOOGLE_CLIENT_ID` on the backend, and add `http://localhost:5173` to the client's allowed origins. Set `DONKE_API_PROXY` if the backend is not on `http://127.0.0.1:8000`. The dev server uses port 5173 and stops if it is taken, because sign-in origins and the backend's media CORS name that port.
 
 ## Test and host
 
 ```sh
-bun test
+bun run typecheck
+bun run test
 bun run build
 ```
 
-The build type-checks the application and writes static assets to `dist/`. Serve that directory over HTTPS and forward `/api` to DonkE Backend on the same origin, with WebSocket upgrades enabled. Set the Google client ID before building when account sign-in is enabled. Browser-only replay and theme previews can be hosted with static assets alone.
+The build type-checks the application and writes static assets to `dist/`. Serve that directory over HTTPS and forward `/api` to DonkE Backend on the same origin, with WebSocket upgrades enabled. `bun run build` does not read `.env.dev`: set `VITE_GOOGLE_CLIENT_ID` in the build environment or in `.env.production.local` when account sign-in is enabled. Browser-only replay and theme previews can be hosted with static assets alone.
 
 ## Code and assets
 
-- `src/features/` contains screens, feature-specific state, and API adapters.
-- `src/domain/` and `src/shared/` contain shared game types, transport, and scene behavior.
+- `src/app/` is the shell: navigation, screens and styles.
+- `src/features/` has one folder per flow, split into `types`, `api`, `schemas`, `hooks`, `helpers` and `components`.
+- `src/domain/` and `src/shared/` contain shared game types, transport, session, UI primitives and scene behavior. [Layout rules](docs/LLD.md#source-layout)
 - `public/` contains the sample match, theme artwork, and GLB models. The current models use procedural animation. [Model notes](public/models/README.md)
 - `tests/` covers adapter contracts, invite links, and replay indexing.
 

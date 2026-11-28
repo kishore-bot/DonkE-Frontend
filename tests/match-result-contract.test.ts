@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { decodeResult } from '../src/features/online/resultsApi';
+import { decodeResult } from '../src/features/online/schemas/results';
 
 const admission = { season_title: 'Grimoire Awakening', season_id: 'season-id' };
 const settled = {

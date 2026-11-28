@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode dev",
+    "typecheck": "tsc -b",
+    "test": "bun test",
     "build": "tsc -b && vite build"
   },
   "dependencies": {
