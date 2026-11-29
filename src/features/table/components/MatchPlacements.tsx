@@ -1,11 +1,11 @@
 import type { View } from '../../../domain/match';
 import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
-import { portraitAsset, seatPortrait } from './ArenaSeats';
+import { portraitAsset, seatPortrait, type ArenaPlayerPortrait } from './ArenaSeats';
 
 type PlacementSeat = { name: string; bot?: boolean; forfeited?: boolean };
 
-export function MatchPlacements({ view, seats, playerSeat }: {
-  view: View; seats: PlacementSeat[]; playerSeat: number;
+export function MatchPlacements({ view, seats, playerSeat, playerPortrait }: {
+  view: View; seats: PlacementSeat[]; playerSeat: number; playerPortrait?: ArenaPlayerPortrait;
 }) {
   const escaped = new Map(view.escape_order.map((seat, index) => [seat, index + 1]));
   const last = view.outcome?.reason === 'donkey' ? view.outcome.seat : undefined;
@@ -19,9 +19,10 @@ export function MatchPlacements({ view, seats, playerSeat }: {
       const own = index === playerSeat;
       const count = view.card_counts[index] ?? 0;
       const state = seat.forfeited ? 'Forfeited' : place ? 'Escaped' : index === last ? 'Last player' : count + ' cards left';
+      const relativeSeat = (index - playerSeat + seats.length) % seats.length;
       return <li key={index} data-state={seat.forfeited ? 'out' : place ? 'escaped' : index === last ? 'out' : 'holding'} data-own={own}>
         <span className="placement-number">{place ?? (index === last ? '−' : '·')}</span>
-        <CloverAvatar name={seat.name} player={own} src={seat.bot ? portraitAsset(seatPortrait(index)) : undefined} />
+        <CloverAvatar name={seat.name} player={own} src={seat.bot ? portraitAsset(seatPortrait(relativeSeat, playerPortrait)) : undefined} />
         <strong>{own ? 'You' : seat.name}</strong>
         <small>{state}</small>
       </li>;

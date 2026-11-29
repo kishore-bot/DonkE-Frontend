@@ -1,19 +1,25 @@
 import { asset } from '../../../shared/helpers/asset';
 
-export type ArenaPortrait = 'ember' | 'storm' | 'keeper';
+export type ArenaPlayerPortrait = 'ember' | 'storm';
+export type ArenaPortrait = ArenaPlayerPortrait | 'keeper' | 'yami' | 'luck';
 
 const portraits = {
   ember: { art: 'asta', name: 'Asta', description: 'A Black Bulls swordsman who fights with anti-magic.' },
   storm: { art: 'yuno', name: 'Yuno', description: 'A wind mage with a four-leaf grimoire.' },
   keeper: { art: 'noelle', name: 'Noelle Silva', description: 'A Black Bulls mage who commands water magic.' },
+  yami: { art: 'yami', name: 'Yami Sukehiro', description: 'The captain of the Black Bulls and a wielder of Dark Magic.' },
+  luck: { art: 'luck', name: 'Luck Voltia', description: 'A Black Bulls mage who fights with Lightning Magic.' },
 };
+
+const opponents = ['storm', 'keeper', 'yami', 'luck'] as const;
 
 export function portraitAsset(portrait: ArenaPortrait) {
   return asset('/art/clover-' + portraits[portrait].art + '.webp');
 }
 
-export function seatPortrait(index: number): ArenaPortrait {
-  return index % 3 === 1 ? 'storm' : index % 3 === 2 ? 'keeper' : 'ember';
+export function seatPortrait(relativeSeat: number, player: ArenaPlayerPortrait = 'ember'): ArenaPortrait {
+  if (relativeSeat === 1 && player === 'storm') return 'ember';
+  return opponents[relativeSeat - 1] ?? player;
 }
 
 export type ArenaSeat = {

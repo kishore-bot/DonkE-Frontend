@@ -72,10 +72,10 @@ export function LiveTable({ id, token, playerId, language, theme, onExit, onShow
       {preparing ? <CloverHeading title="Hand preparation" description="Choose how to arrange your cards" icon="cards" />
         : <ScrollRegion>
         {resultVisible ? <div className="clover-page match-results">
-          <OnlineResult id={id} token={token} theme={theme} view={view} seats={state.seats} playerSeat={seat} onExit={leave} />
+          <OnlineResult id={id} token={token} theme={theme} view={view} seats={state.seats} playerSeat={seat} playerPortrait={portrait} onExit={leave} />
         </div> : <div className="arena-battlefield">
           <ArenaSeats seats={state.seats.flatMap((item, index) => index === seat ? [] : [{
-            index, name: item.display_name, portrait: seatPortrait((index - seat + state.seats.length) % state.seats.length),
+            index, name: item.display_name, portrait: seatPortrait((index - seat + state.seats.length) % state.seats.length, portrait),
             count: view.card_counts[index] ?? 0, bot: item.bot,
             status: view.escape_order.includes(index) ? 'escaped' : item.forfeited ? 'forfeited' : view.turn === index ? 'turn' : 'waiting',
           }])} />
