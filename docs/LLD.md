@@ -115,6 +115,10 @@ The result carries an attempt capability. The share endpoint validates it and si
 
 ## Seasonal scene playback and replay evidence
 
+The Chapter 1 preview loads its three bundled GLBs only when expanded and visible. The Hage tower and both actor rigs share a canvas. Each actor clones and animates its own skeleton, then returns to idle after its action. The preview uses the existing visibility, reduced-motion and error boundaries so captions remain available without WebGL.
+
+The campaign picker reads a local preference scoped to the guest or signed-in player on this browser, resolves it against the built-in 27-character story roster, and defaults to Asta. Group filtering renders the active squad and leaves the selected character visible. Asta opens the Chapter 1 preview. Other choices show their chapter availability. The seasonal roster continues to use the server's own character selection. [Campaign roster design](STORY_MODE_DESIGN.md)
+
 `StoryScene` resolves the published model once for the mounted pack and character. The scene loader falls back to the bundled GLB if the approved asset cannot load. `StageScene` plays named clips through Three.js AnimationMixer, holds the final transformation pose, and continues to respect the existing viewport and reduced-motion controls. `SceneCue` accepts only relative URLs from the season media API and retains captions if audio fails.
 
 `SeasonPanel` passes the route to story admission. The shared practice adapter receives authoritative objective counters through the usual move and reconnect payload. `SeasonCollection` renders archived chapters and transformation playback from the signed-in collection API. `StoryCoach` loads the finished event projection on demand. Clicking a recorded moment requests an explanation for that exact sequence.

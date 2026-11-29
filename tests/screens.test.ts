@@ -105,6 +105,28 @@ describe('guest', () => {
     await waitFor(() => localStorage.getItem('donke-approved-theme') === 'monsoon_night', 'saved theme');
   });
 
+  test('remembers the campaign character and shows the matching chapter', async () => {
+    open();
+    await click('Enter story mode');
+    await see('The Grimoire and the Chains');
+    await click('Golden Dawn');
+    await click('Mimosa Vermillion');
+    await see('Mimosa Vermillion’s first chapter is in development.');
+    expect(document.querySelector('.chapter-one-preview')).toBeNull();
+
+    await click('Play');
+    await click('Enter story mode');
+    await see('Mimosa Vermillion’s first chapter is in development.');
+    expect(document.querySelector('[aria-label="Mimosa Vermillion"]')?.getAttribute('aria-pressed')).toBe('true');
+
+    await click('Other leads');
+    await click('Sekke Bronzazza');
+    await see('Sekke Bronzazza’s first chapter is in development.');
+    await click('Black Bulls');
+    await click('Asta');
+    await see('The Grimoire and the Chains');
+  });
+
   test('opens the lobby with the code from an invite link', async () => {
     open({ path: '/join/Ab3_-x9Z' });
     await waitFor(() => document.querySelector('h1')?.textContent === 'Play online', 'online sign-in screen');

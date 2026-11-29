@@ -3,6 +3,7 @@ import type { Session } from '../../features/auth/types';
 import { SeasonPanel } from '../../features/season/components/SeasonPanel';
 import { PendingAwakening } from '../../features/story/components/PendingAwakening';
 import { ResumeStory } from '../../features/story/components/ResumeStory';
+import { StoryCharacterSelect } from '../../features/story/components/StoryCharacterSelect';
 import type { StoryEntry } from '../../features/story/types';
 import { asset } from '../../shared/helpers/asset';
 import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
@@ -23,7 +24,7 @@ export function CampaignScreen({ session, onStory, onPrologue }: {
   const active = relics[relic];
   return <ScrollRegion>
     <main className="realm-campaign">
-      <section className="realm-campaign-hero" aria-labelledby="campaign-title">
+      <section className="realm-campaign-hero realm-campaign-intro" aria-labelledby="campaign-title">
         <div className="realm-campaign-copy">
           <p className="realm-eyebrow">✦ &nbsp; STORY MODE</p>
           <h1 id="campaign-title">The Grimoire Trials</h1>
@@ -37,22 +38,23 @@ export function CampaignScreen({ session, onStory, onPrologue }: {
           </div>
           <small>Solo training duel · No sign-in required</small>
         </div>
-        <section className="realm-relic" aria-label="3D grimoire preview">
-          <p className="realm-eyebrow">{active.name}</p>
-          <Suspense fallback={<div className="stage hero stage-fallback" aria-hidden="true">{active.mark}</div>}>
-            <Stage key={relic} hero theme={relic} modelUrl={asset('/models/' + active.model)}
-              signature={signature} action={signature > 0} fallbackMark={active.mark} />
-          </Suspense>
-          <div className="realm-relic-actions">
-            {Object.entries(relics).map(([id, item]) =>
-              <ExpressivePressable className="realm-secondary" key={id} feedback="tap" pressed={id === relic}
-                onPress={() => { selectRelic(id === 'tempest' ? 'tempest' : 'crimson'); setSignature(0); }}>
-                {item.name}
-              </ExpressivePressable>)}
-            <ExpressivePressable className="realm-secondary" feedback="confirm"
-              onPress={() => setSignature(value => value + 1)}>Play animation</ExpressivePressable>
-          </div>
-        </section>
+      </section>
+      <StoryCharacterSelect key={session?.player.id ?? 'guest'} playerId={session?.player.id} />
+      <section className="realm-relic" aria-label="3D grimoire preview">
+        <p className="realm-eyebrow">{active.name}</p>
+        <Suspense fallback={<div className="stage hero stage-fallback" aria-hidden="true">{active.mark}</div>}>
+          <Stage key={relic} hero theme={relic} modelUrl={asset('/models/' + active.model)}
+            signature={signature} action={signature > 0} fallbackMark={active.mark} />
+        </Suspense>
+        <div className="realm-relic-actions">
+          {Object.entries(relics).map(([id, item]) =>
+            <ExpressivePressable className="realm-secondary" key={id} feedback="tap" pressed={id === relic}
+              onPress={() => { selectRelic(id === 'tempest' ? 'tempest' : 'crimson'); setSignature(0); }}>
+              {item.name}
+            </ExpressivePressable>)}
+          <ExpressivePressable className="realm-secondary" feedback="confirm"
+            onPress={() => setSignature(value => value + 1)}>Play animation</ExpressivePressable>
+        </div>
       </section>
       {session && <ResumeStory key={'resume:' + session.player.id} token={session.access_token}
         onResume={() => onStory({ resumeToken: session.access_token })} />}

@@ -33,6 +33,8 @@ Backend is a separate ownership boundary. Record integration changes on the fron
 
 ## Seasonal landing and cast
 
+The campaign hub has a separate character picker for the permanent story roster. The current selection is a browser preference, and Asta's first 3D scene is available for preview. Scheduled seasons use the published cast and retain their own server-backed selection.
+
 Home opens a dedicated story hub that reads the public active season manifest. Signed-in character choices still use authenticated endpoints. Theme preferences stay independent of the server's season and cast. The season feature renders the schedule and roster. The lazy Three.js stage renders both original grimoire relics and the selected seasonal preview. The guest prologue uses the existing authoritative two-seat practice game and awards no season rewards. Home's practice and replay actions and the prologue are available outside the season.
 
 ## Story duels and rewards
