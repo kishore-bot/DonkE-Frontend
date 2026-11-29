@@ -1,4 +1,5 @@
 import { asset } from '../../../shared/helpers/asset';
+import { characterArt, MatchCharacterAvatar, matchCharacter } from './MatchCharacterAvatar';
 
 export type ArenaPlayerPortrait = 'ember' | 'storm';
 export type ArenaPortrait = ArenaPlayerPortrait | 'keeper' | 'yami' | 'luck';
@@ -24,15 +25,19 @@ export function seatPortrait(relativeSeat: number, player: ArenaPlayerPortrait =
 
 export type ArenaSeat = {
   index: number; name: string; portrait: ArenaPortrait; count: number;
+  characterId?: string | null; characterName?: string | null;
   status: 'turn' | 'escaped' | 'forfeited' | 'waiting'; bot?: boolean;
 };
 
 export function ArenaSeats({ seats }: { seats: ArenaSeat[] }) {
   return <ul className="arena-seats" aria-label="Opponents">
     {seats.map(seat => <li key={seat.index} data-status={seat.status}>
-      <div className="arena-seat-art"><img src={portraitAsset(seat.portrait)} alt="" /></div>
+      <div className="arena-seat-art">{seat.characterId
+        ? characterArt(seat.characterId) ? <img src={characterArt(seat.characterId)} alt="" /> : <MatchCharacterAvatar id={seat.characterId} />
+        : <img src={portraitAsset(seat.portrait)} alt="" />}</div>
       <div className="arena-seat-badge">
         <strong>{seat.name}</strong>
+        {(seat.characterName || matchCharacter(seat.characterId)?.name) && <small>{seat.characterName ?? matchCharacter(seat.characterId)?.name}</small>}
         <small>{seat.status === 'escaped' ? 'Escaped' : seat.status === 'forfeited' ? 'Forfeited' : seat.count + ' cards'}</small>
         {seat.status === 'turn' ? <span>Playing</span> : seat.bot && <span>Bot</span>}
       </div>
@@ -40,18 +45,24 @@ export function ArenaSeats({ seats }: { seats: ArenaSeat[] }) {
   </ul>;
 }
 
-export function PlayerPortrait({ portrait, name, count, active, playable }: {
+export function PlayerPortrait({ portrait, name, count, active, playable, characterId, characterName }: {
   portrait: ArenaPortrait; name: string; count: number; active: boolean; playable?: number;
+  characterId?: string | null; characterName?: string | null;
 }) {
+  const character = matchCharacter(characterId);
+  const label = characterName ?? character?.name;
+  const art = characterId ? <MatchCharacterAvatar id={characterId} /> : <img alt="" src={portraitAsset(portrait)} />;
   return <details className="arena-identity" data-active={active}>
     <summary>
-      <img alt="" src={portraitAsset(portrait)} />
-      <span><strong>{name}</strong><small>{count} cards{playable !== undefined ? ' · ' + playable + ' playable' : ''}</small></span>
+      {art}
+      <span><strong>{label ? name + ' · ' + label : name}</strong><small>{count} cards{playable !== undefined ? ' · ' + playable + ' playable' : ''}</small></span>
       <span className="arena-character-label">Character</span>
     </summary>
     <div className="arena-character">
-      <img alt="" src={portraitAsset(portrait)} />
-      <div><strong>{portraits[portrait].name}</strong><p>{portraits[portrait].description}</p></div>
+      {art}
+      <div><strong>{label ?? portraits[portrait].name}</strong>
+        {characterId ? character?.role && <p>{character.role}</p> : <p>{portraits[portrait].description}</p>}
+      </div>
     </div>
   </details>;
 }

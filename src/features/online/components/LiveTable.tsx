@@ -76,6 +76,7 @@ export function LiveTable({ id, token, playerId, language, theme, onExit, onShow
         </div> : <div className="arena-battlefield">
           <ArenaSeats seats={state.seats.flatMap((item, index) => index === seat ? [] : [{
             index, name: item.display_name, portrait: seatPortrait((index - seat + state.seats.length) % state.seats.length, portrait),
+            characterId: item.character_id, characterName: item.character_name,
             count: view.card_counts[index] ?? 0, bot: item.bot,
             status: view.escape_order.includes(index) ? 'escaped' : item.forfeited ? 'forfeited' : view.turn === index ? 'turn' : 'waiting',
           }])} />
@@ -90,6 +91,7 @@ export function LiveTable({ id, token, playerId, language, theme, onExit, onShow
       </ScrollRegion>}
       {!finished && <HandControls playerId={playerId} gameId={id} view={view} preparing={preparing} playable={playable} pending={pending} selected={selected}
         playerName={state.seats[seat]?.bot ? 'Your seat · Bot' : 'You'} portrait={portrait}
+        characterId={state.seats[seat]?.character_id} characterName={state.seats[seat]?.character_name}
         tools={<TableSocial feed={feed} seats={state.seats} connected={connected} turnSeconds={playable ? remaining : undefined}
           error={socialError} onSend={sendSocial} />}
         onSelect={setSelected} onPlay={submit} />}

@@ -52,6 +52,8 @@ A result card can generate a signed 30-day challenge link. Opening it in the mob
 
 ## Online season rollover and results
 
+Online play requires a completed player setup. New accounts choose a username and character after Google sign-in. Returning players with an established username choose once per active season, using the permanent roster or the published season cast. The server checks room admission, party and solo matchmaking, and the start of each match. A match keeps the characters selected at admission for every participant.
+
 The live match carries its admission season and pack through WebSocket reconnects and replay. PostgreSQL stores the final receipt for each participant after the reward transaction completes. The online result screen and recent matches in Progress use the same result component and can reopen the replay.
 
 ## Season rewards and squad finale

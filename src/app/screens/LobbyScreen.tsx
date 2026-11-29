@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type Dispatch, type SetStateAction } from 'react';
 import type { Session } from '../../features/auth/types';
 import type { ThemeId } from '../../shared/theme/sceneThemes';
 import type { TableTheme } from '../../shared/theme/tableThemes';
@@ -10,7 +10,7 @@ const Online = lazy(() => import('../../features/online/components/Online').then
 
 /** Stays mounted once opened, so a room or live match survives switching tabs. */
 export function LobbyScreen({ theme, sceneTheme, active, session, setSession, matchActive, onMatchActive, onShowRules, onPractice }: {
-  theme: TableTheme; sceneTheme: ThemeId; active: boolean; session?: Session; setSession: (session?: Session) => void;
+  theme: TableTheme; sceneTheme: ThemeId; active: boolean; session?: Session; setSession: Dispatch<SetStateAction<Session | undefined>>;
   matchActive: boolean; onMatchActive: (active: boolean) => void; onShowRules: () => void; onPractice: () => void;
 }) {
   return (

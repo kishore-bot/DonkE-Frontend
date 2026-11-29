@@ -7,7 +7,7 @@ import { createRoom, joinInvite } from '../api/rooms';
 import type { Lobby } from '../hooks/useLobby';
 
 export function LobbyMenu({ lobby, token, setSession }: {
-  lobby: Lobby; token: string; setSession: (session?: Session) => void;
+  lobby: Lobby; token: string; setSession: (session: Session | undefined) => void;
 }) {
   const { busy, act, setQueue, setRoom, inviteCode, setInviteCode } = lobby;
   return <>

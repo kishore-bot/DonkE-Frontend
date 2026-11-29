@@ -20,6 +20,7 @@ export function useLobby(session: Session | undefined, active: boolean) {
   const [inviteStatus, setInviteStatus] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [setupCheck, setSetupCheck] = useState(0);
   const [busy, setBusy] = useState(false);
   const [clockOffset, setClockOffset] = useState(0);
   const operating = useRef(false);
@@ -36,7 +37,10 @@ export function useLobby(session: Session | undefined, active: boolean) {
     setError('');
     setNotice('');
     try { await operation(); }
-    catch (failure) { setError(failure instanceof Error ? failure.message : 'Please try again.'); }
+    catch (failure) {
+      if (failure instanceof ApiError && failure.code === 'online_setup_required') setSetupCheck(value => value + 1);
+      else setError(failure instanceof Error ? failure.message : 'Please try again.');
+    }
     finally { operating.current = false; setBusy(false); }
   }
 
@@ -79,6 +83,7 @@ export function useLobby(session: Session | undefined, active: boolean) {
         if (roomId) {
           setRoom(undefined);
           setError('');
+          setSetupCheck(value => value + 1);
           const searching = next.status === 'queued' || next.status === 'matching' || next.status === 'matched';
           setNotice(searching ? 'Previous room closed. You’re back in matchmaking.' : 'That room closed. You can search again.');
         }
@@ -112,7 +117,7 @@ export function useLobby(session: Session | undefined, active: boolean) {
 
   return {
     queue, setQueue, room, setRoom: rememberRoom, game, exitGame, inviteCode, setInviteCode, share, setShare,
-    chatOpen, setChatOpen, friendId, setFriendId, inviteStatus, setInviteStatus, error, notice, busy, act, clockOffset,
+    chatOpen, setChatOpen, friendId, setFriendId, inviteStatus, setInviteStatus, error, notice, busy, act, clockOffset, setupCheck,
   };
 }
 

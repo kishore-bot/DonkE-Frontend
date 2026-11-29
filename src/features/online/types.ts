@@ -1,7 +1,10 @@
 import type { MatchEvent, Outcome, View } from '../../domain/match';
 
 export type Mode = 'classic' | 'ranked';
-export type Seat = { player_id?: string | null; display_name: string; ready: boolean; bot: boolean; forfeited?: boolean };
+export type Seat = {
+  player_id?: string | null; display_name: string; ready: boolean; bot: boolean; forfeited?: boolean;
+  character_id?: string | null; character_name?: string | null;
+};
 export type Room = {
   id: string; host_id: string; capacity: number; seats: Seat[];
   status: 'waiting' | 'ready' | 'playing' | 'finished'; game_id?: string | null;

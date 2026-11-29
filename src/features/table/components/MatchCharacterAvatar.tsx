@@ -1,0 +1,24 @@
+import { asset } from '../../../shared/helpers/asset';
+import { CloverIcon, type CloverMark } from '../../../shared/ui/CloverIcon';
+import { storyRoster } from '../../story/roster';
+
+const artwork = new Set(['asta', 'yuno', 'noelle', 'yami', 'luck']);
+const marks: Record<keyof typeof storyRoster, CloverMark> = { 'Black Bulls': 'crest', 'Golden Dawn': 'clover', 'Other leads': 'crown' };
+const roster = new Map(Object.entries(marks).flatMap(([group, mark]) =>
+  storyRoster[group as keyof typeof storyRoster].map(item => [item.id, { ...item, mark }] as const)));
+
+export function matchCharacter(id?: string | null) {
+  return id ? roster.get(id) : undefined;
+}
+
+export function characterArt(id: string) {
+  return artwork.has(id) ? asset('/art/clover-' + id + '.webp') : undefined;
+}
+
+export function MatchCharacterAvatar({ id }: { id: string }) {
+  const art = characterArt(id);
+  return <span className="match-character-avatar" aria-hidden="true">
+    {art ? <img alt="" src={art} />
+      : <CloverIcon name={matchCharacter(id)?.mark ?? 'character'} />}
+  </span>;
+}

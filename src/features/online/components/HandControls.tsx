@@ -10,10 +10,11 @@ import { readHandPreferences, saveHandPreferences, type HandOrder, type HandPref
 const ranks = ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King', 'Ace'];
 const suits: Card['suit'][] = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
 const orders: Record<HandOrder, string> = { ascending: 'Ascending', descending: 'Descending', custom: 'Custom' };
-export function HandControls({ playerId, gameId, view, preparing, playable, pending, selected, playerName, portrait, tools, onSelect, onPlay }: {
+export function HandControls({ playerId, gameId, view, preparing, playable, pending, selected, playerName, portrait, characterId, characterName, tools, onSelect, onPlay }: {
   playerId: string; gameId: string;
   view: View; preparing: boolean; playable: boolean; pending: boolean; selected?: Card;
   playerName: string; portrait: ArenaPortrait; tools: ReactNode;
+  characterId?: string | null; characterName?: string | null;
   onSelect: (card: Card) => void; onPlay: () => void;
 }) {
   const [preferences, setPreferences] = useState(() => readHandPreferences(playerId, gameId));
@@ -56,7 +57,7 @@ export function HandControls({ playerId, gameId, view, preparing, playable, pend
 
   return <section className="arena-dock online-hand" aria-label="Hand and actions" data-preparing={preparing}>
     <div className="hand-toolbar">
-      <PlayerPortrait portrait={portrait} name={playerName} count={hand.length} active={playable}
+      <PlayerPortrait portrait={portrait} name={playerName} count={hand.length} active={playable} characterId={characterId} characterName={characterName}
         playable={playable ? legal.size : undefined} />
       {!preparing && <label>Sort <select value={order} onChange={event => changeOrder(event.target.value as HandOrder)}>
         {(Object.keys(orders) as HandOrder[]).map(value => <option key={value} value={value}>{orders[value]}</option>)}
