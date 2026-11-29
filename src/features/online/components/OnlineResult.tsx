@@ -22,7 +22,7 @@ export function OnlineResult({ id, token, theme, view, seats, playerSeat, player
       : <h2>{title}</h2>}
     {!view && season && <p>{season}</p>}
     {view && seats && playerSeat !== undefined && <MatchPlacements view={view} playerSeat={playerSeat} playerPortrait={playerPortrait}
-      seats={seats.map(seat => ({ name: seat.display_name, bot: seat.bot, forfeited: seat.forfeited }))} />}
+      seats={seats.map(seat => ({ name: seat.display_name, bot: seat.bot, forfeited: seat.forfeited, characterId: seat.character_id }))} />}
     {result?.status === 'settled' ? <>
       {result.place !== null && <p>Escape place {result.place}</p>}
       {result.rewards && <ul className="player-list" aria-label="Settled rewards">

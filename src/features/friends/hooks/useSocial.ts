@@ -11,7 +11,7 @@ export function useSocial(token: string) {
   const [friendId, setFriendId] = useState('');
   const [notice, setNotice] = useState('');
   const [records, setRecords] = useState(() => new Map<string, HeadToHead>());
-  const { run, busy, error } = useApiAction();
+  const { run, busy, error, errorCode } = useApiAction();
 
   useEffect(() => {
     let active = true;
@@ -35,7 +35,7 @@ export function useSocial(token: string) {
     setRetry(value => value + 1);
   }
 
-  return { data, loadError, reload, friendId, setFriendId, notice, setNotice, records, setRecords, run, busy, error, mutate };
+  return { data, loadError, reload, friendId, setFriendId, notice, setNotice, records, setRecords, run, busy, error, errorCode, mutate };
 }
 
 export type SocialState = ReturnType<typeof useSocial>;

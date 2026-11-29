@@ -134,6 +134,45 @@ describe('guest', () => {
 });
 
 describe('signed-in player', () => {
+  test('requires both a username and a character for a new online account', async () => {
+    let setup = { display_name: 'Player 123', display_name_required: true, character_id: null as string | null,
+      season_id: 'season', season_title: 'Season One', season_cast: [character] };
+    const backend = open({ signedIn: true, overrides: [
+      [/^GET \/auth\/me\/play-setup$/, () => setup],
+      [/^PUT \/auth\/me\/play-setup$/, () => {
+        setup = { ...setup, display_name: 'Mira', display_name_required: false, character_id: 'yuno' };
+        return setup;
+      }],
+    ] });
+    await click('Enter lobby');
+    await see('Create your player');
+    expect(document.body.textContent).not.toContain('Find ranked match');
+    await type('input[name="username"]', '  Mira  ');
+    expect(document.querySelector<HTMLButtonElement>('.online-setup button[type="submit"]')?.disabled).toBe(true);
+    await click('Golden Dawn');
+    await click('Yuno');
+    await click('Save and enter lobby');
+    await see('Find ranked match');
+    await see('1200 MMR · Yuno');
+    expect(backend.called('PUT /auth/me/play-setup {"season_id":"season","character_id":"yuno","display_name":"Mira"}')).toBe(true);
+  });
+
+  test('asks a returning player for a fresh season character without asking for a username', async () => {
+    let setup = { display_name: me.display_name, display_name_required: false, character_id: null as string | null,
+      season_id: 'new-season', season_title: 'New Season', season_cast: [character] };
+    const backend = open({ signedIn: true, overrides: [
+      [/^GET \/auth\/me\/play-setup$/, () => setup],
+      [/^PUT \/auth\/me\/play-setup$/, () => { setup = { ...setup, character_id: character.id }; return setup; }],
+    ] });
+    await click('Enter lobby');
+    await see('Choose a character');
+    expect(document.querySelector('input[name="username"]')).toBeNull();
+    await click('Asha');
+    await click('Save and enter lobby');
+    await see('1200 MMR · Asha');
+    expect(backend.called('PUT /auth/me/play-setup {"season_id":"new-season","character_id":"c1"}')).toBe(true);
+  });
+
   test('keeps the session across a reload and signs out', async () => {
     const backend = open({ signedIn: true });
     await click('Profile');

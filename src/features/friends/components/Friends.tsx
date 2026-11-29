@@ -10,7 +10,7 @@ import { SquadFinale } from './SquadFinale';
 export function Friends({ token, playerId, openLobby, openStory }: { token: string; playerId: string; openLobby: () => void; openStory: () => void }) {
   const [section, setSection] = useState<'Contacts' | 'Invites' | 'Party'>('Contacts');
   const social = useSocial(token);
-  const { data, loadError, reload, notice, busy, error } = social;
+  const { data, loadError, reload, notice, busy, error, errorCode } = social;
 
   if (!data) return <section className="player-feature">
     {loadError ? <><p role="alert">{loadError}</p><button onClick={reload}>Retry</button></> : <p role="status">Loading friends…</p>}
@@ -35,5 +35,6 @@ export function Friends({ token, playerId, openLobby, openStory }: { token: stri
     {busy && <p role="status">Working…</p>}
     {notice && <p role="status">{notice}</p>}
     {error && <p className="error" role="alert">{error}</p>}
+    {errorCode === 'online_setup_required' && <button className="clover-button" onClick={openLobby}>Open online setup</button>}
   </section>;
 }

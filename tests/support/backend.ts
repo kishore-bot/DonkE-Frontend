@@ -46,6 +46,10 @@ const routes: Route[] = [
   [/^GET \/practice\/\w+\/hint$/, { best: ace }],
   [/^POST \/practice\/\w+\/plays$/, { view: finished, events, can_call_strike: false }],
   [/^GET \/auth\/me$/, me],
+  [/^GET \/auth\/me\/play-setup$/, {
+    display_name: me.display_name, display_name_required: false, character_id: null,
+    season_id: null, season_title: null, season_cast: [],
+  }],
   [/^POST \/auth\/logout$/, null],
   [/^GET \/seasons\/active\/manifest$/, {
     season_id: 'season', pack_key: 'pack', starts_at: past, ends_at: later,

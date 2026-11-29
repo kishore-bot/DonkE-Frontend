@@ -245,7 +245,7 @@
 }
 .clover-avatar img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: center 24%; }
 .lobby-identity { display: flex; align-items: center; gap: 9px; min-width: 0; margin: 0; }
-.lobby-identity img { width: 40px; height: 40px; object-fit: cover; border: 1px solid #e9c273; border-radius: 50%; }
+.lobby-identity .match-character-avatar { width: 40px; }
 .lobby-identity small { color: var(--clover-muted); }
 
 .clover-rules {

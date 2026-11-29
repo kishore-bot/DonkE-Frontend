@@ -45,6 +45,8 @@ Live event batches feed a bounded presentation queue, which displays plays, pile
 
 A per-tab marker restores the online route after a refresh, then the server resolves the player's current room. The browser saves custom ordering only for the player's most recent match and saves commentary preference per player. When a browser requires a new interaction for audio, the next table click or **Resume commentary** enables playback.
 
+The online lobby reads and saves setup at `GET /api/v1/auth/me/play-setup` and `PUT /api/v1/auth/me/play-setup`. A new account submits a trimmed username and a character in the same request. The save includes the season ID returned by the server so a stale form cannot select for the next season. A valid choice persists across devices. The lobby refreshes eligibility after a server rejection, on entry, and while open. An active game can resume across a season boundary. State sync includes the admitted character ID and optional season cast name for each seat, which the live view renders using available portrait art or a crest. The seasonal story progression retains its separate saved cast selection.
+
 Browser live play depends on a backend implementation of `POST /api/v1/games/{id}/ws-ticket` returning `{ "ticket": "..." }`. The frontend offers `donke.v1` and `ticket.<value>` as WebSocket subprotocols. Connect and reconnect still require end-to-end verification with the deployed backend.
 
 The online result also offers participant-only archived replay and decision analysis. The replay feature flattens public event batches in server order and reuses the sample player. A missing archive can be retried after settlement.
