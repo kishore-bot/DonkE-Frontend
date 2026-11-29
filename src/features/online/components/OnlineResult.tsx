@@ -3,13 +3,15 @@ import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ArchivedMatch } from '../../replay/components/ArchivedMatch';
+import type { ArenaPlayerPortrait } from '../../table/components/ArenaSeats';
 import { MatchPlacements } from '../../table/components/MatchPlacements';
 import { resultTitle } from '../helpers/resultTitle';
 import { useMatchResult } from '../hooks/useMatchResult';
 import type { Seat } from '../types';
 
-export function OnlineResult({ id, token, theme, view, seats, playerSeat, onExit }: {
-  id: string; token: string; theme: ThemeId; view?: View; seats?: Seat[]; playerSeat?: number; onExit?: () => void;
+export function OnlineResult({ id, token, theme, view, seats, playerSeat, playerPortrait, onExit }: {
+  id: string; token: string; theme: ThemeId; view?: View; seats?: Seat[]; playerSeat?: number;
+  playerPortrait?: ArenaPlayerPortrait; onExit?: () => void;
 }) {
   const { result, error, waiting, retry } = useMatchResult(id, token);
 
@@ -19,7 +21,7 @@ export function OnlineResult({ id, token, theme, view, seats, playerSeat, onExit
     {view ? <CloverHeading title={title} description={season ?? 'Live match results'} icon="crown" art="archive" />
       : <h2>{title}</h2>}
     {!view && season && <p>{season}</p>}
-    {view && seats && playerSeat !== undefined && <MatchPlacements view={view} playerSeat={playerSeat}
+    {view && seats && playerSeat !== undefined && <MatchPlacements view={view} playerSeat={playerSeat} playerPortrait={playerPortrait}
       seats={seats.map(seat => ({ name: seat.display_name, bot: seat.bot, forfeited: seat.forfeited }))} />}
     {result?.status === 'settled' ? <>
       {result.place !== null && <p>Escape place {result.place}</p>}
