@@ -122,7 +122,7 @@ export default function App() {
           onPractice={() => setScreen('practice_setup')} />}
 
         {isPlayerTab(screen) && <PlayerTabScreen tab={screen} session={session} sceneTheme={sceneTheme}
-          onOpenLobby={openLobby} onHome={goHome} />}
+          onOpenLobby={openLobby} onCampaign={openCampaign} />}
 
         {screen === 'profile' && <ProfileScreen themeKey={themeKey} onTheme={setThemeKey}
           session={session} setSession={setSession} onOpenLobby={openLobby} onStory={startStory} />}

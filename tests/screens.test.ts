@@ -215,6 +215,30 @@ describe('signed-in player', () => {
     await waitFor(() => backend.called('PUT /friends/'), 'accept');
   });
 
+  test('opens the story hub from the squad finale', async () => {
+    open({ signedIn: true, overrides: [[/^GET \/seasons\/squads$/, {
+      active_season_id: 'season',
+      squads: [{
+        season_id: 'season', title: 'Season One', completed: 0, target: 2, contributed: false, coins: 60,
+        cosmetic: 'Squad Finale', claim_deadline: '2999-01-01T00:00:00Z', can_claim: false, claimed: false,
+      }],
+    }]] });
+    await click('Friends');
+    await click('Party');
+    await click('Go to story duel');
+    await see('The Grimoire Trials');
+  });
+
+  test('times a matchmaking search with the server clock', async () => {
+    // A server clock an hour behind the device: the search is 30 seconds old.
+    const server = Date.now() - 3_600_000;
+    open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, {
+      status: 'queued', mode: 'classic', enqueued_at_ms: server - 30_000, server_now_ms: server,
+    }]] });
+    await click('Enter lobby');
+    await waitFor(() => /Searching for 3[0-2]s/.test(document.body.textContent ?? ''), 'server-timed search');
+  });
+
   test('creates a private room, reads its chat and leaves', async () => {
     const backend = open({ signedIn: true });
     await click('Enter lobby');
@@ -223,6 +247,7 @@ describe('signed-in player', () => {
     await click('Ready');
     await click('Open room chat');
     await see('hello table');
+    expect(document.querySelector<HTMLInputElement>('.timeline input')?.maxLength).toBe(200);
     await click('Leave room');
     await see('Find ranked match');
     expect(backend.called('POST /rooms/r1/leave')).toBe(true);

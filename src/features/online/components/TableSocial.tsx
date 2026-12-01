@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
+import { MAX_CHAT } from '../helpers/chatLimit';
 import type { Seat, TableFeedEntry, TableSocialCommand } from '../types';
 
 export const tableEmotes: Record<string, string> = {
@@ -70,7 +71,7 @@ export function TableSocial({ feed, seats, connected, turnSeconds, error, onSend
             event.preventDefault();
             if (connected && !sending && draft.trim()) void send({ action: 'chat', text: draft.trim() });
           }}>
-            <label><span>Message</span><input value={draft} maxLength={200} disabled={sending || !connected}
+            <label><span>Message</span><input value={draft} maxLength={MAX_CHAT} disabled={sending || !connected}
               onChange={event => setDraft(event.target.value)} /></label>
             <button className="arena-control" disabled={!connected || sending || !draft.trim()}>Send</button>
           </form>

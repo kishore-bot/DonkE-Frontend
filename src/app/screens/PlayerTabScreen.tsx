@@ -18,8 +18,8 @@ type PlayerTab = keyof typeof titles;
 export const isPlayerTab = (screen: string): screen is PlayerTab => Object.hasOwn(titles, screen);
 
 /** The tabs that need a signed-in player; guests are sent to sign in. */
-export function PlayerTabScreen({ tab, session, sceneTheme, onOpenLobby, onHome }: {
-  tab: PlayerTab; session?: Session; sceneTheme: ThemeId; onOpenLobby: () => void; onHome: () => void;
+export function PlayerTabScreen({ tab, session, sceneTheme, onOpenLobby, onCampaign }: {
+  tab: PlayerTab; session?: Session; sceneTheme: ThemeId; onOpenLobby: () => void; onCampaign: () => void;
 }) {
   return (
     <ScrollRegion>
@@ -30,7 +30,7 @@ export function PlayerTabScreen({ tab, session, sceneTheme, onOpenLobby, onHome 
         <button className="primary" onClick={onOpenLobby}>Sign in</button>
       </section> : tab === 'coach' ? <Coach token={session.access_token} />
         : tab === 'progress' ? <Progress token={session.access_token} playerId={session.player.id} theme={sceneTheme} />
-        : <Friends token={session.access_token} playerId={session.player.id} openLobby={onOpenLobby} openStory={onHome} />}
+        : <Friends token={session.access_token} playerId={session.player.id} openLobby={onOpenLobby} openStory={onCampaign} />}
       </main>
     </ScrollRegion>
   );

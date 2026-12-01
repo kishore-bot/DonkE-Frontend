@@ -6,7 +6,7 @@ import { useMatchClock } from '../hooks/useMatchClock';
 
 export function QueuedPanel({ lobby, token }: { lobby: Lobby; token: string }) {
   const { busy, act, setQueue, queue } = lobby;
-  const now = useMatchClock(0, Boolean(queue?.enqueued_at_ms));
+  const now = useMatchClock(lobby.clockOffset, Boolean(queue?.enqueued_at_ms));
   const waiting = queue?.enqueued_at_ms ? Math.max(0, Math.floor((now - queue.enqueued_at_ms) / 1000)) : null;
   const searching = queue?.status === 'queued';
   return <section className="online-queue">

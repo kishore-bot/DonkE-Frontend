@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useApiAction } from '../../../shared/hooks/useApiAction';
 import { postChat, readChat, roomChatPath } from '../api/chat';
+import { MAX_CHAT } from '../helpers/chatLimit';
 import type { Message } from '../types';
 
 export function RoomChat({ roomId, token }: { roomId: string; token: string }) {
@@ -44,7 +45,7 @@ export function RoomChat({ roomId, token }: { roomId: string; token: string }) {
         setDraft('');
       });
     }}>
-      <label className="timeline">Message<input value={draft} onChange={event => setDraft(event.target.value)} maxLength={400} /></label>
+      <label className="timeline">Message<input value={draft} onChange={event => setDraft(event.target.value)} maxLength={MAX_CHAT} /></label>
       <button disabled={busy || !draft.trim()}>Send message</button>
     </form>
     {(error || readError) && <p role="alert">{error || readError}</p>}

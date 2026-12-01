@@ -25,9 +25,18 @@ export function useLobby(session: Session | undefined, active: boolean) {
   const [clockOffset, setClockOffset] = useState(0);
   const operating = useRef(false);
 
+  function syncClock(response?: { server_now_ms?: number | null }) {
+    if (typeof response?.server_now_ms === 'number') setClockOffset(response.server_now_ms - Date.now());
+  }
+
   function rememberRoom(next?: Room) {
-    if (typeof next?.server_now_ms === 'number') setClockOffset(next.server_now_ms - Date.now());
+    syncClock(next);
     setRoom(current => current && next?.id === current.id && (next.revision ?? 0) < (current.revision ?? 0) ? current : next);
+  }
+
+  function rememberQueue(next?: Queue) {
+    syncClock(next);
+    setQueue(next);
   }
 
   async function act(operation: () => Promise<void>) {
@@ -90,9 +99,9 @@ export function useLobby(session: Session | undefined, active: boolean) {
         if (next.room_id) {
           const assigned = await readRoom(next.room_id);
           if (stopped || operating.current) return;
-          if (!assigned || applyRoom(assigned)) setQueue(next);
+          if (!assigned || applyRoom(assigned)) rememberQueue(next);
         } else {
-          setQueue(next);
+          rememberQueue(next);
           clearLiveMatch(auth.player.id);
         }
       } catch (failure) {
@@ -116,7 +125,7 @@ export function useLobby(session: Session | undefined, active: boolean) {
   }
 
   return {
-    queue, setQueue, room, setRoom: rememberRoom, game, exitGame, inviteCode, setInviteCode, share, setShare,
+    queue, setQueue: rememberQueue, room, setRoom: rememberRoom, game, exitGame, inviteCode, setInviteCode, share, setShare,
     chatOpen, setChatOpen, friendId, setFriendId, inviteStatus, setInviteStatus, error, notice, busy, act, clockOffset, setupCheck,
   };
 }
