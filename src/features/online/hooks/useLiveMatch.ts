@@ -4,7 +4,7 @@ import { ApiError } from '../../../shared/api/http';
 import { requestId } from '../../../shared/helpers/requestId';
 import { openSocket } from '../api/match';
 import type { Frame, Sync, TableFeedEntry, TableSocialCommand } from '../types';
-import { useMatchEvents } from './useMatchEvents';
+import { useMatchEvents } from '../../table/hooks/useMatchEvents';
 
 const moveErrors: Record<string, string> = {
   hand_preparation: 'Wait for hand setup to finish before playing.',
@@ -160,9 +160,12 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
     };
   }, [id, attempt, receive, restore]);
 
-  function submit() {
-    if (!state || state.prepare_until_ms || !selected || command.current || socket.current?.readyState !== WebSocket.OPEN) return;
-    command.current = { card: selected, request_id: requestId(), expected_version: state.version };
+  /** Plays `swiped`, or the selected card. */
+  function submit(swiped?: Card) {
+    const card = swiped ?? selected;
+    if (!state || state.prepare_until_ms || !card || command.current || socket.current?.readyState !== WebSocket.OPEN) return;
+    if (swiped) setSelected(swiped);
+    command.current = { card, request_id: requestId(), expected_version: state.version };
     setPending(true);
     outstanding.current.push('play');
     socket.current.send(JSON.stringify({ action: 'play_card', ...command.current }));

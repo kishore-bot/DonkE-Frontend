@@ -1,8 +1,23 @@
 import type { SceneEmote } from '../../domain/emotes';
 import type { Card } from '../../domain/match';
 import type { StoryObjective, StoryRoute } from '../../domain/story';
-import type { Practice } from '../practice/types';
+import type { Difficulty, Practice } from '../practice/types';
 import type { Character } from '../season/types';
+
+/** One line of dialogue. `attack` plays the speaker's 3D move where there is one. */
+export type Line = { who: string; text: string; attack?: boolean };
+export type StoryChapter = {
+  id: string; title: string; place: string; level: Difficulty; stage?: 'hage';
+  /** Opponent names in seat order, after the player. */
+  rivals: string[];
+  before: Line[]; win: Line[]; lose: Line[];
+};
+export type Hero = {
+  id: 'asta' | 'yuno'; name: string; magic: string; summary: string;
+  portrait: 'ember' | 'storm'; chapters: StoryChapter[];
+};
+export type Campaign = Hero[];
+export type CampaignDuel = { heroId: Hero['id']; chapterId: string };
 
 export type StoryAttempt = Practice & {
   pack_key: string;

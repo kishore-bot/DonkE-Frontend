@@ -48,9 +48,7 @@
 }
 .arena-tools { justify-content: flex-end; flex-wrap: wrap; }
 .arena-live-tools { padding: 4px 12px 5px; background: #172628; border-bottom: 1px solid #ffe1a029; }
-.arena-live-tools .audio-controls { margin-right: auto; }
-.arena-live-tools .audio-controls small { color: #f0c9a2; font-size: .65rem; }
-.arena-control, .arena-live-tools .audio-controls button, .arena-dock .hand-toolbar select, .hand-arrange button, .arrange-toggle {
+.arena-control, .hand-arrange button, .arrange-toggle {
   min-height: 44px;
   padding: 5px 11px;
   border: 1px solid #e8cc9b65;
@@ -62,7 +60,7 @@
   text-align: center;
   box-shadow: inset 0 1px #f9efd645, inset -2px -2px 6px #1116217a, 0 3px 9px #07091163;
 }
-.arena-control[aria-pressed=true], .arena-live-tools .audio-controls button[aria-pressed=true] {
+.arena-control[aria-pressed=true] {
   border-color: #bde7ac;
   color: #d9fbc9;
   background: linear-gradient(150deg, #4c614b, #263b35);
@@ -204,7 +202,6 @@
   color: #fff2d0;
   font-size: .76rem;
 }
-.arena-battlefield .narration button { min-height: 44px; }
 .arena-match .live-trick {
   display: grid;
   align-content: start;
@@ -297,8 +294,6 @@
 .arena-dock > .arena-play { width: 100%; }
 .arena-dock-actions { flex-wrap: wrap; margin-top: 5px; }
 .hand-toolbar { margin-bottom: 4px; }
-.hand-toolbar label { display: flex; align-items: center; gap: 5px; font-size: .73rem; }
-.hand-toolbar select { padding-inline: 5px; min-width: 0; }
 .hand-arrange, .arrange-toggle { margin-block: 3px; }
 .live-hand-grid {
   display: flex;
@@ -371,7 +366,6 @@
   .arena-hud > .arena-tools button { padding-inline: 8px; }
   .arena-seat-art { height: clamp(69px, 15dvh, 125px); }
   .arena-dock .ui-scroll-horizontal { scrollbar-width: thin; }
-  .hand-toolbar label select { max-width: 123px; }
 }
 @media (max-width: 345px) {
   .arena-hud:has(> .arena-tools) { flex-wrap: wrap; }

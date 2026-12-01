@@ -1,26 +1,22 @@
-import { useState } from 'react';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { ScrollRegion } from '../../../shared/ui/ScrollRegion';
-import { LiveCommentary } from '../../commentary/components/LiveCommentary';
 import { ArenaSeats, seatPortrait } from '../../table/components/ArenaSeats';
-import { liveEventLabel } from '../helpers/liveEventLabel';
-import { readCommentary, saveCommentary } from '../helpers/matchPreferences';
+import { TrickBoard } from '../../table/components/TrickBoard';
+import { matchEventLabel } from '../../table/helpers/matchEventLabel';
 import { useLiveMatch } from '../hooks/useLiveMatch';
 import { secondsLeft, useMatchClock } from '../hooks/useMatchClock';
 import { HandControls } from './HandControls';
-import { LiveTrick } from './LiveTrick';
 import { OnlineResult } from './OnlineResult';
 import { TableSocial, tableEmotes } from './TableSocial';
 
-export function LiveTable({ id, token, playerId, language, theme, onExit, onShowRules }: {
-  id: string; token: string; playerId: string; language?: string; theme: ThemeId; onExit: () => void; onShowRules: () => void;
+export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
+  id: string; token: string; playerId: string; theme: ThemeId; onExit: () => void; onShowRules: () => void;
 }) {
   const { state, selected, setSelected, current, caption, clockOffset, connected, pending, error, submit, leave, reconnect,
     feed, socialError, sendSocial } = useLiveMatch(id, token, onExit);
-  const [commentaryEnabled] = useState(() => readCommentary(playerId));
   const view = state?.view;
   const seat = state?.seats.findIndex(item => item.player_id === playerId) ?? -1;
   const preparing = Boolean(state?.prepare_until_ms);
@@ -34,10 +30,15 @@ export function LiveTable({ id, token, playerId, language, theme, onExit, onShow
   const duplicateName = state?.seats.some((entry, index) => index !== turn && entry.display_name === activeSeat?.display_name);
   const turnName = duplicateName && activeSeat?.bot && turn != null
     ? activeSeat.display_name + ' · Seat ' + (turn + 1) : activeSeat?.display_name;
-  const playable = connected && ownTurn && !preparing && !finished && (remaining === undefined || remaining > 0);
+  // The turn opens once the earlier moves have been shown.
+  const showing = Boolean(current);
+  const playable = connected && ownTurn && !showing && !preparing && !finished && (remaining === undefined || remaining > 0);
+  const names = state?.seats.map(item => item.display_name) ?? [];
+  const actor = current?.event.seat;
   const status = finished ? 'Match complete' : !connected ? 'Connecting to table…'
-    : preparing ? 'Arrange your hand' : ownTurn ? 'Your turn' : turnName ? turnName + '’s turn' : 'Waiting for the table';
-  const batchVoice = current && ['vettu', 'player_escaped', 'game_finished'].includes(current.event.event);
+    : preparing ? 'Arrange your hand'
+    : showing ? (actor === undefined ? 'Watch the table' : actor === seat ? 'Your move' : (names[actor] ?? 'A player') + '’s move')
+    : ownTurn ? 'Your turn' : turnName ? turnName + '’s turn' : 'Waiting for the table';
   const portrait = theme === 'tempest' ? 'storm' : 'ember';
   const lastReaction = feed.at(-1);
   const emoteAge = lastReaction ? now - Number(lastReaction.id.split('-')[0]) : Infinity;
@@ -55,9 +56,6 @@ export function LiveTable({ id, token, playerId, language, theme, onExit, onShow
       </div>}
     </header>
     <div className="arena-tools arena-live-tools">
-      <LiveCommentary game={id} token={token} language={language} initiallyEnabled={commentaryEnabled}
-        onPreference={enabled => saveCommentary(playerId, enabled)}
-        cue={current && state ? { sequence: current.sequence, kind: current.event.event, caption: liveEventLabel(current.event, state.seats, seat), serverVoice: Boolean(batchVoice) } : undefined} />
       <ExpressivePressable className="arena-control arena-icon-action" feedback="tap" onPress={onShowRules}><CloverIcon name="book" />Rules</ExpressivePressable>
       <ExpressivePressable className="arena-control" feedback="tap" onPress={leave}>{finished ? 'Back to lobby' : 'Leave match'}</ExpressivePressable>
     </div>
@@ -81,8 +79,8 @@ export function LiveTable({ id, token, playerId, language, theme, onExit, onShow
             status: view.escape_order.includes(index) ? 'escaped' : item.forfeited ? 'forfeited' : view.turn === index ? 'turn' : 'waiting',
           }])} />
           <div className="arena-trick-zone">
-            <LiveTrick cards={current?.cards ?? view.table} event={current?.event} seats={state.seats} you={seat} />
-            {caption && <p className="match-caption" role="status">{liveEventLabel(caption, state.seats, seat)}</p>}
+            <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={seat} />
+            {caption && <p className="match-caption" role="status">{matchEventLabel(caption, names, seat)}</p>}
             {lastReaction?.kind === 'emote' && emoteAge >= 0 && emoteAge < 4500 && <p className="arena-reaction" role="status">
               {lastReaction.seat === seat ? 'You' : state.seats[lastReaction.seat]?.display_name ?? 'A player'} · {tableEmotes[lastReaction.value] ?? 'Emote'}
             </p>}

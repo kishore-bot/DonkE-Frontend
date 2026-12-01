@@ -62,10 +62,38 @@ describe('guest', () => {
     expect(backend.called('POST /practice {"seats":5,"level":"hard"}')).toBe(true);
     await click('Hint');
     await click('Play card');
+    // The moves are shown one at a time before the result is offered.
+    await see('You played Ace of Spades');
+    await see('Your move');
+    expect(document.querySelector('.arena-dock')?.textContent).not.toContain('View result');
+    await click('Skip');
     await click('View result');
     await see('You escaped');
     await click('Home');
     await see('Play vs bots');
+  });
+
+  test('sorts the hand during a match and plays a card by swiping it up', async () => {
+    const backend = open();
+    await click('Play vs bots');
+    await click('Start practice');
+    await see('Swipe a card up to play it');
+    const hand = () => [...document.querySelectorAll('.swipe-card button')].map(card => card.getAttribute('aria-label'));
+    expect(hand()).toEqual(['Ace of Spades', 'Two of Hearts']);
+    await click('Low to high');
+    await waitFor(() => hand()[0] === 'Two of Hearts', 'hand sorted low to high');
+
+    const card = document.querySelector('[aria-label="Ace of Spades"]')!.closest('.swipe-card')!;
+    const touch = (type: string, y: number) => card.dispatchEvent(new window.PointerEvent(type,
+      { bubbles: true, pointerId: 1, clientX: 100, clientY: y }) as unknown as Event);
+    touch('pointerdown', 600);
+    touch('pointermove', 580);
+    touch('pointerup', 580);
+    expect(backend.called('POST /practice/p1/plays')).toBe(false); // too short to count
+    touch('pointerdown', 600);
+    touch('pointermove', 520);
+    touch('pointerup', 500);
+    await waitFor(() => backend.called('POST /practice/p1/plays {"card":{"suit":"Spades","rank":"Ace"}'), 'swiped card');
   });
 
   test('replays the bundled sample match without the backend', async () => {
@@ -78,21 +106,35 @@ describe('guest', () => {
     await see('picked up');
   });
 
-  test('plays the campaign prologue when no seasonal campaign is active', async () => {
-    const backend = open({ overrides: [[/^GET \/seasons\/active\/manifest$/, null]] });
+  test('tells the story, plays a chapter and unlocks the next one', async () => {
+    const backend = open();
+    const locked = () => [...document.querySelectorAll<HTMLButtonElement>('.chapter-row')].map(row => row.disabled);
     await click('Enter story mode');
-    await see('No seasonal campaign is active.');
-    await click('Storm Grimoire');
-    await click('Play animation');
-    await click('Play prologue');
-    await see('The Gatekeeper');
+    await see('Pick Asta or Yuno');
+    await click('Asta');
+    await see('Asta’s story · 0 of 4 cleared');
+    expect(locked()).toEqual([false, true, true, true]);
+
+    await click('The Grimoire and the Chains');
+    await see('Grimoire day in Hage');
+    await click('Next');
+    await see('A four-leaf grimoire will fetch a fortune');
+    expect(backend.called('POST /practice')).toBe(false); // the story comes before the fight
+    await click('Skip story');
+    await see('Revchi');
     expect(backend.called('POST /practice {"seats":2,"level":"easy"}')).toBe(true);
     await click('Hint');
     await click('Play card');
+    await click('Skip');
     await click('View result');
-    await see('The Gatekeeper yields.');
-    await click('Story mode');
-    await see('The Grimoire Trials');
+    await see('Chapter cleared');
+    await see('My chains');
+
+    await click('Next chapter');
+    await see('this year’s entrance exam');
+    await click('Chapters');
+    await see('1 of 4 cleared');
+    expect(locked()).toEqual([false, false, true, true]);
   });
 
   test('is asked to sign in on player tabs and can switch the table theme', async () => {
@@ -105,24 +147,15 @@ describe('guest', () => {
     await waitFor(() => localStorage.getItem('donke-approved-theme') === 'monsoon_night', 'saved theme');
   });
 
-  test('remembers the campaign character and shows the matching chapter', async () => {
+  test('remembers the chosen hero and shows that hero’s chapters', async () => {
     open();
     await click('Enter story mode');
-    await see('The Grimoire and the Chains');
-    await click('Golden Dawn');
-    await click('Mimosa Vermillion');
-    await see('Mimosa Vermillion’s first chapter is in development.');
-    expect(document.querySelector('.chapter-one-preview')).toBeNull();
-
+    await click('Yuno');
+    await see('The Night in Hage');
     await click('Play');
     await click('Enter story mode');
-    await see('Mimosa Vermillion’s first chapter is in development.');
-    expect(document.querySelector('[aria-label="Mimosa Vermillion"]')?.getAttribute('aria-pressed')).toBe('true');
-
-    await click('Other leads');
-    await click('Sekke Bronzazza');
-    await see('Sekke Bronzazza’s first chapter is in development.');
-    await click('Black Bulls');
+    await see('Yuno’s story');
+    expect(document.querySelector('[aria-label="Yuno"]')?.getAttribute('aria-pressed')).toBe('true');
     await click('Asta');
     await see('The Grimoire and the Chains');
   });
@@ -185,12 +218,15 @@ describe('signed-in player', () => {
   test('plays a story duel, calls a Strike and reviews the result', async () => {
     const backend = open({ signedIn: true });
     await click('Enter story mode');
+    await click('Season challenges and rewards');
     await see('Season One');
     await click('Play story duel');
     await see('STORY DUEL');
     (await waitFor(() => document.querySelector<HTMLInputElement>('.strike-call input'), 'strike call')).click();
     await click('Ace of Spades');
     await click('Play card');
+    await click('Skip');
+    await click('View result');
     await see('First clear · +6 coins · +5 season points');
     expect(backend.called('"call_strike":true')).toBe(true);
     await click('Share this duel');
@@ -226,7 +262,25 @@ describe('signed-in player', () => {
     await click('Friends');
     await click('Party');
     await click('Go to story duel');
-    await see('The Grimoire Trials');
+    await see('Black Clover Story');
+    await see('Season One'); // the season duel the squad needs is already open
+  });
+
+  test('chats privately with a friend', async () => {
+    const friend = '22222222-2222-2222-2222-222222222222';
+    const backend = open({ signedIn: true, overrides: [
+      [/^GET \/friends$/, [{ player: { id: friend, display_name: 'Pal', mmr: 1000 }, status: 'friends', online: true }]],
+      [/^POST \/chat\//, {}],
+    ] });
+    await click('Friends');
+    await click('Chat');
+    await see('Chat with Pal');
+    await see('hello table');
+    await type('.chat-panel input', 'duel tonight?');
+    await click('Send message');
+    await waitFor(() => backend.called('POST /chat/friend:' + friend + ' {"text":"duel tonight?"}'), 'friend message');
+    await click('Close chat');
+    expect(document.querySelector('.chat-panel')).toBeNull();
   });
 
   test('times a matchmaking search with the server clock', async () => {
@@ -328,15 +382,13 @@ describe('signed-in player', () => {
     await see('Pal escaped.');
   });
 
-  test('resumes the live match and restores card order and commentary after a refresh', async () => {
+  test('resumes the live match and restores card order after a refresh', async () => {
     const backend = open({ signedIn: true, preparing: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
     await click('Enter lobby');
     await see('Arrange your hand');
     await click('Custom');
     await click('Ace of Spades');
     await click('Move left');
-    await click('Commentary off');
-    await see('Commentary on');
 
     root.unmount();
     root = createRoot(document.getElementById('root')!);
@@ -344,9 +396,6 @@ describe('signed-in player', () => {
     await see('Arrange your hand');
     expect(document.querySelector('[aria-label="Sort hand"] [aria-pressed="true"]')?.textContent).toBe('Custom');
     expect(document.querySelector('[aria-label="Your hand"] button')?.getAttribute('aria-label')).toBe('Ace of Spades');
-    await see('Resume commentary');
-    await click('Resume commentary');
-    await see('Commentary on');
     expect(backend.calls.filter(call => call.startsWith('WS /api/v1/games/g9/ws')).length).toBe(2);
   });
 
@@ -369,39 +418,14 @@ describe('signed-in player', () => {
     await see('Finding a match…');
   });
 
-  test('speaks a live Strike when the commentary clip is unavailable', async () => {
-    const spoken: string[] = [];
-    const originalSpeech = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
-    const originalUtterance = Object.getOwnPropertyDescriptor(window, 'SpeechSynthesisUtterance');
-    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
-      configurable: true, value: class { constructor(readonly text: string) {} },
-    });
-    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
-      getVoices: () => [],
-      speak(utterance: SpeechSynthesisUtterance) {
-        spoken.push(utterance.text);
-        utterance.onend?.(new Event('end') as SpeechSynthesisEvent);
-      },
-      cancel() {},
-    } });
-    try {
-      const backend = open({ signedIn: true, overrides: [
-        [/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }],
-        [/\/commentary\/2\/voice$/, { status: 'disabled' }],
-      ] });
-      await click('Enter lobby');
-      await see('Your turn');
-      await click('Commentary off');
-      await see('Commentary on');
-      backend.publish({ type: 'events', sequence: 2, events: [{ event: 'vettu', cutter: 1, receiver: 0, pile: [] }] });
-      await waitFor(() => spoken.some(line => line.includes('Pal cut. You picked up')), 'spoken Strike fallback');
-      expect(backend.called('GET /games/g9/commentary/2/voice')).toBe(true);
-    } finally {
-      if (originalSpeech) Object.defineProperty(window, 'speechSynthesis', originalSpeech);
-      else Reflect.deleteProperty(window, 'speechSynthesis');
-      if (originalUtterance) Object.defineProperty(window, 'SpeechSynthesisUtterance', originalUtterance);
-      else Reflect.deleteProperty(window, 'SpeechSynthesisUtterance');
-    }
+  test('shows a live Strike in text without any commentary', async () => {
+    const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
+    await click('Enter lobby');
+    await see('Your turn');
+    backend.publish({ type: 'events', sequence: 2, events: [{ event: 'vettu', cutter: 1, receiver: 0, pile: [] }] });
+    await see('Pal cut. You picked up');
+    expect(document.body.textContent).not.toMatch(/commentary/i);
+    expect(backend.called('/commentary/')).toBe(false);
   });
 });
 

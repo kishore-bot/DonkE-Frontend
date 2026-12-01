@@ -4,7 +4,6 @@ import type { MatchEvent } from '../../../domain/match';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
-import { Narrate } from '../../commentary/components/Narrate';
 import { MatchTable } from '../../table/components/MatchTable';
 import { eventLabel } from '../../table/helpers/eventLabel';
 import { highlights, indexReplay } from '../helpers/timeline';
@@ -37,7 +36,6 @@ export function ReplayPlayer({ theme, events, title, standalone = false }: {
       : <h2>{title}</h2>}
     {!moment ? <p>No events to replay.</p> : <>
       <div className="replay-stage"><MatchTable cards={frame.cards} moment={moment} version={index} theme={theme} /></div>
-      <Narrate moment={moment} showCaption={false} />
       {moment.outcome && <p role="status">{moment.outcome.reason === 'donkey' ? 'Seat ' + ((moment.outcome.seat ?? 0) + 1) + ' was the Donkey' : moment.outcome.reason === 'all_safe' ? 'Everyone escaped' : moment.outcome.reason === 'time_limit' ? 'Time limit reached' : 'Play limit reached'}</p>}
       <div className="panel">
         <label className="timeline">Event {index + 1} of {events.length}

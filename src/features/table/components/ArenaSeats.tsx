@@ -24,7 +24,8 @@ export function seatPortrait(relativeSeat: number, player: ArenaPlayerPortrait =
 }
 
 export type ArenaSeat = {
-  index: number; name: string; portrait: ArenaPortrait; count: number;
+  /** `null` shows the seat's initial instead of artwork. */
+  index: number; name: string; portrait: ArenaPortrait | null; count: number;
   characterId?: string | null; characterName?: string | null;
   status: 'turn' | 'escaped' | 'forfeited' | 'waiting'; bot?: boolean;
 };
@@ -34,7 +35,8 @@ export function ArenaSeats({ seats }: { seats: ArenaSeat[] }) {
     {seats.map(seat => <li key={seat.index} data-status={seat.status}>
       <div className="arena-seat-art">{seat.characterId
         ? characterArt(seat.characterId) ? <img src={characterArt(seat.characterId)} alt="" /> : <MatchCharacterAvatar id={seat.characterId} />
-        : <img src={portraitAsset(seat.portrait)} alt="" />}</div>
+        : seat.portrait ? <img src={portraitAsset(seat.portrait)} alt="" />
+          : <span className="arena-seat-initial" aria-hidden="true">{seat.name.charAt(0)}</span>}</div>
       <div className="arena-seat-badge">
         <strong>{seat.name}</strong>
         {(seat.characterName || matchCharacter(seat.characterId)?.name) && <small>{seat.characterName ?? matchCharacter(seat.characterId)?.name}</small>}

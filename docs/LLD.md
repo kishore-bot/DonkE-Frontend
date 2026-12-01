@@ -6,7 +6,7 @@
 |---|---|
 | `src/main.tsx` | Mount the app. |
 | `src/app/` | The shell: `App.tsx` (navigation and cross-screen state), `screens/`, shell `components/`, `hooks/` and style sheets. |
-| `src/features/<feature>/` | One folder per user flow: `auth`, `coach`, `commentary`, `friends`, `home` (3D stage), `online`, `practice`, `profile`, `progress`, `replay`, `season`, `story`, `table`. |
+| `src/features/<feature>/` | One folder per user flow: `auth`, `coach`, `friends`, `home` (3D stage), `online`, `practice`, `profile`, `progress`, `replay`, `season`, `story`, `table`. |
 | `src/domain/` | Transport- and React-free game types and card, story and emote rules shared across features. |
 | `src/shared/` | `api/http.ts`, `session/`, `ui/` primitives, `theme/`, `scene/` (error boundary and visibility), shared helpers, hooks and schemas. |
 
@@ -41,9 +41,9 @@ Practice and story keep the hand controls outside the scrolling playfield. The E
 
 The arena art and character portraits live under `public/art/`. The arena seats and card face are shared by practice and live tables. Each opponent portrait is assigned by position relative to the player's seat and stays stable as the turn changes. Up to four opponents use distinct portraits, including Yami and Luck, and bot results reuse the same assignment. Chat and emotes share the live connection with moves. The server echoes accepted activity as feed entries and answers a subsequent ping, so the client can keep social failures separate from pending card submissions. It keeps the last 30 entries and deduplicates by stream ID after reconnecting.
 
-Live event batches feed a bounded presentation queue, which displays plays, pile pickups, escapes, and timeouts in sequence. Captions remain readable while the optional audio queue uses commentary clips when available and device speech as a fallback. Card sounds and commentary run independently of the server turn clock.
+Live event batches feed a bounded presentation queue, which displays plays, pile pickups, escapes, and timeouts in sequence with text captions. The site has no commentary, generated speech or card sounds. The only audio is an approved character recording, which plays when the player starts it. The backend's commentary endpoints are unused.
 
-A per-tab marker restores the online route after a refresh, then the server resolves the player's current room. The browser saves custom ordering only for the player's most recent match and saves commentary preference per player. When a browser requires a new interaction for audio, the next table click or **Resume commentary** enables playback.
+A per-tab marker restores the online route after a refresh, then the server resolves the player's current room. The browser saves custom ordering only for the player's most recent match.
 
 The online lobby reads and saves setup at `GET /api/v1/auth/me/play-setup` and `PUT /api/v1/auth/me/play-setup`. A new account submits a trimmed username and a character in the same request. The save includes the season ID returned by the server so a stale form cannot select for the next season. A valid choice persists across devices. The lobby refreshes eligibility after a server rejection, on entry, and while open. An active game can resume across a season boundary. State sync includes the admitted character ID and optional season cast name for each seat, which the live view renders using available portrait art or a crest. The seasonal story progression retains its separate saved cast selection.
 
@@ -63,8 +63,7 @@ The app shell owns the player session. [`shared/session/session.ts`](../src/shar
 
 ## Rendering and replay
 
-`MatchTable` receives confirmed table cards, an event to present, and a version used to restart visual transitions. `CardScene` handles 3D card movement and Vettu collection. The static public sample is read one event at a time. Replay builds a dense frame array and a map of first event occurrences in one pass. Card plays create a new trick array of at most five cards, and other events share the current array. The hero and table use one visibility hook before loading Three.js. The hook listens for viewport, document visibility and motion preference changes. The hero GLB is requested directly by the loader. A failed load falls back to the animated relic. For N events, setup costs O(N) time and space because the trick size is bounded. Rendering the selected frame and jumping to a highlight are O(1). Narration derives its language from the theme. It can use an installed matching device voice after a tap and always renders the caption for supported moments.
-
+`MatchTable` receives confirmed table cards, an event to present, and a version used to restart visual transitions. `CardScene` handles 3D card movement and Vettu collection. The static public sample is read one event at a time. Replay builds a dense frame array and a map of first event occurrences in one pass. Card plays create a new trick array of at most five cards, and other events share the current array. The hero and table use one visibility hook before loading Three.js. The hook listens for viewport, document visibility and motion preference changes. The hero GLB is requested directly by the loader. A failed load falls back to the animated relic. For N events, setup costs O(N) time and space because the trick size is bounded. Rendering the selected frame and jumping to a highlight are O(1).
 ## Verification
 
 Run `bun install --frozen-lockfile`, then `bun run typecheck`, `bun run test` and `bun run build`. [CI](../.github/workflows/ci.yml) runs the same steps on every push and pull request, and also builds under a subfolder. [`tests/screens.test.ts`](../tests/screens.test.ts) mounts the whole app in a happy-dom document against the [fake backend](../tests/support/backend.ts) and fails on any React console error. It is the only file that creates a DOM, because React keeps references to the first window it loads in. The 3D scenes and Google sign-in need a real browser. Test at a mobile viewport with reduced motion on and off. Exercise practice create, snapshot, hint, play, theme switch, and replay against a locally running backend. Test the live flow separately with two authenticated clients after the ticket endpoint is available.
@@ -91,7 +90,7 @@ The home and story hub use the shared pressable for spring-style release and opt
 
 ## Story evidence and voice cues
 
-`StoryCoach.tsx` reads engine-scored evidence and rule citations through `features/story/api/coach.ts`. It renders abstention when retrieval finds no supporting rule. `SceneCue.tsx` reads published Strike and victory cues by pack, character and moment. The API selects available English audio before Japanese. Without audio, the scene shows the approved English caption. Before publication, a Strike can still use the generic event narrator.
+`StoryCoach.tsx` reads engine-scored evidence and rule citations through `features/story/api/coach.ts`. It renders abstention when retrieval finds no supporting rule. `SceneCue.tsx` reads published Strike and victory cues by pack, character and moment. The API selects available English audio before Japanese. A recording never starts by itself. Without audio, the scene shows the approved English caption. Before publication, a Strike shows who picks up the pile.
 
 `StoryProgress.tsx` renders the authenticated awakening path supplied by the server. The roster reloads the path when the player saves a new character. The list uses the server's topological order and renders in O(V) time for V steps. The claim button uses the server's eligibility flag and updates ownership from the claim receipt. During grace, Home uses the pending lookup to find the prior season and renders the same guide.
 

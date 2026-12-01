@@ -1,12 +1,16 @@
+import { useState } from 'react';
 import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
+import { friendChatPath } from '../../online/api/chat';
+import { ChatPanel } from '../../online/components/ChatPanel';
 import { headToHead } from '../api/social';
 import type { SocialState } from '../hooks/useSocial';
 import type { Friend } from '../types';
 import { ReportForm } from './ReportForm';
 
-export function FriendRow({ token, friend, leader, social }: {
-  token: string; friend: Friend; leader: boolean; social: SocialState;
+export function FriendRow({ token, playerId, friend, leader, social }: {
+  token: string; playerId: string; friend: Friend; leader: boolean; social: SocialState;
 }) {
+  const [chatting, setChatting] = useState(false);
   const { player, status, online } = friend;
   const { records, setRecords, run, busy, mutate } = social;
   const key = encodeURIComponent(player.id);
@@ -18,6 +22,7 @@ export function FriendRow({ token, friend, leader, social }: {
     <div className="player-actions">
       {status === 'incoming' && <button disabled={busy} onClick={() => mutate('/friends/' + key, 'PUT')}>Accept</button>}
       {status === 'friends' && <>
+        <button className="primary" aria-expanded={chatting} onClick={() => setChatting(open => !open)}>{chatting ? 'Close chat' : 'Chat'}</button>
         <button disabled={busy} onClick={() => void run(async () => {
           const result = await headToHead(token, player.id);
           setRecords(previous => new Map(previous).set(player.id, result));
@@ -29,6 +34,8 @@ export function FriendRow({ token, friend, leader, social }: {
         if (window.confirm('Block ' + player.display_name + '? This removes the friendship and pending invites.')) mutate('/blocks/' + key);
       }}>Block</button>
     </div>
+    {chatting && status === 'friends' && <ChatPanel path={friendChatPath(player.id)} title={'Chat with ' + player.display_name}
+      token={token} playerId={playerId} />}
     <ReportForm token={token} playerId={player.id} social={social} />
     {record && <p>{record.games} games · {record.ahead} ahead · {record.behind} behind · {record.tied} tied</p>}
   </li>;

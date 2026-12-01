@@ -5,8 +5,8 @@ import { FriendRow } from './FriendRow';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-export function FriendList({ token, data, leader, social }: {
-  token: string; data: Social; leader: boolean; social: SocialState;
+export function FriendList({ token, playerId, data, leader, social }: {
+  token: string; playerId: string; data: Social; leader: boolean; social: SocialState;
 }) {
   const { friendId, setFriendId, busy, mutate } = social;
   return <section className="panel">
@@ -21,7 +21,7 @@ export function FriendList({ token, data, leader, social }: {
       <button disabled={busy || !uuid.test(friendId.trim())}>Send friend request</button>
     </form>
     {data.friends.length ? <ul className="player-list friend-cards">{data.friends.map(friend =>
-      <FriendRow key={friend.player.id} token={token} friend={friend} leader={leader} social={social} />
+      <FriendRow key={friend.player.id} token={token} playerId={playerId} friend={friend} leader={leader} social={social} />
     )}</ul> : <p>No friends or requests yet.</p>}
   </section>;
 }

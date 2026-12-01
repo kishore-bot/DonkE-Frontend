@@ -1,4 +1,4 @@
-export type HandOrder = 'ascending' | 'descending' | 'custom';
+export type HandOrder = 'suit' | 'ascending' | 'descending' | 'custom';
 export type HandPreferences = { order: HandOrder; custom: string[] };
 
 function read(scope: 'localStorage' | 'sessionStorage', key: string) {
@@ -27,7 +27,7 @@ export function readHandPreferences(playerId: string, gameId: string): HandPrefe
   if (!stored) return initial;
   try {
     const value = JSON.parse(stored);
-    if (value?.gameId === gameId && ['ascending', 'descending', 'custom'].includes(value.order)
+    if (value?.gameId === gameId && ['suit', 'ascending', 'descending', 'custom'].includes(value.order)
       && Array.isArray(value.custom) && value.custom.every((key: unknown) => typeof key === 'string')) {
       return { order: value.order, custom: value.custom };
     }
@@ -37,7 +37,3 @@ export function readHandPreferences(playerId: string, gameId: string): HandPrefe
 
 export const saveHandPreferences = (playerId: string, gameId: string, preferences: HandPreferences) =>
   write('localStorage', 'donke.hand.' + playerId, JSON.stringify({ gameId, ...preferences }));
-
-export const readCommentary = (playerId: string) => read('localStorage', 'donke.commentary.' + playerId) === 'on';
-export const saveCommentary = (playerId: string, enabled: boolean) =>
-  write('localStorage', 'donke.commentary.' + playerId, enabled ? 'on' : null);
