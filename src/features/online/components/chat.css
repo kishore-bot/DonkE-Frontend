@@ -1,4 +1,4 @@
 .chat-messages { display: grid; gap: 6px; max-height: 240px; overflow-y: auto; margin: 0 0 8px; padding: 0; list-style: none; }
-.chat-messages li { justify-self: start; max-width: 85%; padding: 7px 11px; border-radius: 12px; background: #2a2340; overflow-wrap: anywhere; text-align: start; }
-.chat-messages li[data-mine=true] { justify-self: end; background: #35513d; }
+.chat-panel .chat-messages li { display: block; border: 0; justify-self: start; max-width: 85%; padding: 7px 11px; border-radius: 12px; background: #2a2340; overflow-wrap: anywhere; text-align: start; }
+.chat-panel .chat-messages li[data-mine=true] { justify-self: end; background: #35513d; }
 .chat-messages strong { display: block; font-size: .72rem; color: #ffd779; }
