@@ -8,7 +8,10 @@
 .arena-dock .hand-order button[aria-pressed=true] { border-color: #bde7ac; color: #d9fbc9; }
 .playback-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: min(100%, 640px); }
 .playback-bar .match-caption { flex: 1; font-size: .86rem; }
-.arena-seat-initial {
-  display: grid; place-items: center; width: 100%; height: 100%;
-  font: 700 2rem Georgia, serif; color: #ffe6ac; background: radial-gradient(circle, #4a2f55, #1b1530);
+/* An opponent without artwork: a medallion with their initial. */
+.arena-seat-art > .arena-seat-initial {
+  display: grid; place-items: center; align-self: center; justify-self: center; margin: auto;
+  width: auto; height: min(100%, 104px); aspect-ratio: 1; border: 3px solid #e8c375; border-radius: 50%;
+  font: 700 2.2rem Georgia, serif; color: #ffe6ac; background: radial-gradient(circle at 40% 30%, #6a3f73, #1b1530);
+  box-shadow: 0 0 18px #9b5fc7aa;
 }
