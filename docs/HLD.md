@@ -23,6 +23,7 @@ flowchart LR
 
 - **Server-owned live match phases.** Matchmaking seats human players as unready, with a deadline to accept the match. The live client follows the room start and lock timestamps, then lets each player sort their private hand during preparation. Live turns use the server deadline. A browser refresh reopens an active match and restores its hand order. Leaving clears the player's lobby membership so they can search again while the previous match continues.
 - **Feature-first React with view models where needed.** UI sits beside the state and API adapters for its user flow. The practice hook orchestrates session changes and command retries. The shell composes screens and keeps the practice session alive while switching screens or themes.
+- **Peer-to-peer voice.** Table and friend voice chat send audio between browsers with WebRTC. The backend authorizes the channel and relays connection messages only, and an optional TURN relay carries audio where a direct path is blocked. The microphone opens only after the player joins.
 - **Server-authoritative gameplay.** The frontend shows the hand, legal moves, and outcomes from server snapshots. It uses event history for presentation and replay. It never computes legality or resolves a real trick.
 - **Shared match presentation.** Practice, the prologue, seasonal story duels, and live matches share an illustrated arena, character seats, and a fixed hand dock. The current turn, card eligibility, countdown, and exit remain visually separate. Live chat and emotes use the server's filtered side feed. Practice retains its existing hint action.
 - **Separate presentation and game state.** React and HTML own controls, labels, focus, and status. WebGL is a lazy-loaded presentation layer. It mounts when a scene enters the viewport and the document is visible. With reduced motion, the site uses HTML and leaves the renderer unloaded.
@@ -33,9 +34,9 @@ Backend is a separate ownership boundary. Record integration changes on the fron
 
 ## Seasonal landing and cast
 
-The campaign hub has a separate character picker for the permanent story roster. The current selection is a browser preference, and Asta's first 3D scene is available for preview. Scheduled seasons use the published cast and retain their own server-backed selection.
+Home opens the Black Clover story hub. The player picks Asta or Yuno, reads each chapter's scene and plays it as a duel on the authoritative practice service. This campaign works for guests and outside a season, and its progress stays in the browser. The first season follows Black Clover. Later seasons are planned around other series, and the campaign script is data so a season can replace it.
 
-Home opens a dedicated story hub that reads the public active season manifest. Signed-in character choices still use authenticated endpoints. Theme preferences stay independent of the server's season and cast. The season feature renders the schedule and roster. The lazy Three.js stage renders both original grimoire relics and the selected seasonal preview. The guest prologue uses the existing authoritative two-seat practice game and awards no season rewards. Home's practice and replay actions and the prologue are available outside the season.
+The same hub opens **Season challenges and rewards**, which reads the public active season manifest. Signed-in character choices use authenticated endpoints, and the season feature renders the schedule, roster and server-backed story duels. Theme preferences stay independent of the server's season and cast.
 
 ## Story duels and rewards
 
@@ -62,7 +63,7 @@ Progress reads earned packed-season rewards across the current and grace windows
 
 ## Story campaign and saved duels
 
-Home shows the published season's three chapters and the player's unlocks. The story flow uses the same table, rival coach and result view across all chapters. An authenticated player can reopen the latest saved attempt or an unclaimed result after returning to the site and signing in.
+The story hub's season section shows the published season's three chapters and the player's unlocks. The story flow uses the same table, rival coach and result view across all chapters. An authenticated player can reopen the latest saved attempt or an unclaimed result after returning to the site and signing in.
 
 ## Seasonal emotes and standout Strikes
 

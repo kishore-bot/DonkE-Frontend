@@ -6,6 +6,7 @@ import { ScrollRegion } from '../../../shared/ui/ScrollRegion';
 import { ArenaSeats, seatPortrait } from '../../table/components/ArenaSeats';
 import { TrickBoard } from '../../table/components/TrickBoard';
 import { matchEventLabel } from '../../table/helpers/matchEventLabel';
+import { TableVoice } from '../../voice/components/TableVoice';
 import { useLiveMatch } from '../hooks/useLiveMatch';
 import { secondsLeft, useMatchClock } from '../hooks/useMatchClock';
 import { HandControls } from './HandControls';
@@ -43,6 +44,8 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
   const lastReaction = feed.at(-1);
   const emoteAge = lastReaction ? now - Number(lastReaction.id.split('-')[0]) : Infinity;
   const resultVisible = finished && !current;
+  // Voice chat needs another person at the table; bots cannot talk.
+  const company = state?.seats.some(item => !item.bot && item.player_id && item.player_id !== playerId);
   return <main className="arena-match" data-preparing={preparing} data-finished={resultVisible}>
     <header className="arena-hud">
       <div>
@@ -58,6 +61,7 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
     <div className="arena-tools arena-live-tools">
       <ExpressivePressable className="arena-control arena-icon-action" feedback="tap" onPress={onShowRules}><CloverIcon name="book" />Rules</ExpressivePressable>
       <ExpressivePressable className="arena-control" feedback="tap" onPress={leave}>{finished ? 'Back to lobby' : 'Leave match'}</ExpressivePressable>
+      {company && <TableVoice gameId={id} token={token} />}
     </div>
     {!connected && !finished && <section className="arena-recovery">
       <div className="queue-sigil" data-error={Boolean(error)}><CloverIcon name="clover" /></div>

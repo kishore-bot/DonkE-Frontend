@@ -4,6 +4,7 @@ import type { Root } from 'react-dom/client';
 import type { SceneIdentity } from '../src/features/story/types';
 import { character, fakeBackend, me } from './support/backend';
 import { click, closeBrowser, openBrowser, see, type, visit, waitFor } from './support/browser';
+import { fakeVoiceDevices } from './support/voice';
 
 let createRoot: typeof import('react-dom/client').createRoot;
 let App: typeof import('../src/app/App').default;
@@ -426,6 +427,115 @@ describe('signed-in player', () => {
     await see('Pal cut. You picked up');
     expect(document.body.textContent).not.toMatch(/commentary/i);
     expect(backend.called('/commentary/')).toBe(false);
+  });
+});
+
+describe('voice chat', () => {
+  const friend = '22222222-2222-2222-2222-222222222222';
+  const friends: [RegExp, unknown] = [/^GET \/friends$/,
+    [{ player: { id: friend, display_name: 'Pal', mmr: 1000 }, status: 'friends', online: true }]];
+  const joined = (session: string, other: string) => ({
+    session, ice_servers: [], relay_only: false, peers: [{ player_id: friend, name: 'Pal', session: other }],
+  });
+  let devices: ReturnType<typeof fakeVoiceDevices>;
+  afterEach(() => devices.restore());
+
+  async function openFriendVoice(overrides: [RegExp, unknown][]) {
+    // An empty chat: the default fake would repeat its message on every poll.
+    const quiet: [RegExp, unknown] = [/^GET \/chat\//, { messages: [], next_after: null }];
+    const backend = open({ signedIn: true, overrides: [friends, quiet, ...overrides] });
+    await click('Friends');
+    await click('Chat');
+    await click('Join voice');
+    return backend;
+  }
+
+  test('offers a connection, accepts the answer and mutes and leaves', async () => {
+    devices = fakeVoiceDevices();
+    // The fake friend answers whichever offer was just sent.
+    let answered = false;
+    const sent = { offer: '' };
+    const backend: ReturnType<typeof fakeBackend> = await openFriendVoice([
+      [/^POST \/voice-chat\/friend:[^/]+$/, joined('a', 'b')],
+      [/\/poll$/, () => {
+        sent.offer = backend?.calls.find(call => call.includes('"kind":"offer"')) ?? '';
+        const signals = sent.offer && !answered ? [{ id: '1-0', from_id: friend, from_session: 'b', kind: 'answer',
+          link: JSON.parse(sent.offer.slice(sent.offer.indexOf('{'))).link, data: '{"type":"answer","sdp":"x"}' }] : [];
+        answered ||= signals.length > 0;
+        return { peers: joined('a', 'b').peers, signals, next_after: null };
+      }],
+      [/\/signals$/, null],
+      [/^DELETE \/voice-chat\//, null],
+    ]);
+    await see('Your microphone is on.');
+    await see('Connected');
+    expect(sent.offer).toContain('"to_session":"b"');
+    await waitFor(() => backend.called('"kind":"candidate"'), 'candidate sent');
+
+    await click('Mute my mic');
+    await see('Your microphone is muted.');
+    expect(devices.track.enabled).toBe(false);
+    await click('Mute Pal');
+    await see('Muted by you');
+
+    await click('Leave voice');
+    await see('Join voice');
+    expect(devices.track.stopped).toBe(true);
+    expect(devices.connections.every(connection => connection.closed)).toBe(true);
+    await waitFor(() => backend.called('DELETE /voice-chat/friend:' + friend + '?session=a'), 'left on the server');
+  });
+
+  test('answers an offer, then stops when another window takes over', async () => {
+    devices = fakeVoiceDevices();
+    let polls = 0;
+    const backend = await openFriendVoice([
+      [/^POST \/voice-chat\/friend:[^/]+$/, joined('b', 'a')],
+      [/\/poll$/, () => ++polls > 2
+        ? Response.json({ error: { code: 'voice_replaced', message: 'Voice chat moved to another window' } }, { status: 409 })
+        : { peers: joined('b', 'a').peers, next_after: '2-0', signals: polls === 1 ? [
+          // The candidate arrives first and waits for the offer.
+          { id: '1-0', from_id: friend, from_session: 'a', link: 'l1', kind: 'candidate', data: '{"candidate":"theirs"}' },
+          { id: '2-0', from_id: friend, from_session: 'a', link: 'l1', kind: 'offer', data: '{"type":"offer","sdp":"x"}' },
+        ] : [] }],
+      [/\/signals$/, null],
+      [/^DELETE \/voice-chat\//, null],
+    ]);
+    await waitFor(() => backend.called('"kind":"answer"'), 'answer sent');
+    expect(backend.called('"kind":"offer"')).toBe(false);
+    expect(devices.connections[0]!.candidates).toEqual([{ candidate: 'theirs' }]);
+    await see('Voice chat moved to another window');
+    await see('Join voice');
+    expect(devices.track.stopped).toBe(true);
+  });
+
+  test('explains a refused microphone without joining', async () => {
+    devices = fakeVoiceDevices({ denied: true });
+    const backend = await openFriendVoice([]);
+    await see('Allow the microphone in your browser to talk.');
+    expect(backend.called('POST /voice-chat/')).toBe(false);
+  });
+
+  test('offers voice at a table with another player, through the relay', async () => {
+    devices = fakeVoiceDevices();
+    const backend = open({ signedIn: true, overrides: [
+      [/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }],
+      [/^POST \/voice-chat\/match:g9$/, { ...joined('a', 'b'), relay_only: true }],
+      [/\/poll$/, { peers: joined('a', 'b').peers, signals: [], next_after: null }],
+      [/\/signals$/, null],
+      [/^DELETE \/voice-chat\//, null],
+    ] });
+    await click('Enter lobby');
+    await click('Voice');
+    await click('Join voice');
+    await waitFor(() => backend.called('"kind":"offer"'), 'offer sent');
+    expect(devices.connections[0]!.config.iceTransportPolicy).toBe('relay');
+    await click('Close');
+    // Closing the dialog keeps the call, with a mute button at the table.
+    await click('Mic off');
+    expect(devices.track.enabled).toBe(false);
+    expect(devices.track.stopped).toBe(false);
+    await click('Leave match');
+    await waitFor(() => devices.track.stopped, 'microphone released');
   });
 });
 

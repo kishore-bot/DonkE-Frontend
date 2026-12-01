@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
 import { friendChatPath } from '../../online/api/chat';
 import { ChatPanel } from '../../online/components/ChatPanel';
+import { FriendVoice } from '../../voice/components/FriendVoice';
 import { headToHead } from '../api/social';
 import type { SocialState } from '../hooks/useSocial';
 import type { Friend } from '../types';
@@ -34,8 +35,10 @@ export function FriendRow({ token, playerId, friend, leader, social }: {
         if (window.confirm('Block ' + player.display_name + '? This removes the friendship and pending invites.')) mutate('/blocks/' + key);
       }}>Block</button>
     </div>
-    {chatting && status === 'friends' && <ChatPanel path={friendChatPath(player.id)} title={'Chat with ' + player.display_name}
-      token={token} playerId={playerId} />}
+    {chatting && status === 'friends' && <>
+      <FriendVoice friendId={player.id} token={token} />
+      <ChatPanel path={friendChatPath(player.id)} title={'Chat with ' + player.display_name} token={token} playerId={playerId} />
+    </>}
     <ReportForm token={token} playerId={player.id} social={social} />
     {record && <p>{record.games} games · {record.ahead} ahead · {record.behind} behind · {record.tied} tied</p>}
   </li>;
