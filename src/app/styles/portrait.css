@@ -297,7 +297,7 @@
 }
 .arena-hud .arena-tools { flex-wrap: nowrap; }
 .arena-live-tools { background: #0d172c8c; border-color: #f6c67c5e; }
-.arena-control, .arena-live-tools .audio-controls button, .arena-dock .hand-toolbar select, .hand-arrange button, .arrange-toggle {
+.arena-control, .hand-arrange button, .arrange-toggle {
   border-color: #dfd6c1a1;
   border-radius: 999px;
   padding-inline: clamp(6px, 2.45cqw, 14px);

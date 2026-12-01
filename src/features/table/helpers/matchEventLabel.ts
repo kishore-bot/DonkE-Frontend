@@ -1,9 +1,9 @@
 import { cardKey } from '../../../domain/cards';
 import type { MatchEvent } from '../../../domain/match';
-import type { Seat } from '../types';
 
-export function liveEventLabel(event: MatchEvent, seats: Seat[], you: number): string {
-  const label = (seat?: number) => seat === you ? 'You' : (seat === undefined ? 'A player' : seats[seat]?.display_name ?? 'Seat ' + (seat + 1));
+/** One sentence saying who did what. `names` is indexed by seat. */
+export function matchEventLabel(event: MatchEvent, names: readonly string[], you: number): string {
+  const label = (seat?: number) => seat === you ? 'You' : (seat === undefined ? 'A player' : names[seat] ?? 'Seat ' + (seat + 1));
   switch (event.event) {
     case 'card_played': return event.card ? label(event.seat) + (event.auto ? ' auto-played ' : ' played ') + cardKey(event.card) : '';
     case 'vettu': return 'Strike! ' + label(event.cutter) + ' cut. ' + label(event.receiver) + ' picked up ' + (event.pile?.length ?? 0) + ' cards.';

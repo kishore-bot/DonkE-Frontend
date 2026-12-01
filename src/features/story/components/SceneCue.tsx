@@ -27,7 +27,7 @@ export function SceneCue({ attempt, scene, event }: { attempt: SceneIdentity; sc
   return <section className="narration" aria-label="Character dialogue">
     <p>{cue.caption}</p>
     {cue.audioUrl && silenced !== identity && <audio key={cue.audioUrl}
-      autoPlay controls preload="none" aria-label={cue.audioLocale === 'ja' ? 'Japanese character audio' : 'English character audio'}
+      controls preload="none" aria-label={cue.audioLocale === 'ja' ? 'Japanese character audio' : 'English character audio'}
       src={cue.audioUrl} onError={() => setSilenced(identity)}
     />}
   </section>;

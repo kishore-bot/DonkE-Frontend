@@ -2,12 +2,13 @@ import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import type { Session } from '../../auth/types';
+import { roomChatPath } from '../api/chat';
 import { invite, inviteFriend, kick, leaveRoom, ready } from '../api/rooms';
 import { roomInviteUrl } from '../helpers/invite';
 import type { Lobby } from '../hooks/useLobby';
 import { secondsLeft, useMatchClock } from '../hooks/useMatchClock';
 import type { Room } from '../types';
-import { RoomChat } from './RoomChat';
+import { ChatPanel } from './ChatPanel';
 
 export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; session: Session }) {
   const { busy, act, setRoom, share, setShare, chatOpen, setChatOpen, friendId, setFriendId, inviteStatus, setInviteStatus } = lobby;
@@ -66,7 +67,7 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
     </form>
     </>}
     <button className="clover-button" aria-expanded={chatOpen} onClick={() => setChatOpen(open => !open)}><CloverIcon name="chat" />{chatOpen ? 'Hide room chat' : 'Open room chat'}</button>
-    {chatOpen && <RoomChat key={room.id} roomId={room.id} token={token} />}
+    {chatOpen && <ChatPanel key={room.id} path={roomChatPath(room.id)} title="Room chat" token={token} playerId={session.player.id} />}
     {!playing && <button className="clover-button clover-quiet" disabled={busy || locked || acceptanceClosed} onClick={() => void act(async () => {
       await leaveRoom(token, room.id);
       setRoom(undefined);

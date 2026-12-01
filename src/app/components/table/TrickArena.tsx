@@ -1,27 +1,28 @@
 import type { MatchEvent, View } from '../../../domain/match';
 import { storyRouteLabels } from '../../../domain/story';
-import { Narrate } from '../../../features/commentary/components/Narrate';
+import type { Playback } from '../../../features/practice/hooks/usePracticePlayback';
 import { SceneCue } from '../../../features/story/components/SceneCue';
 import { StoryScene } from '../../../features/story/components/StoryScene';
 import type { StoryAttempt } from '../../../features/story/types';
-import { MatchTable } from '../../../features/table/components/MatchTable';
-import type { ThemeId } from '../../../shared/theme/sceneThemes';
-import { Block } from '../../../shared/ui/Block';
-import { styles } from '../../styles/styles';
+import { TrickBoard } from '../../../features/table/components/TrickBoard';
+import { matchEventLabel } from '../../../features/table/helpers/matchEventLabel';
+import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 
-/** The centre of the practice table: the trick, story progress and narration. */
-export function TrickArena({ view, events, sceneTheme, storyAttempt }: {
-  view: View; events: MatchEvent[]; sceneTheme: ThemeId; storyAttempt?: StoryAttempt;
+/** The centre of the practice table: the trick, who did what, and story progress. */
+export function TrickArena({ view, events, playback, names, storyAttempt }: {
+  view: View; events: MatchEvent[]; playback: Playback; names: string[]; storyAttempt?: StoryAttempt;
 }) {
-  const tableMoment = events.findLast(event => ['vettu', 'player_escaped', 'trick_discarded'].includes(event.event));
-  const narrationMoment = events.findLast(event => ['vettu', 'player_escaped', 'game_finished'].includes(event.event));
-  const playerStrike = narrationMoment?.event === 'vettu' && narrationMoment.cutter === 0;
+  const { current, caption, playing, skip } = playback;
+  const strike = playing ? current?.event : events.findLast(event => event.event === 'vettu');
+  const playerStrike = strike?.event === 'vettu' && strike.cutter === 0 ? strike : undefined;
   return (
-    <Block style={[styles.centerTrickArena, { marginBlock: 'auto' }]}>
-      <div className="arena-practice-trick" data-strike={tableMoment?.event === 'vettu'}><MatchTable cards={tableMoment?.event === 'vettu' ? tableMoment.pile ?? view.table : view.table} theme={sceneTheme}
-        moment={tableMoment}
-        version={view.version} /></div>
-      {storyAttempt && tableMoment?.event === 'vettu' && tableMoment.cutter === 0 && <div className="season-preview">
+    <div className="arena-trick-zone">
+      <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={0} />
+      {caption && <div className="playback-bar">
+        <p className="match-caption" role="status">{matchEventLabel(caption, names, 0)}</p>
+        {playing && <ExpressivePressable className="arena-control" feedback="tap" onPress={skip}>Skip</ExpressivePressable>}
+      </div>}
+      {storyAttempt && playerStrike && <div className="season-preview">
         <StoryScene scene={storyAttempt} signature={view.version} />
       </div>}
       {storyAttempt?.objective && <p className="story-progress">
@@ -30,9 +31,7 @@ export function TrickArena({ view, events, sceneTheme, storyAttempt }: {
       {storyAttempt?.rival_memory && <p className="story-progress">
         Rival remembers move {storyAttempt.rival_memory.move} from your previous duel · {storyAttempt.rival_intent}
       </p>}
-      {storyAttempt && playerStrike
-        ? <SceneCue key={view.version} attempt={storyAttempt} scene="strike" event={narrationMoment} />
-        : <Narrate moment={narrationMoment} showCaption={narrationMoment !== tableMoment} />}
-    </Block>
+      {storyAttempt && playerStrike && <SceneCue key={view.version} attempt={storyAttempt} scene="strike" event={playerStrike} />}
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import type { Session } from '../../features/auth/types';
 import type { usePractice } from '../../features/practice/hooks/usePractice';
+import { CampaignResult } from '../../features/story/components/CampaignResult';
 import { SceneCue } from '../../features/story/components/SceneCue';
 import { ShareChallenge } from '../../features/story/components/ShareChallenge';
 import { StandoutStrike } from '../../features/story/components/StandoutStrike';
@@ -7,7 +8,7 @@ import { StoryCoach } from '../../features/story/components/StoryCoach';
 import { StoryReceipt } from '../../features/story/components/StoryReceipt';
 import { StoryScene } from '../../features/story/components/StoryScene';
 import { MatchPlacements } from '../../features/table/components/MatchPlacements';
-import type { StoryEntry } from '../../features/story/types';
+import type { CampaignDuel, StoryEntry } from '../../features/story/types';
 import type { TableTheme } from '../../shared/theme/tableThemes';
 import { Block } from '../../shared/ui/Block';
 import { CloverHeading } from '../../shared/ui/CloverHeading';
@@ -20,8 +21,9 @@ import { Text } from '../../shared/ui/Text';
 import { asStoryAttempt } from '../helpers/storyAttempt';
 import { styles } from '../styles/styles';
 
-export function ResultScreen({ theme, game, session, prologue, practice, onStory, onPlayAgain, onCampaign, onHome }: {
-  theme: TableTheme; game: ReturnType<typeof usePractice>; session?: Session; prologue: boolean; practice: boolean;
+export function ResultScreen({ theme, game, session, duel, practice, onDuel, onNextChapter, onStory, onPlayAgain, onCampaign, onHome }: {
+  theme: TableTheme; game: ReturnType<typeof usePractice>; session?: Session; duel?: CampaignDuel; practice: boolean;
+  onDuel: (duel: CampaignDuel) => void; onNextChapter: (duel: CampaignDuel) => void;
   onStory: (entry: StoryEntry) => void; onPlayAgain: () => void; onCampaign: () => void; onHome: () => void;
 }) {
   const view = game.session?.view;
@@ -42,16 +44,17 @@ export function ResultScreen({ theme, game, session, prologue, practice, onStory
       </ExpressivePressable>
     </div>
   </main></ScrollRegion>;
+  if (duel) return <ScrollRegion><main className="clover-page match-results">
+    <CampaignResult duel={duel} won={Boolean(view?.escape_order.includes(0))}
+      onNext={onNextChapter} onRetry={() => onDuel(duel)} onChapters={onCampaign} />
+  </main></ScrollRegion>;
   return (
     <ScrollRegion contentStyle={styles.scrollBody}>
       <CredGlassCard theme={theme} highlighted>
-        <Text style={[styles.heroSub, { color: theme.accentGlow }]}>{prologue ? 'PROLOGUE RESULT' : storyAttempt ? 'STORY RESULT' : 'PRACTICE RESULT'}</Text>
+        <Text style={[styles.heroSub, { color: theme.accentGlow }]}>{storyAttempt ? 'STORY RESULT' : 'PRACTICE RESULT'}</Text>
         <Text style={[styles.screenTitle, { color: theme.textPrimary }]}>
           {title}
         </Text>
-        {prologue && <Text style={[styles.cardSub, { color: theme.textMuted }]}>
-          {view?.escape_order.includes(0) ? 'The Gatekeeper yields. The moon gate opens.' : 'The Gatekeeper holds the moon gate. Play again to challenge them.'}
-        </Text>}
         {storyAttempt?.chapter_title && <Text style={[styles.cardSub, { color: theme.textMuted }]}>{storyAttempt.chapter_title}</Text>}
         {storyAttempt && view?.escape_order.includes(0) && <div className="season-preview">
           <StoryScene scene={storyAttempt} signature={view.version} motion="victory" />
@@ -70,7 +73,7 @@ export function ResultScreen({ theme, game, session, prologue, practice, onStory
       <Block style={{ marginTop: 16, gap: 12 }}>
         <CredActionButton theme={theme} title={storyAttempt ? 'Rematch rival' : 'Play again'}
           onPress={story ? () => onStory(story) : onPlayAgain} />
-        {(prologue || storyAttempt) && <CredActionButton theme={theme} primary={false} title="Story mode" onPress={onCampaign} />}
+        {storyAttempt && <CredActionButton theme={theme} primary={false} title="Story mode" onPress={onCampaign} />}
         <CredActionButton theme={theme} primary={false} title="Home" onPress={onHome} />
       </Block>
     </ScrollRegion>

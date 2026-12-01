@@ -40,5 +40,5 @@ export type MatchResult =
   | { status: 'settled'; admission: MatchAdmission | null; outcome: string; placement: Placement; place: number | null; rewards: Rewards | null };
 export type RecentMatch = { game_id: string; finished_at: string; mode?: Mode | null; placement?: Placement | null };
 
-export type Message = { id: string; name: string; text: string };
+export type Message = { id: string; player_id?: string; name: string; text: string };
 export type ChatPage = { messages: Message[]; next_after: string | null };

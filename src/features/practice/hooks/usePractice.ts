@@ -48,10 +48,12 @@ export function usePractice() {
       } : entry);
       setSession(attempt);
     }),
-    submit: () => run(async () => {
+    /** Plays `swiped`, or the selected card. An unanswered move is resent first. */
+    submit: (swiped?: Card) => run(async () => {
       if (!session) return;
-      const move = pending ?? (selected && {
-        card: selected,
+      const card = swiped ?? selected;
+      const move = pending ?? (card && {
+        card,
         expected_version: session.view.version,
         request_id: requestId(),
         ...(callStrike && session.can_call_strike ? { call_strike: true } : {}),

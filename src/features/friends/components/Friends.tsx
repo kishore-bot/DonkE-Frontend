@@ -20,7 +20,7 @@ export function Friends({ token, playerId, openLobby, openStory }: { token: stri
   return <section className="player-feature">
     <CloverSegments label="Social sections" choices={['Contacts', 'Invites', 'Party']} active={section} onSelect={setSection} />
     {section === 'Contacts' && <>
-      <FriendList token={token} data={data} leader={leader} social={social} />
+      <FriendList token={token} playerId={playerId} data={data} leader={leader} social={social} />
       <BlockedPlayers blocks={data.blocks} social={social} />
     </>}
     {section === 'Party' && <>

@@ -1,20 +1,20 @@
 // Style sheets load in this order: base, then each feature's own, then the shell overrides.
 import './styles/base.css';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { browserInvite } from '../features/online/helpers/invite';
 import { shouldResumeMatch } from '../features/online/helpers/matchPreferences';
 import { usePractice } from '../features/practice/hooks/usePractice';
 import type { Difficulty } from '../features/practice/types';
 import { Replay } from '../features/replay/components/Replay';
 import { StoryChallenge } from '../features/story/components/StoryChallenge';
-import type { StoryEntry } from '../features/story/types';
+import { findDuel } from '../features/story/helpers/campaignProgress';
+import type { CampaignDuel, StoryEntry } from '../features/story/types';
 import { asset } from '../shared/helpers/asset';
 import { Block } from '../shared/ui/Block';
 import { ScrollRegion } from '../shared/ui/ScrollRegion';
 import { AppHeader } from './components/AppHeader';
 import { BottomTabs } from './components/BottomTabs';
 import { RulesModal } from './components/RulesModal';
-import { asStoryAttempt } from './helpers/storyAttempt';
 import { useNotice } from './hooks/useNotice';
 import { usePlayerSession } from './hooks/usePlayerSession';
 import { useTableTheme } from './hooks/useTableTheme';
@@ -26,11 +26,12 @@ import { isPlayerTab, PlayerTabScreen } from './screens/PlayerTabScreen';
 import { PracticeSetupScreen, type BotLevel } from './screens/PracticeSetupScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { ResultScreen } from './screens/ResultScreen';
-import { TableScreen } from './screens/TableScreen';
+import { TableScreen, type TableKind } from './screens/TableScreen';
 import './styles/shell.css';
 import './styles/player-features.css';
 import './styles/realm.css';
 import '../features/table/styles/arena.css';
+import '../features/table/styles/hand.css';
 import './styles/portrait.css';
 import './styles/clover.css';
 import { styles } from './styles/styles';
@@ -52,15 +53,17 @@ export default function App() {
   const [seats, setSeats] = useState(4);
   const [botLevel, setBotLevel] = useState<BotLevel>('Medium');
   const [showEvents, setShowEvents] = useState(false);
-  const [tableKind, setTableKind] = useState<'practice' | 'story' | 'prologue'>('practice');
+  const [tableKind, setTableKind] = useState<TableKind>('practice');
+  const [duel, setDuel] = useState<CampaignDuel>();
+  const [campaignEntry, setCampaignEntry] = useState<{ opening?: CampaignDuel; season: boolean }>({ season: false });
   const game = usePractice();
-  const storyAttempt = asStoryAttempt(game.session);
-  useEffect(() => {
-    if (screen === 'table' && storyAttempt?.view.outcome) setScreen('result');
-  }, [screen, storyAttempt]);
 
   const goHome = () => setScreen('home');
-  const openCampaign = () => setScreen('campaign');
+  function showCampaign(entry: { opening?: CampaignDuel; season: boolean }) {
+    setCampaignEntry(entry);
+    setScreen('campaign');
+  }
+  const openCampaign = () => showCampaign({ season: false });
   function openLobby() { setOnlineOpened(true); setScreen('live_online'); }
   function startPracticeGame() {
     setTableKind('practice');
@@ -74,11 +77,14 @@ export default function App() {
     setScreen('table');
     void game.startStory(entry);
   }
-  function startPrologue() {
-    setTableKind('prologue');
+  function startDuel(next: CampaignDuel) {
+    const found = findDuel(next);
+    if (!found) return;
+    setDuel(next);
+    setTableKind('campaign');
     setShowEvents(false);
     setScreen('table');
-    void game.start(2, 'easy');
+    void game.start(found.chapter.rivals.length + 1, found.chapter.level);
   }
 
   return (
@@ -98,7 +104,8 @@ export default function App() {
         {screen === 'home' && <HomeScreen notice={notice} seats={seats} session={session}
           onSetup={() => setScreen('practice_setup')} onReplay={() => setScreen('replay')} onCampaign={openCampaign}
           onShowRules={() => setShowRules(true)} onOpenLobby={openLobby} />}
-        {screen === 'campaign' && <CampaignScreen session={session} onStory={startStory} onPrologue={startPrologue} />}
+        {screen === 'campaign' && <CampaignScreen session={session} opening={campaignEntry.opening}
+          showSeason={campaignEntry.season} onDuel={startDuel} onStory={startStory} />}
 
         {screen === 'challenge' && challengeCode && <ScrollRegion contentStyle={styles.scrollBody}>
           <StoryChallenge code={challengeCode} onPlay={startStory} />
@@ -107,14 +114,14 @@ export default function App() {
         {screen === 'practice_setup' && <PracticeSetupScreen seats={seats} onSeats={setSeats}
           botLevel={botLevel} onBotLevel={setBotLevel} onStart={startPracticeGame} />}
 
-        {screen === 'table' && <TableScreen theme={theme} sceneTheme={sceneTheme} game={game} tableKind={tableKind} showEvents={showEvents}
-          onToggleEvents={() => setShowEvents(value => !value)} onLeave={tableKind === 'prologue' ? openCampaign : goHome} onViewResult={() => setScreen('result')}
+        {screen === 'table' && <TableScreen theme={theme} game={game} tableKind={tableKind} duel={duel} showEvents={showEvents}
+          onToggleEvents={() => setShowEvents(value => !value)} onLeave={tableKind === 'campaign' ? openCampaign : goHome} onViewResult={() => setScreen('result')}
           onShowRules={() => setShowRules(true)} />}
 
         {screen === 'result' && <ResultScreen theme={theme} game={game} session={session}
-          prologue={tableKind === 'prologue'} practice={tableKind === 'practice'}
-          onStory={startStory} onPlayAgain={tableKind === 'prologue' ? startPrologue : startPracticeGame}
-          onCampaign={openCampaign} onHome={goHome} />}
+          duel={tableKind === 'campaign' ? duel : undefined} practice={tableKind === 'practice'}
+          onDuel={startDuel} onNextChapter={next => showCampaign({ opening: next, season: false })}
+          onStory={startStory} onPlayAgain={startPracticeGame} onCampaign={openCampaign} onHome={goHome} />}
 
         {screen === 'replay' && <ScrollRegion><main className="clover-page"><Replay theme={sceneTheme} /></main></ScrollRegion>}
         {onlineOpened && <LobbyScreen theme={theme} sceneTheme={sceneTheme} active={screen === 'live_online'}
@@ -122,7 +129,7 @@ export default function App() {
           onPractice={() => setScreen('practice_setup')} />}
 
         {isPlayerTab(screen) && <PlayerTabScreen tab={screen} session={session} sceneTheme={sceneTheme}
-          onOpenLobby={openLobby} onCampaign={openCampaign} />}
+          onOpenLobby={openLobby} onCampaign={() => showCampaign({ season: true })} />}
 
         {screen === 'profile' && <ProfileScreen themeKey={themeKey} onTheme={setThemeKey}
           session={session} setSession={setSession} onOpenLobby={openLobby} onStory={startStory} />}

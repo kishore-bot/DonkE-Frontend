@@ -5,17 +5,19 @@ import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { PlayerPortrait, type ArenaPortrait } from '../../table/components/ArenaSeats';
 import { CardFace } from '../../table/components/CardFace';
+import { HandSort } from '../../table/components/HandSort';
+import { SwipeCard } from '../../table/components/SwipeCard';
+import { sortCards } from '../../table/helpers/sortCards';
 import { readHandPreferences, saveHandPreferences, type HandOrder, type HandPreferences } from '../helpers/matchPreferences';
 
-const ranks = ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King', 'Ace'];
-const suits: Card['suit'][] = ['Spades', 'Hearts', 'Diamonds', 'Clubs'];
-const orders: Record<HandOrder, string> = { ascending: 'Ascending', descending: 'Descending', custom: 'Custom' };
+const orders = [['suit', 'Suit'], ['ascending', 'Ascending'], ['descending', 'Descending'], ['custom', 'Custom']] as const;
+
 export function HandControls({ playerId, gameId, view, preparing, playable, pending, selected, playerName, portrait, characterId, characterName, tools, onSelect, onPlay }: {
   playerId: string; gameId: string;
   view: View; preparing: boolean; playable: boolean; pending: boolean; selected?: Card;
   playerName: string; portrait: ArenaPortrait; tools: ReactNode;
   characterId?: string | null; characterName?: string | null;
-  onSelect: (card: Card) => void; onPlay: () => void;
+  onSelect: (card: Card) => void; onPlay: (swiped?: Card) => void;
 }) {
   const [preferences, setPreferences] = useState(() => readHandPreferences(playerId, gameId));
   const { order, custom } = preferences;
@@ -25,13 +27,9 @@ export function HandControls({ playerId, gameId, view, preparing, playable, pend
   const sorting = order === 'custom' && (preparing || arranging);
   const legal = new Set(view.legal_moves.map(cardKey));
   const customPositions = new Map(custom.map((key, index) => [key, index]));
-  const hand = [...view.hand].sort((left, right) => {
-    if (order === 'custom') {
-      return (customPositions.get(cardKey(left)) ?? custom.length) - (customPositions.get(cardKey(right)) ?? custom.length);
-    }
-    return (order === 'ascending' ? 1 : -1) * (ranks.indexOf(left.rank) - ranks.indexOf(right.rank))
-      || suits.indexOf(left.suit) - suits.indexOf(right.suit);
-  });
+  const position = (card: Card) => customPositions.get(cardKey(card)) ?? custom.length;
+  const hand = order === 'custom' ? [...view.hand].sort((left, right) => position(left) - position(right))
+    : sortCards(view.hand, order);
   const keys = hand.map(cardKey);
   const pickedIndex = picked ? keys.indexOf(picked) : -1;
 
@@ -59,15 +57,8 @@ export function HandControls({ playerId, gameId, view, preparing, playable, pend
     <div className="hand-toolbar">
       <PlayerPortrait portrait={portrait} name={playerName} count={hand.length} active={playable} characterId={characterId} characterName={characterName}
         playable={playable ? legal.size : undefined} />
-      {!preparing && <label>Sort <select value={order} onChange={event => changeOrder(event.target.value as HandOrder)}>
-        {(Object.keys(orders) as HandOrder[]).map(value => <option key={value} value={value}>{orders[value]}</option>)}
-      </select></label>}
     </div>
-    {preparing && <div className="hand-order" role="group" aria-label="Sort hand">
-      {(Object.keys(orders) as HandOrder[]).map(value =>
-        <ExpressivePressable key={value} className="clover-button" feedback="tap" pressed={order === value}
-          onPress={() => changeOrder(value)}>{orders[value]}</ExpressivePressable>)}
-    </div>}
+    <HandSort options={orders} value={order} onChange={changeOrder} />
     {order === 'custom' && !preparing && <button type="button" className="arrange-toggle" onClick={() => setArranging(!arranging)}>
       {arranging ? 'Done arranging' : 'Arrange cards'}
     </button>}
@@ -77,21 +68,25 @@ export function HandControls({ playerId, gameId, view, preparing, playable, pend
     </div>}
     <div className="hand live-hand-grid" aria-label="Your hand">{hand.map((card, index) => {
       const key = cardKey(card);
-      return <button key={key} type="button" aria-label={key}
+      const ready = !sorting && !preparing && playable && !pending && legal.has(key);
+      return <SwipeCard key={key} onSwipe={ready ? () => onPlay(card) : undefined}><button type="button" aria-label={key}
         data-legal={playable && legal.has(key)} disabled={!sorting && (!playable || pending || !legal.has(key))}
         aria-pressed={sorting ? picked === key : Boolean(selected && cardKey(selected) === key)}
         draggable={sorting} onDragStart={() => { drag.current = key; setPicked(key); }}
         onDragEnd={() => { drag.current = undefined; }}
         onDragOver={event => { if (sorting) event.preventDefault(); }}
         onDrop={event => { event.preventDefault(); if (sorting && drag.current) move(drag.current, index); }}
-        onClick={() => sorting ? setPicked(key) : onSelect(card)}><CardFace card={card} /></button>;
+        onClick={() => sorting ? setPicked(key) : onSelect(card)}><CardFace card={card} /></button></SwipeCard>;
     })}</div>
-    {preparing ? <p className="hand-prep-note"><CloverIcon name="clock" />Play begins automatically when the timer ends.</p> : <div className="arena-dock-actions">
-      {tools}
-      <ExpressivePressable className="arena-play" feedback="confirm"
-        disabled={sorting || !playable || pending || !selected || !legal.has(cardKey(selected))} onPress={onPlay}>
-        <CloverIcon name="clover" />{pending ? 'Sending move…' : 'Play card'}
-      </ExpressivePressable>
-    </div>}
+    {preparing ? <p className="hand-prep-note"><CloverIcon name="clock" />Play begins automatically when the timer ends.</p> : <>
+      <p className="hand-hint">Swipe a card up to play it</p>
+      <div className="arena-dock-actions">
+        {tools}
+        <ExpressivePressable className="arena-play" feedback="confirm"
+          disabled={sorting || !playable || pending || !selected || !legal.has(cardKey(selected))} onPress={() => onPlay()}>
+          <CloverIcon name="clover" />{pending ? 'Sending move…' : 'Play card'}
+        </ExpressivePressable>
+      </div>
+    </>}
   </section>;
 }

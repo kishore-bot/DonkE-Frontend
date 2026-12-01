@@ -45,7 +45,7 @@ export function SeasonPanel({ session, onStory }: {
   if (manifest === undefined) return <p className="season-panel" role="status">Loading season…</p>;
   if (manifest === null || Date.parse(manifest.ends_at) <= Date.now()) return <section className="season-panel">
     <h2>Seasonal chapters</h2>
-    <p>No seasonal campaign is active. You can still train in the prologue.</p>
+    <p>No seasonal campaign is active. The hero stories above are always open.</p>
   </section>;
 
   return <section className="season-panel" aria-labelledby="season-heading">

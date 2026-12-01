@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useApiAction } from '../../../shared/hooks/useApiAction';
-import { postChat, readChat, roomChatPath } from '../api/chat';
+import { postChat, readChat } from '../api/chat';
 import { MAX_CHAT } from '../helpers/chatLimit';
 import type { Message } from '../types';
+import './chat.css';
 
-export function RoomChat({ roomId, token }: { roomId: string; token: string }) {
-  const path = roomChatPath(roomId);
+/** One chat channel, a room's or a friend's. It polls while it is on screen. */
+export function ChatPanel({ path, title, token, playerId }: {
+  path: string; title: string; token: string; playerId: string;
+}) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const [readError, setReadError] = useState('');
@@ -23,7 +26,7 @@ export function RoomChat({ roomId, token }: { roomId: string; token: string }) {
         setReadError('');
         if (page.messages.length) setMessages(previous => [...previous, ...page.messages].slice(-50));
       } catch (failure) {
-        if (active) setReadError(failure instanceof Error ? failure.message : 'Could not read room chat.');
+        if (active) setReadError(failure instanceof Error ? failure.message : 'Could not read the chat.');
       } finally {
         if (active) timer = window.setTimeout(() => void poll(), 1800);
       }
@@ -32,11 +35,12 @@ export function RoomChat({ roomId, token }: { roomId: string; token: string }) {
     return () => { active = false; window.clearTimeout(timer); };
   }, [path, token]);
 
-  return <section className="panel">
-    <h2>Room chat</h2>
-    {messages.length ? <ul className="player-list" aria-label="Recent messages">{messages.map(message =>
-      <li key={message.id}><span><strong>{message.name}</strong> {message.text}</span></li>
-    )}</ul> : <p>No messages yet.</p>}
+  return <section className="panel chat-panel">
+    <h2>{title}</h2>
+    {messages.length ? <ul className="chat-messages" aria-label="Recent messages">{messages.map(message => {
+      const mine = message.player_id === playerId;
+      return <li key={message.id} data-mine={mine}><strong>{mine ? 'You' : message.name}</strong><span>{message.text}</span></li>;
+    })}</ul> : <p>No messages yet.</p>}
     <form onSubmit={event => {
       event.preventDefault();
       const text = draft.trim();
