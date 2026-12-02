@@ -34,6 +34,7 @@ import '../features/table/styles/arena.css';
 import '../features/table/styles/hand.css';
 import './styles/portrait.css';
 import './styles/clover.css';
+import './styles/navigation.css';
 import { styles } from './styles/styles';
 
 /** Owns navigation and the state that must survive moving between screens. */
@@ -46,6 +47,7 @@ export default function App() {
   });
   const { themeKey, setThemeKey, theme, sceneTheme } = useTableTheme();
   const realm = screen === 'home' || screen === 'campaign';
+  const primaryNav = isTab(screen) || screen === 'campaign';
   const [onlineOpened, setOnlineOpened] = useState(screen === 'live_online');
   const [matchActive, setMatchActive] = useState(false);
   const notice = useNotice();
@@ -88,7 +90,7 @@ export default function App() {
   }
 
   return (
-    <div data-screen={screen} data-table-kind={screen === 'table' || screen === 'result' ? tableKind : undefined}
+    <div data-screen={screen} data-primary-nav={primaryNav || undefined} data-table-kind={screen === 'table' || screen === 'result' ? tableKind : undefined}
       className={'app-shell' + (realm ? ' realm-shell' : '') + (screen === 'table' || (screen === 'live_online' && matchActive) ? ' arena-shell' : '')}
       style={{
         '--accent': theme.accent, '--glow': theme.accentSoft,
@@ -100,6 +102,8 @@ export default function App() {
       <Block style={[styles.safeRoot, !realm && { backgroundColor: theme.bgPrimary }]}>
         {screen !== 'table' && !(screen === 'live_online' && matchActive) && <AppHeader showBack={!isTab(screen)}
           playerName={session?.player.display_name} onHome={goHome} onProfile={() => setScreen('profile')} />}
+
+        {primaryNav && <BottomTabs screen={screen === 'campaign' ? 'home' : screen} onSelect={setScreen} />}
 
         {screen === 'home' && <HomeScreen notice={notice} seats={seats} session={session}
           onSetup={() => setScreen('practice_setup')} onReplay={() => setScreen('replay')} onCampaign={openCampaign}
@@ -136,7 +140,6 @@ export default function App() {
 
         <RulesModal visible={showRules} onDismiss={() => setShowRules(false)} />
 
-        {(isTab(screen) || screen === 'campaign') && <BottomTabs screen={screen === 'campaign' ? 'home' : screen} onSelect={setScreen} />}
       </Block>
     </div>
   );

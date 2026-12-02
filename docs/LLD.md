@@ -126,8 +126,16 @@ The result carries an attempt capability. The share endpoint validates it and si
 
 ## Seasonal scene playback and replay evidence
 
-`HageStage` loads its three bundled GLBs only when visible. The Hage tower and both actor rigs share a canvas. A dialogue line marked `attack` plays that actor's move, and the actor returns to idle. The stage uses the existing visibility, reduced-motion and error boundaries so the dialogue remains available without WebGL. The online player setup still offers the 27-character roster in `features/story/roster.ts`. [Campaign roster design](STORY_MODE_DESIGN.md)
+`CampaignStageView` loads the three Hage GLBs only when the live scene is visible. The Hage tower and both actor rigs share a canvas. A dialogue line marked `attack` plays that actor's move, and the actor returns to idle. The stage uses the existing visibility, reduced-motion and error boundaries so the dialogue remains available without WebGL. The online player setup still offers the 27-character roster in `features/story/roster.ts`. [Campaign roster design](STORY_MODE_DESIGN.md)
 
 `StoryScene` resolves the published model once for the mounted pack and character. The scene loader falls back to the bundled GLB if the approved asset cannot load. `StageScene` plays named clips through Three.js AnimationMixer, holds the final transformation pose, and continues to respect the existing viewport and reduced-motion controls. `SceneCue` accepts only relative URLs from the season media API and retains captions if audio fails.
 
 `SeasonPanel` passes the route to story admission. The shared practice adapter receives authoritative objective counters through the usual move and reconnect payload. `SeasonCollection` renders archived chapters and transformation playback from the signed-in collection API. `StoryCoach` loads the finished event projection on demand. Clicking a recorded moment requests an explanation for that exact sequence.
+
+## Asta campaign media
+
+The campaign script selects a stage and fight recording per Asta chapter and identifies the voice clip for each Asta line. Hage uses three bundled GLBs. The Exam, Saussy, and Dungeon reuse the Asta rig with procedural sets and rivals. Chromium records the live stage to seekable VP8 WebM files. The English WAV clips use Windows speech synthesis for the authored game dialogue. The chapter stage follows the current attack cue. An emote command reuses the rig's named animation clips, and each command carries a sequence so a player can replay it. The result screen renders the same location with a victory or defeat cue. Only one live canvas or video mounts in a stage. The live canvas follows the shared visibility and reduced-motion rules. Voice clips are requested on demand and stop when the current dialogue line or screen unmounts. Chapter and voice lookups are constant time.
+
+## Adaptive shell and Progress
+
+App exposes whether a screen owns primary navigation. The shell applies a two-column layout at 720 CSS pixels and reserves the dock clearance in compact scroll regions. The same buttons and accessible current-page state work at both widths. Header and dock styles include a solid fallback for reduced transparency and a system-color treatment for forced colors. Progress groups wallet metrics, achievements and recent results, and reads only the existing Progress response. Native progress meters represent unfinished achievements without extra requests.

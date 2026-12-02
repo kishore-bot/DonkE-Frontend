@@ -5,13 +5,17 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { asset } from '../../../shared/helpers/asset';
 
-export type ChapterCue = { actor: 'asta' | 'revchi'; sequence: number };
+import type { CampaignStage } from '../types';
+import { CampaignArena } from './CampaignArena';
+
+type Clip = 'attack' | 'cast' | 'hit' | 'talk' | 'victory' | 'defeat';
+export type ChapterCue = { actor: 'asta' | 'rival'; sequence: number; clip?: Clip; rivalIndex?: number };
 
 const model = (name: string) => asset('/models/chapter-1/' + name + '.glb');
 
 function Actor({ name, position, yaw, clip, sequence }: {
-  name: ChapterCue['actor']; position: [number, number, number]; yaw: number;
-  clip: 'attack' | 'cast' | 'hit' | undefined; sequence: number | undefined;
+  name: 'asta' | 'revchi'; position: [number, number, number]; yaw: number;
+  clip: Clip | undefined; sequence: number | undefined;
 }) {
   const rig = useLoader(GLTFLoader, model(name));
   const scene = useMemo(() => clone(rig.scene), [rig]);
@@ -41,16 +45,21 @@ function HageTower() {
   return <primitive object={tower.scene} />;
 }
 
-export default function ChapterOneScene({ cue, fallback }: { cue?: ChapterCue; fallback: ReactNode }) {
+export default function CampaignScene({ stage, cue, fallback }: {
+  stage: CampaignStage; cue?: ChapterCue; fallback: ReactNode;
+}) {
+  const hage = stage === 'hage';
+  const sky = stage === 'exam' ? '#665f7b' : stage === 'saussy' ? '#39536d' : '#1d213b';
+  const astaClip = cue?.actor === 'asta' ? cue.clip ?? 'attack' : cue?.actor === 'rival' ? 'hit' : undefined;
+
   return <Canvas dpr={[1, 1.4]} camera={{ position: [0, 2.8, 9.2], rotation: [-0.27, 0, 0], fov: 44 }} fallback={fallback}>
-    <color attach="background" args={['#1d213b']} />
-    <fog attach="fog" args={['#1d213b', 11, 24]} />
+    <color attach="background" args={[sky]} />
+    <fog attach="fog" args={[sky, 11, 24]} />
     <hemisphereLight args={['#bacaf2', '#4b3852', 2.1]} />
     <directionalLight color="#ffdbab" position={[3, 6, 5]} intensity={2.7} />
-    <HageTower />
-    <Actor name="asta" position={[-1.1, 0.13, 4.8]} yaw={0.54} sequence={cue?.sequence}
-      clip={cue?.actor === 'asta' ? 'attack' : cue?.actor === 'revchi' ? 'hit' : undefined} />
-    <Actor name="revchi" position={[1.1, 0.13, 4.8]} yaw={-0.54} sequence={cue?.sequence}
-      clip={cue?.actor === 'revchi' ? 'cast' : cue?.actor === 'asta' ? 'hit' : undefined} />
+    {hage ? <HageTower /> : <CampaignArena stage={stage} cue={cue} />}
+    <Actor name="asta" position={[hage ? -1.1 : -0.95, 0.13, 4.8]} yaw={0.54} sequence={cue?.sequence} clip={astaClip} />
+    {hage && <Actor name="revchi" position={[1.1, 0.13, 4.8]} yaw={-0.54} sequence={cue?.sequence}
+      clip={cue?.actor === 'rival' ? 'cast' : cue?.actor === 'asta' && !cue.clip ? 'hit' : undefined} />}
   </Canvas>;
 }

@@ -10,9 +10,9 @@ export function AppHeader({ showBack, playerName, onHome, onProfile }: {
       {showBack && <ExpressivePressable className="realm-header-back" label="Home" feedback="tap" onPress={onHome}>‹</ExpressivePressable>}
       <span className="realm-brand"><CloverIcon name="spade" /> DonKE</span>
     </div>
-    <ExpressivePressable className="realm-profile" label="Profile" feedback="tap" onPress={onProfile}>
+    <ExpressivePressable className="realm-profile" label="Open player profile" feedback="tap" onPress={onProfile}>
       <img className="realm-profile-glyph" alt="" src={asset('/art/clover-avatar.webp')} />
-      <span>{playerName ?? 'Guest'}<small>{playerName ? 'Profile' : 'Player profile'}</small></span>
+      <span>{playerName ?? 'Guest'}</span>
     </ExpressivePressable>
   </header>;
 }

@@ -10,6 +10,7 @@ import { Achievements } from './Achievements';
 import { SeasonGiftInbox } from './SeasonGiftInbox';
 import { SeasonSummary } from './SeasonSummary';
 import { Store } from './Store';
+import './progress.css';
 
 export function Progress({ token, playerId, theme }: { token: string; playerId: string; theme: ThemeId }) {
   const [section, setSection] = useState<'Overview' | 'Rewards' | 'Store'>('Overview');

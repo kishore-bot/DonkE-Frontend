@@ -1,4 +1,4 @@
-/* A single portrait canvas on every display. The surrounding viewport is black. */
+/* Portrait defaults for game screens. Primary navigation adapts in navigation.css. */
 :root, body, body:has(.realm-shell) { background: #000; }
 .app-shell, .app-shell.realm-shell, .app-shell.arena-shell {
   width: min(100%, 56.25dvh);
@@ -224,39 +224,6 @@
   box-shadow: inset 0 1px #fef0d77c, 0 0 9px #aa69e06b;
   font-size: 1.6rem;
 }
-.realm-nav {
-  width: 93%;
-  gap: 2px;
-  bottom: max(8px, env(safe-area-inset-bottom));
-  border: 2px solid #eac381;
-  border-radius: 999px;
-  padding: 4px;
-  background: linear-gradient(165deg, #4d3f41e6, #161420f7 53%, #0b0d16fa);
-  box-shadow: inset 0 0 0 2px #84603c, inset 0 4px 8px #e7b5765d, 0 4px 12px #03020b, 0 0 12px #f5b45478;
-}
-.realm-nav::before {
-  content: '';
-  position: absolute;
-  top: -8px;
-  left: calc(50% - 9px);
-  width: 18px;
-  height: 12px;
-  border-radius: 7px;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, #fff0b2, #b0742f);
-  border: 1px solid #ffdf90;
-  pointer-events: none;
-}
-.realm-nav-item.ui-pressable { min-width: 0; min-height: clamp(49px, 8.6dvh, 80px); border-radius: 999px; }
-.realm-nav-item > span { gap: 0; font: 700 clamp(.66rem, 3.5cqw, 1.26rem)/1.14 Georgia, serif; }
-.realm-nav-item > span > span { color: #ffda8a; font: clamp(1.15rem, 6cqw, 2.2rem)/1.05 Georgia, serif; text-shadow: 0 0 4px #ffaf33; }
-.realm-nav-item[aria-pressed=true] {
-  color: #fff7e3;
-  border-color: #ffe79a;
-  background: radial-gradient(ellipse at 40% 25%, #8c591c, #322217 67%);
-  box-shadow: inset 0 0 9px #ffd975a8, 0 0 9px #edac48bb;
-}
-
 /* Match art spans the same phone canvas, with live controls layered above it. */
 .arena-match {
   background:
@@ -370,5 +337,5 @@
   .realm-home .realm-featured .realm-tile > span { grid-template-columns: minmax(0,1fr) auto; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .realm-profile, .realm-nav, .arena-hud, .arena-live-tools, .arena-dock { background: #17202a; }
+  .realm-profile, .arena-hud, .arena-live-tools, .arena-dock { background: #17202a; }
 }
