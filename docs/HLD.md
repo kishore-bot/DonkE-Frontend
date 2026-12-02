@@ -74,3 +74,11 @@ Players buy emotes in the Progress store and equip owned emotes beside the chara
 Version 2 packs select a chapter objective at admission. The Arena requires a called Strike and escape. Voyage offers Reef and Storm with different objectives. Profile lists cleared past chapters and earned transformations. The backend confirms ownership and rewards. Archived chapters run as unranked story attempts.
 
 The admin review flow publishes rigs and recorded performances through private object storage. The web scene resolves the approved model by pack and character and falls back to a bundled rig. Both bundled rigs are original generated models with skinning and named animation clips. New packs resolve English audio, Japanese audio, and then captions. Story coach citations open individual public events from the finished attempt.
+
+## Asta campaign presentation
+
+Each of Asta's four chapters owns its fight recording, live 3D setting, and dialogue voice clips. The four recordings use the live scene renderer. The frontend bundles these assets and keeps the existing practice duel and chapter unlock flow. Entry and result screens share the same scene renderer. Voice and video start on request. Written dialogue and the duel controls stay available when media fails or the device disables WebGL animation.
+
+## Adaptive navigation and presentation
+
+Primary screens share one navigation component. It sits above the scrolling content as a dock on phones and occupies its own column on wider screens. Navigation and profile controls use translucent materials. Progress data uses matte surfaces with a separate artwork layer. Match screens keep their portrait layout.

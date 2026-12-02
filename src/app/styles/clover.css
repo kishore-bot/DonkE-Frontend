@@ -28,7 +28,7 @@
 .clover-icon:is([data-icon=character], [data-icon=spade], [data-icon=replay], [data-icon=blades]) { --icon-y: 33.3333%; }
 .clover-icon:is([data-icon=chat], [data-icon=emote], [data-icon=hint], [data-icon=lock]) { --icon-y: 66.6667%; }
 .clover-icon:is([data-icon=crown], [data-icon=cards], [data-icon=clock], [data-icon=coin]) { --icon-y: 100%; }
-.realm-brand > .clover-icon, .realm-nav-item > span > .clover-icon { color: transparent; text-shadow: none; }
+.realm-brand > .clover-icon { color: transparent; text-shadow: none; }
 
 .clover-page {
   display: grid;
@@ -80,8 +80,6 @@
   font: 700 1.65rem/1 Georgia, serif;
 }
 .realm-profile.ui-pressable { min-height: 44px; }
-.realm-nav-item .clover-icon { inline-size: 1.24em; block-size: 1.24em; }
-.realm-nav { backdrop-filter: blur(14px) saturate(1.2); }
 
 .clover-heading {
   display: grid;
@@ -507,6 +505,5 @@
   .clover-button, .clover-feature button { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .realm-nav { backdrop-filter: none; }
   .clover-panel, .clover-feature .panel, .clover-page .panel { background: #191729; }
 }

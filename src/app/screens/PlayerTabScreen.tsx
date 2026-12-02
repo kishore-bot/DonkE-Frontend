@@ -23,7 +23,7 @@ export function PlayerTabScreen({ tab, session, sceneTheme, onOpenLobby, onCampa
 }) {
   return (
     <ScrollRegion>
-      <main className="clover-page clover-feature with-nav">
+      <main className={'clover-page clover-feature with-nav' + (tab === 'progress' ? ' progress-page' : '')}>
         <CloverHeading title={titles[tab]} icon={marks[tab]} />
         {!session ? <section className="clover-panel clover-guest">
         <CloverIcon name="lock" /><p>{descriptions[tab]}</p>

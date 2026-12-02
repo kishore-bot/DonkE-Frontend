@@ -5,9 +5,11 @@ import type { Difficulty, Practice } from '../practice/types';
 import type { Character } from '../season/types';
 
 /** One line of dialogue. `attack` plays the speaker's 3D move where there is one. */
-export type Line = { who: string; text: string; attack?: boolean };
+export type Line = { who: string; text: string; attack?: boolean; voice?: string };
+export type CampaignStage = 'hage' | 'exam' | 'saussy' | 'dungeon';
+export type FightVideo = { title: string; file: string };
 export type StoryChapter = {
-  id: string; title: string; place: string; level: Difficulty; stage?: 'hage';
+  id: string; title: string; place: string; level: Difficulty; stage?: CampaignStage; fight?: FightVideo;
   /** Opponent names in seat order, after the player. */
   rivals: string[];
   before: Line[]; win: Line[]; lose: Line[];
