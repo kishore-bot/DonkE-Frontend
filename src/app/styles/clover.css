@@ -48,17 +48,6 @@
     #131122;
 }
 
-.app-shell:not([data-screen=campaign])::after {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  z-index: 9;
-  border: 1px solid #e4b57364;
-  border-radius: 16px;
-  box-shadow: inset 0 0 0 1px #fff2d415;
-  pointer-events: none;
-}
-
 .app-shell { position: relative; }
 .app-shell:not([data-screen=home], [data-screen=campaign]) .realm-header {
   gap: 8px;
@@ -442,13 +431,6 @@
 .arena-dock .arena-icon-action { flex: 0 1 auto; min-width: 46px; padding: 3px 7px; }
 .arena-dock .arena-icon-action > span { gap: 1px; }
 .arena-icon-action .clover-icon { font-size: 1.03rem; }
-:is(.app-shell[data-table-kind=practice], .arena-shell[data-screen=live_online]) .arena-play:not(:disabled) {
-  border-color: #ffdf84;
-  background: var(--clover-cta);
-  color: #201106;
-  box-shadow: inset 0 1px 2px #fff7d4, 0 0 14px #e1ad5f86, 0 4px 8px #04060bba;
-  text-shadow: none;
-}
 .arena-play > span { flex-direction: row; justify-content: center; gap: 5px; }
 .arena-play .clover-icon { filter: drop-shadow(0 1px 2px #4127118a); }
 .arena-play:disabled .clover-icon { filter: saturate(.35); }
@@ -457,10 +439,6 @@
 .app-shell[data-table-kind=practice] .arena-practice-trick .stage > div { transform: scale(1.16); }
 .arena-shell[data-screen=live_online] .arena-trick-zone { transform: translateY(clamp(-26px, -3dvh, -10px)); }
 .arena-match .live-pile .face { width: clamp(38px, 12cqw, 55px); min-height: clamp(51px, 17cqw, 73px); }
-:is(.app-shell[data-table-kind=practice], .arena-shell[data-screen=live_online]) .arena-dock {
-  background: linear-gradient(0deg, #0b101adc, #101823af 80%, transparent);
-  border-top: 1px solid #ffe5a33b;
-}
 .arena-seats:has(> :nth-child(4)) .arena-seat-badge { padding-inline: 4px; border-radius: 10px; }
 .arena-seats:has(> :nth-child(4)) .arena-seat-badge strong { font-size: clamp(.62rem, 3.2cqw, .95rem); }
 .arena-seats:has(> :nth-child(4)) .arena-seat-art { height: clamp(51px, 12.5dvh, 125px); }

@@ -13,7 +13,7 @@ export function AstaVoice({ clip }: { clip: string }) {
   }, []);
 
   return <div className="campaign-voice">
-    <ExpressivePressable className="clover-button clover-quiet campaign-media-action" feedback="tap" onPress={() => {
+    <ExpressivePressable className="clover-button clover-quiet campaign-media-action" feedback="tap" sound="off" onPress={() => {
       const player = audio.current;
       if (!player) return;
       if (player.paused) {

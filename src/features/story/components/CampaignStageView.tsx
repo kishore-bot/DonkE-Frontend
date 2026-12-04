@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { asset } from '../../../shared/helpers/asset';
 import { SceneBoundary } from '../../../shared/scene/SceneBoundary';
 import { useSceneVisibility } from '../../../shared/scene/useSceneVisibility';
+import { ManaAtmosphere } from '../../../shared/ui/ManaAtmosphere';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import type { CampaignStage, FightVideo } from '../types';
 import type { ChapterCue } from './CampaignScene';
@@ -26,6 +27,7 @@ export function CampaignStageView({ stage, place, cue, beat = 0, fight, astaEmot
 
   return <>
     <div className="chapter-one-stage" ref={target}>
+      {!watching && <ManaAtmosphere character={astaEmotes ? 'asta' : 'yuno'} />}
       {watching && !videoFailed && fight && <video className="chapter-one-video" aria-label={fight.title + ' fight video'}
         src={asset('/videos/' + fight.file + '.webm')} controls playsInline autoPlay muted
         onError={() => setVideoFailed(true)} />}
@@ -38,7 +40,7 @@ export function CampaignStageView({ stage, place, cue, beat = 0, fight, astaEmot
     </div>
     {(fight || astaEmotes) && <div className="campaign-media-controls">
       {fight && <ExpressivePressable className="clover-button clover-quiet campaign-media-action"
-        feedback="tap" onPress={() => {
+        feedback="tap" sound="off" onPress={() => {
           setVideoFailed(false);
           setWatching(!watching);
         }}>{watching ? 'Back to live scene' : 'Watch ' + fight.title}</ExpressivePressable>}

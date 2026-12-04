@@ -1,9 +1,11 @@
 import { CloverIcon, type CloverMark } from './CloverIcon';
+import { ManaAtmosphere, type ManaCharacter } from './ManaAtmosphere';
 
-export function CloverHeading({ title, description, icon = 'clover', art = 'castle' }: {
-  title: string; description?: string; icon?: CloverMark; art?: 'castle' | 'asta' | 'archive';
+export function CloverHeading({ title, description, icon = 'clover', art = 'castle', character }: {
+  title: string; description?: string; icon?: CloverMark; art?: 'castle' | 'asta' | 'archive'; character?: ManaCharacter;
 }) {
   return <header className="clover-heading" data-art={art}>
+    {character && <ManaAtmosphere character={character} portrait />}
     <CloverIcon name={icon} />
     <h1>{title}</h1>
     {description && <p>{description}</p>}

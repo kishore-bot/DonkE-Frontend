@@ -3,6 +3,7 @@ import type { Session } from '../../features/auth/types';
 import { asset } from '../../shared/helpers/asset';
 import { CloverIcon, type CloverMark } from '../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
+import { ManaAtmosphere } from '../../shared/ui/ManaAtmosphere';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
 
 type HomeActionProps = {
@@ -33,6 +34,8 @@ export function HomeScreen({ notice, seats, session, onSetup, onReplay, onCampai
       '--tile-online': 'url(' + asset('/art/clover-tile-online.webp') + ')',
     } as CSSProperties}>
       <section className="realm-hero" aria-labelledby="realm-title">
+        <ManaAtmosphere character="asta" />
+        <ManaAtmosphere character="yuno" />
         <div className="realm-hero-copy">
           <ExpressivePressable label="Enter story mode" feedback="confirm" className="realm-story-link" onPress={onCampaign}>
             <CloverIcon name="book" /><span>Story mode</span><span aria-hidden="true">›</span>

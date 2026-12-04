@@ -4,10 +4,6 @@ export const styles = {
   safeRoot: {
     flex: 1,
   },
-  scrollBody: {
-    paddingInline: 16,
-    paddingBottom: 110,
-  },
   heroSub: {
     fontSize: 10,
     fontWeight: '900',

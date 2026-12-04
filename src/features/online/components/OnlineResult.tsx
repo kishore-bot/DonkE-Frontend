@@ -18,7 +18,7 @@ export function OnlineResult({ id, token, theme, view, seats, playerSeat, player
   const season = result?.admission?.season_title;
   const title = result?.status === 'settled' ? resultTitle(result) : 'Match finished';
   return <section className={view ? 'match-results-body' : 'panel'} aria-label="Match result">
-    {view ? <CloverHeading title={title} description={season ?? 'Live match results'} icon="crown" art="archive" />
+    {view ? <CloverHeading title={title} description={season ?? 'Live match results'} icon="crown" art="archive" character="yuno" />
       : <h2>{title}</h2>}
     {!view && season && <p>{season}</p>}
     {view && seats && playerSeat !== undefined && <MatchPlacements view={view} playerSeat={playerSeat} playerPortrait={playerPortrait}

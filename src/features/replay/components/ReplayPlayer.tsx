@@ -32,7 +32,7 @@ export function ReplayPlayer({ theme, events, title, standalone = false }: {
   function seek(next: number) { setPlaying(false); setIndex(next); }
 
   return <section className="clover-replay">
-    {standalone ? <CloverHeading title={title} icon="replay" description="A replay from the DonKE rules engine." />
+    {standalone ? <CloverHeading title={title} icon="replay" character="yuno" description="A replay from the DonKE rules engine." />
       : <h2>{title}</h2>}
     {!moment ? <p>No events to replay.</p> : <>
       <div className="replay-stage"><MatchTable cards={frame.cards} moment={moment} version={index} theme={theme} /></div>
@@ -67,7 +67,7 @@ export function ReplayPlayer({ theme, events, title, standalone = false }: {
           const step = historyStart + offset;
           const description = eventLabel(event) || (event.card && event.seat !== undefined
             ? 'Seat ' + (event.seat + 1) + ' played ' + cardKey(event.card) : event.event.replaceAll('_', ' '));
-          return <li key={step}><button type="button" aria-current={step === index ? 'step' : undefined} onClick={() => seek(step)}>
+          return <li key={step}><button type="button" data-touch-sound="select" aria-current={step === index ? 'step' : undefined} onClick={() => seek(step)}>
             <span>{step + 1}</span>{description}
           </button></li>;
         })}</ol>

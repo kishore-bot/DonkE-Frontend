@@ -10,7 +10,7 @@ export function QueuedPanel({ lobby, token }: { lobby: Lobby; token: string }) {
   const waiting = queue?.enqueued_at_ms ? Math.max(0, Math.floor((now - queue.enqueued_at_ms) / 1000)) : null;
   const searching = queue?.status === 'queued';
   return <section className="online-queue">
-    <CloverHeading title="Matchmaking" description={queue?.mode === 'ranked' ? 'Ranked match' : queue?.mode === 'classic' ? 'Classic match' : undefined} />
+    <CloverHeading title="Matchmaking" character="luck" description={queue?.mode === 'ranked' ? 'Ranked match' : queue?.mode === 'classic' ? 'Classic match' : undefined} />
     <div className="queue-sigil" aria-hidden="true"><CloverIcon name="clover" /></div>
     <p role="status">{searching ? 'Finding a match…' : 'Preparing a table…'}</p>
     {waiting !== null && <p className="queue-time" aria-label="Search time">Searching for {waiting}s</p>}

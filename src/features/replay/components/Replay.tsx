@@ -17,7 +17,7 @@ export function Replay({ theme }: { theme: ThemeId }) {
     }).then(data => setEvents(data.events)).catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
   }, []);
-  if (failed) return <><CloverHeading title="Sample match" icon="replay" /><p className="error" role="alert">The sample match could not load.</p></>;
+  if (failed) return <><CloverHeading title="Sample match" icon="replay" character="yuno" /><p className="error" role="alert">The sample match could not load.</p></>;
   if (!events) return <p role="status">Loading replay…</p>;
   return <ReplayPlayer theme={theme} events={events} title="Sample match" standalone />;
 }

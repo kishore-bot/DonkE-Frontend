@@ -202,8 +202,6 @@ body:has(.realm-shell) {
 .realm-banner h2 { font-size: clamp(1.7rem, 4.2vw, 2.75rem); margin: 4px 0; }
 .realm-banner p:last-child { margin: 0; max-width: 39ch; color: #efe0d3; font-size: .82rem; }
 .realm-banner button { flex: none; }
-.realm-campaign .realm-campaign-copy { margin-block: 12px; }
-.realm-campaign .realm-campaign-copy h1 { margin: 0; font-size: 2.1rem; line-height: 1.05; letter-spacing: -.02em; }
 .realm-campaign .season-panel {
   padding: clamp(15px, 3vw, 25px);
   border-color: #e2b48064;

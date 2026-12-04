@@ -148,6 +148,43 @@ describe('guest', () => {
     await waitFor(() => localStorage.getItem('donke-approved-theme') === 'monsoon_night', 'saved theme');
   });
 
+  test('classifies control feedback and exposes sound pack availability in Profile', async () => {
+    const { touchCueFor } = await import('../src/shared/audio/touchSound');
+    open();
+    const fixture = document.createElement('div');
+    fixture.innerHTML = `
+      <button><span>Plain</span></button>
+      <button aria-pressed="false">Choice</button>
+      <button data-touch-sound="confirm">Confirm</button>
+      <button data-touch-sound="card">Pick card</button>
+      <button data-touch-sound="play-card">Play card</button>
+      <button data-touch-sound="off">Media</button>
+      <button disabled>Disabled</button>
+      <label><input type="checkbox">Checkbox</label>
+      <input type="range">
+      <form><button>Submit</button></form>
+    `;
+    const [plain, choice, confirm, card, play, media, disabled, checkbox, slider, submit] =
+      fixture.querySelectorAll('button, input');
+    expect(touchCueFor(plain!.firstElementChild, 'click')).toBe('tap');
+    expect(touchCueFor(choice!, 'click')).toBe('select');
+    expect(touchCueFor(confirm!, 'click')).toBe('confirm');
+    expect(touchCueFor(card!, 'click')).toBe('card');
+    expect(touchCueFor(play!, 'click')).toBe('play-card');
+    expect(touchCueFor(media!, 'click')).toBeUndefined();
+    expect(touchCueFor(disabled!, 'click')).toBeUndefined();
+    expect(touchCueFor(checkbox!, 'click')).toBeUndefined();
+    expect(touchCueFor(checkbox!, 'change')).toBe('select');
+    expect(touchCueFor(slider!, 'change')).toBeUndefined();
+    expect(touchCueFor(submit!, 'click')).toBe('confirm');
+    await click('Profile');
+    await see('Touch sounds');
+    const option = document.querySelector<HTMLInputElement>('[role="switch"]');
+    expect(option?.checked).toBe(false);
+    expect(option?.disabled).toBe(true);
+    await see('Sound pack required.');
+  });
+
   test('remembers the chosen hero and shows that hero’s chapters', async () => {
     open();
     await click('Enter story mode');

@@ -18,7 +18,7 @@ export function PracticeSetupScreen({ seats, onSeats, botLevel, onBotLevel, onSt
   return (
     <ScrollRegion>
       <main className="clover-page practice-page">
-        <CloverHeading title="Practice match" description="Play against bots" icon="spade" />
+        <CloverHeading title="Practice match" description="Play against bots" icon="spade" character="asta" />
         <section className="clover-panel practice-options" aria-label="Match setup">
           <fieldset>
             <legend>Total seats</legend>
