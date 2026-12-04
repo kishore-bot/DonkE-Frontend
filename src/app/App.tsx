@@ -9,6 +9,7 @@ import { Replay } from '../features/replay/components/Replay';
 import { StoryChallenge } from '../features/story/components/StoryChallenge';
 import { findDuel } from '../features/story/helpers/campaignProgress';
 import type { CampaignDuel, StoryEntry } from '../features/story/types';
+import { playControlSound } from '../shared/audio/touchSound';
 import { asset } from '../shared/helpers/asset';
 import { Block } from '../shared/ui/Block';
 import { ScrollRegion } from '../shared/ui/ScrollRegion';
@@ -35,6 +36,7 @@ import '../features/table/styles/hand.css';
 import './styles/portrait.css';
 import './styles/clover.css';
 import './styles/navigation.css';
+import './styles/materials.css';
 import { styles } from './styles/styles';
 
 /** Owns navigation and the state that must survive moving between screens. */
@@ -90,7 +92,8 @@ export default function App() {
   }
 
   return (
-    <div data-screen={screen} data-primary-nav={primaryNav || undefined} data-table-kind={screen === 'table' || screen === 'result' ? tableKind : undefined}
+    <div onClick={event => playControlSound(event.nativeEvent, 'click')}
+      onChange={event => playControlSound(event.nativeEvent, 'change')} data-screen={screen} data-primary-nav={primaryNav || undefined} data-table-kind={screen === 'table' || screen === 'result' ? tableKind : undefined}
       className={'app-shell' + (realm ? ' realm-shell' : '') + (screen === 'table' || (screen === 'live_online' && matchActive) ? ' arena-shell' : '')}
       style={{
         '--accent': theme.accent, '--glow': theme.accentSoft,
@@ -111,7 +114,7 @@ export default function App() {
         {screen === 'campaign' && <CampaignScreen session={session} opening={campaignEntry.opening}
           showSeason={campaignEntry.season} onDuel={startDuel} onStory={startStory} />}
 
-        {screen === 'challenge' && challengeCode && <ScrollRegion contentStyle={styles.scrollBody}>
+        {screen === 'challenge' && challengeCode && <ScrollRegion>
           <StoryChallenge code={challengeCode} onPlay={startStory} />
         </ScrollRegion>}
 
@@ -122,7 +125,7 @@ export default function App() {
           onToggleEvents={() => setShowEvents(value => !value)} onLeave={tableKind === 'campaign' ? openCampaign : goHome} onViewResult={() => setScreen('result')}
           onShowRules={() => setShowRules(true)} />}
 
-        {screen === 'result' && <ResultScreen theme={theme} game={game} session={session}
+        {screen === 'result' && <ResultScreen game={game} session={session}
           duel={tableKind === 'campaign' ? duel : undefined} practice={tableKind === 'practice'}
           onDuel={startDuel} onNextChapter={next => showCampaign({ opening: next, season: false })}
           onStory={startStory} onPlayAgain={startPracticeGame} onCampaign={openCampaign} onHome={goHome} />}

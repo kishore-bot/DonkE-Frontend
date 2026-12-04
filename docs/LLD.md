@@ -139,3 +139,15 @@ The campaign script selects a stage and fight recording per Asta chapter and ide
 ## Adaptive shell and Progress
 
 App exposes whether a screen owns primary navigation. The shell applies a two-column layout at 720 CSS pixels and reserves the dock clearance in compact scroll regions. The same buttons and accessible current-page state work at both widths. Header and dock styles include a solid fallback for reduced transparency and a system-color treatment for forced colors. Progress groups wallet metrics, achievements and recent results, and reads only the existing Progress response. Native progress meters represent unfinished achievements without extra requests.
+
+## Shared materials and screen coverage
+
+CSS custom properties define matte surfaces, raised controls and glass fallbacks across navigation, screens and overlays. Artwork and match layouts use existing renderers. Reduced transparency removes blur from control layers, and forced colors preserve focus and selected states. Seasonal results and challenge links use the same page, heading and button components as the rest of the app.
+
+## Touch sound routing
+
+The app root handles trusted click and settled change events in the bubble phase. Native and shared buttons use the same routing and opt-out controls and disabled items stay silent. The hand swipe dispatches a card commit cue when the gesture succeeds. The sound pack uses static asset paths and permits partial coverage. One audio element prevents overlapping cues, and each interaction replaces the previous cue. Profile saves the opt-in locally. Playback and preference failures leave the underlying UI action available.
+
+## Compact dock, motion and card faces
+
+The compact dock caps its width and preserves 44 CSS pixel targets. Main scroll regions remain keyboard-focusable while their vertical track is hidden. Each screen selects a character portrait and magic palette. A shared decorative layer uses CSS transform and opacity animations, with a static reduced-motion state. Campaign and match effects follow the selected hero or match theme. Card ranks and suits remain HTML text above a reusable WebP print texture.

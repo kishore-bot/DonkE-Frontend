@@ -1,0 +1,326 @@
+/* DonKE materials, shared by its content surfaces and raised controls. */
+.app-shell {
+  --surface-matte: #1c1d2a;
+  --surface-inset: #12131e;
+  --surface-raised: linear-gradient(160deg, #333444, #232533 82%);
+  --surface-edge: #dfddfa30;
+  --surface-quiet-edge: #dfddfa1c;
+  --surface-shadow: inset 0 1px #f2efff18, 0 8px 22px #080a1466;
+  --control-shadow: inset 0 1px #f4efff24, 0 3px 9px #080a1466;
+  --glass-solid: #202231;
+  --glass-fill: linear-gradient(162deg, #53576e99, #202231e8 76%);
+  --glass-edge: #e5e5ff45;
+  --glass-shadow: inset 0 1px #f7f1ff31, 0 8px 24px #08091180;
+  --action-fill: linear-gradient(170deg, #ffe7ad, #eaba70);
+  --action-shadow: inset 0 1px #fff7d6, 0 4px 12px #0b091665;
+  --selection-fill: linear-gradient(155deg, #57506e, #343145);
+  --selection-edge: #dfcaf478;
+  --focus-ring: #f7daa4;
+  --clover-edge: var(--surface-edge);
+  --clover-panel: var(--surface-matte);
+  --clover-plate: var(--surface-raised);
+  --clover-cta: var(--action-fill);
+}
+
+@media (max-width: 719px) {
+  .app-shell:not([data-primary-nav]), .app-shell.arena-shell { width: 100%; }
+}
+
+.app-shell:not([data-primary-nav], .arena-shell) > .ui-block {
+  background: radial-gradient(ellipse at 78% 0%, #2d293f, transparent 26rem), #151520;
+}
+
+.app-shell[data-primary-nav]:not(.realm-shell) > .ui-block {
+  background: radial-gradient(ellipse at 78% 0%, #29253d, transparent 29rem), #151520;
+}
+
+.app-shell > .ui-block > .ui-scroll,
+.app-shell .arena-match > .ui-scroll { scrollbar-width: none; }
+
+.app-shell > .ui-block > .ui-scroll::-webkit-scrollbar,
+.app-shell .arena-match > .ui-scroll::-webkit-scrollbar { display: none; }
+
+.app-shell .ui-scroll:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+
+.app-shell:not([data-primary-nav]) .realm-header {
+  gap: 8px;
+  border-color: var(--surface-quiet-edge);
+  background: var(--surface-matte);
+}
+
+.app-shell:not([data-primary-nav]) .realm-profile.ui-pressable,
+.app-shell .realm-header-back.ui-pressable {
+  border-color: var(--glass-edge);
+  background: var(--glass-solid);
+  box-shadow: var(--control-shadow);
+}
+
+.app-shell .realm-header-back.ui-pressable {
+  font: 650 1.65rem/1 system-ui, sans-serif;
+}
+
+.app-shell :is(.clover-page, .realm-campaign) { color: #f6f1fc; }
+
+.app-shell .clover-page:not(.progress-page) {
+  gap: 13px;
+  padding-inline: clamp(13px, 4cqw, 28px);
+}
+
+.app-shell .clover-page:not(.progress-page) .clover-heading {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: end;
+  align-items: center;
+  justify-items: start;
+  column-gap: 9px;
+  margin: 12px 0 0;
+  padding: 16px;
+  border: 1px solid var(--surface-edge);
+  border-radius: 22px;
+  box-shadow: var(--surface-shadow);
+  background:
+    linear-gradient(90deg, #191725f5, #19172582 49%, #1917251a 100%),
+    linear-gradient(0deg, #171522b8, transparent 75%),
+    var(--heading-art, var(--arena-art)) center var(--heading-position, 24%) / cover no-repeat,
+    var(--surface-matte);
+  text-align: start;
+}
+
+.app-shell .clover-heading[data-art=asta] { --heading-art: var(--clover-cover); --heading-position: 18%; }
+.app-shell .clover-heading[data-art=archive] { --heading-art: var(--clover-archive); --heading-position: 44%; }
+.app-shell .clover-page:not(.progress-page) .clover-heading::after { content: none; }
+
+.app-shell .clover-page:not(.progress-page) .clover-heading h1 {
+  margin: 0;
+  color: #fff5e9;
+  font: 760 clamp(1.45rem, 6.1cqw, 2.35rem)/1.08 system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+
+.app-shell .clover-page:not(.progress-page) .clover-heading > .clover-icon {
+  font-size: 1.5rem;
+  filter: drop-shadow(0 2px 4px #090812);
+}
+
+.app-shell .clover-page:not(.progress-page) .clover-heading p { grid-column: 2; font-size: .87rem; }
+
+.app-shell :is(.clover-panel, .clover-feature .panel, .clover-page .panel, .realm-campaign .season-panel, .clover-page .season-panel, .lobby-player) {
+  border: 1px solid var(--surface-quiet-edge);
+  border-radius: 18px;
+  background: var(--surface-matte);
+  box-shadow: var(--surface-shadow);
+}
+
+.app-shell .progress-page .player-feature .panel { border-radius: var(--progress-radius); }
+
+.app-shell :is(.clover-feature, .clover-page, .realm-campaign) :is(.panel, .season-panel, .clover-panel) :is(h2, h3),
+.app-shell :is(.hero-select, .chapter-map) h2 {
+  color: #f6f1fc;
+  font: 710 1.09rem/1.25 system-ui, sans-serif;
+  letter-spacing: -.015em;
+}
+
+.app-shell :is(.clover-page, .realm-campaign) :is(input:not([type=checkbox], [type=range]), select, textarea) {
+  border-color: var(--surface-edge);
+  background: var(--surface-inset);
+  color: #f7f1ff;
+}
+
+.app-shell :is(.clover-page, .realm-campaign) .player-list > li { border-color: var(--surface-quiet-edge); }
+
+.app-shell :is(.clover-button, .arena-control, .arrange-toggle),
+.app-shell :is(.clover-feature, .clover-page .panel, .season-panel, .hand-arrange) button:where(:not(.clover-button)) {
+  border-color: var(--surface-edge);
+  background: var(--surface-raised);
+  box-shadow: var(--control-shadow);
+  color: #f4edf9;
+}
+
+.app-shell :is(.clover-button.clover-primary, .clover-feature button.primary, .arena-match .arena-play:not(:disabled)) {
+  border-color: #ffe9b488;
+  background: var(--action-fill);
+  box-shadow: var(--action-shadow);
+  color: #26180e;
+}
+
+.app-shell .clover-button.clover-positive {
+  border-color: #9be9bb90;
+  background: linear-gradient(160deg, #bcf3d0, #75cfa1);
+  color: #132a20;
+}
+
+.app-shell :is(.clover-button.clover-quiet, .arena-play:disabled) {
+  border-color: var(--surface-quiet-edge);
+  background: var(--surface-inset);
+  box-shadow: none;
+  color: #ddd7ea;
+}
+
+.app-shell :is(.clover-button, .arena-control, .hand-arrange button)[aria-pressed=true] {
+  border-color: var(--selection-edge);
+  background: var(--selection-fill);
+  color: #fff1d2;
+  box-shadow: var(--control-shadow);
+}
+
+.app-shell .clover-segments {
+  gap: 4px;
+  border-color: var(--surface-edge);
+  border-radius: 17px;
+  background: var(--surface-inset);
+  box-shadow: inset 0 2px 7px #0708138c;
+}
+
+.app-shell .clover-segments .clover-button {
+  border-color: transparent;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  color: #ddd7e9;
+}
+
+.app-shell .clover-segments .clover-button[aria-pressed=true] {
+  border-color: var(--selection-edge);
+  background: var(--selection-fill);
+  box-shadow: var(--control-shadow);
+  color: #fff1d2;
+}
+
+.app-shell .realm-home .realm-tile.ui-pressable,
+.app-shell .realm-home .realm-banner {
+  border-color: color-mix(in srgb, var(--tile-light, #f1d1a1) 35%, transparent);
+  box-shadow: var(--surface-shadow);
+}
+
+.app-shell .realm-home .realm-tile::after { box-shadow: inset 0 1px #fff6e835; }
+.app-shell .realm-home .realm-banner::after { content: none; }
+.app-shell .realm-home .realm-tile.realm-bots { border-color: #f5d591a3; }
+.app-shell .realm-home .realm-tile > span { border-color: #f6ebff30; }
+.app-shell .practice-options legend { color: #fbefdc; font: 700 .98rem/1.25 system-ui, sans-serif; }
+.app-shell .clover-footer .clover-primary { width: 100%; }
+
+.app-shell .realm-campaign .hero-card,
+.app-shell .realm-campaign .chapter-row,
+.app-shell .story-line {
+  border: 1px solid var(--surface-edge);
+  background: var(--surface-matte);
+  box-shadow: var(--surface-shadow);
+}
+
+.app-shell .realm-campaign .hero-card[aria-pressed=true] {
+  border-color: var(--selection-edge);
+  background: var(--selection-fill);
+  box-shadow: var(--surface-shadow);
+}
+
+.app-shell .chapter-row b {
+  border: 1px solid var(--surface-edge);
+  background: #343145;
+  color: #f6dfb0;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .chapter-row:disabled b { background: var(--surface-inset); color: #c8c4d3; }
+.app-shell .story-line > div { min-width: 0; overflow-wrap: anywhere; }
+.app-shell .story-scene .chapter-one-stage { border-color: var(--surface-edge); border-radius: 16px; box-shadow: var(--surface-shadow); }
+
+.app-shell .match-placements > li { border-color: var(--surface-quiet-edge); box-shadow: inset 0 1px #f5eaff10; }
+.app-shell .match-placements [data-own=true] { border-color: var(--selection-edge); background: #292638; }
+.app-shell .story-result-summary > p { margin-block-end: 7px; }
+.app-shell .lobby-player { padding: 10px; }
+.app-shell .challenge-summary > button { width: 100%; }
+.app-shell .story-result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.app-shell .story-result-actions > button { flex: 1 1 auto; }
+
+.app-shell .clover-replay .timeline { margin: 0; }
+.app-shell .clover-replay .timeline input[type=range] { min-height: 28px; accent-color: var(--focus-ring); }
+.app-shell .replay-history button[aria-current=step] { border-color: var(--selection-edge); background: var(--selection-fill); }
+
+.app-shell .arena-match :is(.arena-hud, .arena-live-tools, .arena-dock) {
+  background: var(--glass-solid);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+
+.app-shell .arena-match .arena-dock {
+  border-radius: 20px 20px 0 0;
+  box-shadow: inset 0 1px #f3efff28, 0 -7px 24px #080a1577;
+}
+
+.app-shell .arena-dock .hand-order button { min-height: 44px; }
+.app-shell .arena-dock .arena-play { min-height: 44px; text-shadow: none; }
+.app-shell .arena-match .match-clock { border-color: var(--glass-edge); background: var(--surface-inset); box-shadow: var(--control-shadow); }
+.app-shell .arena-match .match-clock[data-urgent=true] { border-color: #ff9ba0; }
+.app-shell .arena-match .arena-seat-badge { border-color: var(--surface-edge); background: var(--surface-raised); }
+.app-shell .arena-match [data-status=turn] .arena-seat-badge { border-color: #a4eea1bb; }
+.app-shell .arena-match .table-event-log { background: var(--surface-inset); border-color: var(--surface-edge); }
+.app-shell .replay-transport { border-radius: 15px; border: 1px solid var(--glass-edge); background: var(--glass-solid); padding: 5px; }
+
+.app-shell :is(.rules-dialog > .clover-rules, .arena-dialog) {
+  border: 1px solid var(--glass-edge);
+  border-radius: 24px;
+  background: var(--glass-solid);
+  box-shadow: var(--glass-shadow);
+}
+
+.app-shell :is(.rules-dialog, .arena-dialog)::backdrop { background: #080913b8; }
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-shell :is(.realm-header-back.ui-pressable, .realm-story-link.ui-pressable, .realm-banner-action.ui-pressable,
+    .arena-match .arena-hud, .arena-match .arena-live-tools, .arena-match .arena-dock, .replay-transport, .rules-dialog > .clover-rules, .arena-dialog),
+  .app-shell:not([data-primary-nav]) .realm-profile.ui-pressable {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    backdrop-filter: blur(16px) saturate(135%);
+  }
+}
+
+.app-shell :is(button, input, select, summary, textarea):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-shell .realm-home .realm-arrow {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .app-shell :is(.realm-header-back.ui-pressable, .realm-story-link.ui-pressable, .realm-banner-action.ui-pressable,
+    .arena-match .arena-hud, .arena-match .arena-live-tools, .arena-match .arena-dock, .replay-transport, .rules-dialog > .clover-rules, .arena-dialog),
+  .app-shell:not([data-primary-nav]) .realm-profile.ui-pressable {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .app-shell :is(button, input, select, summary, textarea):focus-visible,
+  .app-shell :is(button[aria-pressed=true], button[aria-current], .match-placements [data-own=true]) {
+    outline: 2px solid Highlight;
+  }
+}
+
+.app-shell .profile-page .touch-sound-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.touch-sound-setting input { accent-color: var(--focus-ring); inline-size: 20px; block-size: 20px; }
+.profile-page #touch-sounds-unavailable { color: var(--clover-muted); font-size: .83rem; }
+
+.app-shell .realm-campaign > .clover-heading {
+  margin: 12px 0;
+  padding-inline: 16px;
+  border: 1px solid var(--surface-edge);
+  border-radius: 22px;
+  box-shadow: var(--surface-shadow);
+}
+
+@media (forced-colors: active) {
+  .app-shell > .ui-block > .ui-scroll,
+  .app-shell .arena-match > .ui-scroll { scrollbar-width: auto; }
+}

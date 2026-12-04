@@ -24,7 +24,7 @@ export function PlaySetupForm({ setup, saving, onSave, onCancel }: {
   const missingName = setup.display_name_required && Array.from(username.trim()).length < 2;
 
   return <>
-    <CloverHeading title={setup.display_name_required ? 'Create your player' : 'Choose a character'}
+    <CloverHeading character="noelle" title={setup.display_name_required ? 'Create your player' : 'Choose a character'}
       description={setup.season_title ?? 'DonKE Online'} icon="character" />
     <form className="clover-panel online-setup" onSubmit={event => {
       event.preventDefault();

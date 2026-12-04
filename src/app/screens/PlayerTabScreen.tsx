@@ -14,6 +14,7 @@ const descriptions = {
   progress: 'Track achievements and use your earned rewards.',
   friends: 'Add friends, accept invites and start a party.',
 };
+const characters = { coach: 'yami', progress: 'yuno', friends: 'noelle' } as const;
 type PlayerTab = keyof typeof titles;
 export const isPlayerTab = (screen: string): screen is PlayerTab => Object.hasOwn(titles, screen);
 
@@ -24,7 +25,7 @@ export function PlayerTabScreen({ tab, session, sceneTheme, onOpenLobby, onCampa
   return (
     <ScrollRegion>
       <main className={'clover-page clover-feature with-nav' + (tab === 'progress' ? ' progress-page' : '')}>
-        <CloverHeading title={titles[tab]} icon={marks[tab]} />
+        <CloverHeading title={titles[tab]} icon={marks[tab]} character={characters[tab]} />
         {!session ? <section className="clover-panel clover-guest">
         <CloverIcon name="lock" /><p>{descriptions[tab]}</p>
         <button className="primary" onClick={onOpenLobby}>Sign in</button>

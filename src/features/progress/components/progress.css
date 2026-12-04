@@ -1,7 +1,7 @@
 .clover-page.progress-page {
   --progress-muted: #b8b5c6;
   --progress-edge: #ded5fa24;
-  --progress-surface: #1c1c29;
+  --progress-surface: var(--surface-matte);
   --progress-gold: #f5d59a;
   --progress-radius: 20px;
   gap: 16px;

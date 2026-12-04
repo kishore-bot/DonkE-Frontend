@@ -1,5 +1,7 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 
+import { playTouchSound } from '../../../shared/audio/touchSound';
+
 /** How far up a card must travel to be played, in CSS pixels. */
 const PLAY_DISTANCE = 56;
 
@@ -33,7 +35,10 @@ export function SwipeCard({ onSwipe, children }: { onSwipe?: () => void; childre
     const from = start.current;
     start.current = undefined;
     setLift(0);
-    if (!cancelled && from && dragged.current && from.y - event.clientY >= PLAY_DISTANCE) onSwipe?.();
+    if (!cancelled && from && dragged.current && from.y - event.clientY >= PLAY_DISTANCE && onSwipe) {
+      if (event.isTrusted) playTouchSound('play-card');
+      onSwipe();
+    }
   }
 
   return <span className="swipe-card" data-swipeable={Boolean(onSwipe)} data-ready={lift >= PLAY_DISTANCE}

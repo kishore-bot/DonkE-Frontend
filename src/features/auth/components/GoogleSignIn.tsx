@@ -42,7 +42,7 @@ export function GoogleSignIn({ onCredential, onPractice }: { onCredential: (toke
     };
   }, [clientId, attempt]);
   return <section className="online-auth">
-    <CloverHeading title="Play online" icon="spade" art="asta" />
+    <CloverHeading title="Play online" icon="spade" character="yuno" />
     <p>{clientId ? 'Sign in to join a room or find a match.' : 'Online sign-in needs a Google client ID for this site.'}</p>
     <div className="google-sign-in" ref={node} />
     {clientId && state === 'loading' && <p role="status">Loading Google sign-in…</p>}

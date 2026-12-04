@@ -5,6 +5,7 @@ import { CampaignHub } from '../../features/story/components/CampaignHub';
 import { PendingAwakening } from '../../features/story/components/PendingAwakening';
 import { ResumeStory } from '../../features/story/components/ResumeStory';
 import type { CampaignDuel, StoryEntry } from '../../features/story/types';
+import { CloverHeading } from '../../shared/ui/CloverHeading';
 import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
 
@@ -15,10 +16,7 @@ export function CampaignScreen({ session, opening, showSeason, onDuel, onStory }
   const [season, setSeason] = useState(showSeason);
   return <ScrollRegion>
     <main className="realm-campaign">
-      <header className="realm-campaign-copy">
-        <p className="realm-eyebrow">✦ &nbsp; STORY MODE · SEASON 1</p>
-        <h1>Black Clover Story</h1>
-      </header>
+      <CloverHeading title="Black Clover Story" icon="book" character="asta" />
       {session && <ResumeStory key={'resume:' + session.player.id} token={session.access_token}
         onResume={() => onStory({ resumeToken: session.access_token })} />}
       {session && <PendingAwakening key={'reward:' + session.player.id} token={session.access_token} />}

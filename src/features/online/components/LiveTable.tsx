@@ -2,6 +2,7 @@ import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
+import { ManaAtmosphere } from '../../../shared/ui/ManaAtmosphere';
 import { ScrollRegion } from '../../../shared/ui/ScrollRegion';
 import { ArenaSeats, seatPortrait } from '../../table/components/ArenaSeats';
 import { TrickBoard } from '../../table/components/TrickBoard';
@@ -71,11 +72,12 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
     </section>}
     {connected && error && !finished && <p className="error" role="alert">{error}</p>}
     {state && view && <>
-      {preparing ? <CloverHeading title="Hand preparation" description="Choose how to arrange your cards" icon="cards" />
+      {preparing ? <CloverHeading title="Hand preparation" character={portrait === 'storm' ? 'yuno' : 'asta'} description="Choose how to arrange your cards" icon="cards" />
         : <ScrollRegion>
         {resultVisible ? <div className="clover-page match-results">
           <OnlineResult id={id} token={token} theme={theme} view={view} seats={state.seats} playerSeat={seat} playerPortrait={portrait} onExit={leave} />
         </div> : <div className="arena-battlefield">
+          <ManaAtmosphere character={portrait === 'storm' ? 'yuno' : 'asta'} />
           <ArenaSeats seats={state.seats.flatMap((item, index) => index === seat ? [] : [{
             index, name: item.display_name, portrait: seatPortrait((index - seat + state.seats.length) % state.seats.length, portrait),
             characterId: item.character_id, characterName: item.character_name,

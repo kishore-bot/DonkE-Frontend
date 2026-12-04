@@ -1,9 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
+import type { TouchCue } from '../audio/touchSound';
 import { mergeStyles, type Style } from './styles';
 
 export function ExpressivePressable({
   children, onPress, style, containerStyle, label, pressed, current, disabled = false, scaleTo = 0.96,
-  className, feedback,
+  className, feedback, sound,
 }: {
   children?: ReactNode;
   onPress?: () => void;
@@ -16,9 +17,10 @@ export function ExpressivePressable({
   scaleTo?: number;
   className?: string;
   feedback?: 'tap' | 'confirm';
+  sound?: TouchCue | 'off';
 }) {
   return (
-    <button type="button" className={className ? 'ui-pressable ' + className : 'ui-pressable'} aria-label={label} aria-pressed={pressed} aria-current={current}
+    <button type="button" className={className ? 'ui-pressable ' + className : 'ui-pressable'} aria-label={label} aria-pressed={pressed} aria-current={current} data-touch-sound={sound ?? feedback}
       style={{ ...mergeStyles(containerStyle), '--press-scale': scaleTo } as CSSProperties}
       onClick={onPress && (() => {
         if (feedback && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {

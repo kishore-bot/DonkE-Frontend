@@ -82,3 +82,15 @@ Each of Asta's four chapters owns its fight recording, live 3D setting, and dial
 ## Adaptive navigation and presentation
 
 Primary screens share one navigation component. It sits above the scrolling content as a dock on phones and occupies its own column on wider screens. Navigation and profile controls use translucent materials. Progress data uses matte surfaces with a separate artwork layer. Match screens keep their portrait layout.
+
+## App-wide visual materials
+
+One presentation system provides an opaque content layer and a raised control layer. Campaign scenes and the match table remain independent rendering surfaces. Shared materials cover navigation, control docks, dialogs and page actions without changing game or network state.
+
+## Touch sound feedback
+
+The optional sound pack maps short, locally bundled clips to direct UI actions. One playback channel serves buttons, selection controls and card gestures. Visible feedback and existing haptics remain available without the pack. Players enable touch sounds in Profile, independently of voice chat and story media.
+
+## Character art and lightweight effects
+
+The compact dock leaves the content and controls within thumb reach. Character artwork and magic effects belong to the scene layer, which shares the existing art library. Cards keep real rank and suit labels above one shared paper texture.

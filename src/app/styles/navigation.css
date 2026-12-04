@@ -3,10 +3,10 @@
   width: min(100%, 600px);
   --shell-gutter: clamp(14px, 3.4vw, 28px);
   --dock-gutter: 12px;
-  --dock-offset: max(10px, env(safe-area-inset-bottom));
-  --dock-clearance: calc(76px + var(--dock-offset));
-  --chrome-solid: #1c1c2a;
-  --chrome-edge: #dcdcff37;
+  --dock-offset: max(7px, env(safe-area-inset-bottom));
+  --dock-clearance: calc(61px + var(--dock-offset));
+  --chrome-solid: var(--glass-solid);
+  --chrome-edge: var(--glass-edge);
   --chrome-raised: #ece5ff16;
 }
 
@@ -17,8 +17,6 @@ body:has(.app-shell[data-primary-nav]) {
 .app-shell[data-primary-nav]::after { content: none; }
 
 .app-shell[data-primary-nav] > .ui-block > .ui-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: #9290ac7a transparent;
   scroll-padding-block-end: var(--dock-clearance);
 }
 
@@ -69,10 +67,12 @@ body:has(.app-shell[data-primary-nav]) {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   inset: auto var(--dock-gutter) var(--dock-offset);
+  width: min(calc(100% - 2 * var(--dock-gutter)), 378px);
+  margin-inline: auto;
   gap: 2px;
-  padding: 5px;
+  padding: 3px;
   border: 1px solid var(--chrome-edge);
-  border-radius: 26px;
+  border-radius: 19px;
   background: var(--chrome-solid);
   box-shadow: inset 0 1px #f3eaff31, inset 0 -1px #07071390, 0 12px 32px #07061180;
 }
@@ -94,9 +94,9 @@ body:has(.app-shell[data-primary-nav]) {
 }
 
 .realm-nav-item.ui-pressable {
-  min-height: 52px;
+  min-height: 44px;
   border: 1px solid transparent;
-  border-radius: 20px;
+  border-radius: 14px;
   color: #ddd9e8;
   text-align: center;
 }
@@ -104,16 +104,16 @@ body:has(.app-shell[data-primary-nav]) {
 .realm-nav-item > .ui-pressable-content {
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 1px;
   padding-inline: 1px;
-  font-size: .72rem;
+  font-size: .68rem;
   font-weight: 650;
   line-height: 1.15;
 }
 
 .realm-nav-item .clover-icon {
-  inline-size: 22px;
-  block-size: 22px;
+  inline-size: 19px;
+  block-size: 19px;
   opacity: .8;
 }
 
@@ -164,6 +164,7 @@ body:has(.app-shell[data-primary-nav]) {
   .realm-nav {
     position: relative;
     inset: auto;
+    width: auto;
     grid-column: 1;
     grid-row: 2;
     grid-template-columns: minmax(0, 1fr);

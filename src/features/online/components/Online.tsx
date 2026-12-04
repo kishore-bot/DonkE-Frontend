@@ -91,7 +91,7 @@ export function Online({ theme, active, session, setSession, onMatchActive, onSh
   if (game) return <LiveTable key={game} id={game} token={access} playerId={session.player.id} theme={theme}
     onExit={exitGame} onShowRules={onShowRules} />;
   if (!setup) return <main className="clover-page online-entry">
-    <CloverHeading title="Play online" icon="blades" />
+    <CloverHeading title="Play online" icon="blades" character="yami" />
     {loadError ? <><p role="alert">{loadError}</p><button className="clover-button" onClick={() => {
       setLoadError(''); setRetry(value => value + 1);
     }}>Retry</button></> : <p role="status">Loading your player setup…</p>}
@@ -114,7 +114,7 @@ export function Online({ theme, active, session, setSession, onMatchActive, onSh
     {room ? <RoomPanel lobby={lobby} room={room} session={session} />
       : queued ? <QueuedPanel lobby={lobby} token={access} />
       : <>
-        <CloverHeading title="Online lobby" icon="blades" />
+        <CloverHeading title="Online lobby" icon="blades" character="yami" />
         <div className="lobby-player">
           <p className="lobby-identity">{character ? <MatchCharacterAvatar id={character.id} /> : <CloverAvatar name={setup.display_name} />}
             <span><strong>{setup.display_name}</strong><small>{session.player.mmr} MMR{character ? ' · ' + character.name : ''}</small></span></p>

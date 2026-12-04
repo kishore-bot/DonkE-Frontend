@@ -25,7 +25,7 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
   const mode = room.mode === 'ranked' ? 'Ranked' : room.mode === 'classic' ? 'Classic' : 'Private room';
   const clock = deadline ?? acceptUntil;
   return <>
-    <CloverHeading title={room.mode ? 'Ready check' : 'Match room'} description={mode} icon="clover" />
+    <CloverHeading title={room.mode ? 'Ready check' : 'Match room'} description={mode} icon="clover" character="luck" />
     <div className="ready-board" data-locked={locked}>
       <strong role="status">{playing ? 'Match in progress' : deadline ? locked ? 'Ready locked' : 'Everyone is ready' : room.mode ? 'Match found' : room.seats.length + ' of ' + room.capacity + ' seats filled'}</strong>
       {clock && <span className="ready-clock" aria-label={deadline ? 'Seconds until hand setup' : 'Seconds left to accept'}>{secondsLeft(clock, now)}<small>s</small></span>}

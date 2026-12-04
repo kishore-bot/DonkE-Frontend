@@ -8,6 +8,7 @@ import { seatsBefore } from '../../features/table/helpers/rewind';
 import type { TableTheme } from '../../shared/theme/tableThemes';
 import { CloverIcon } from '../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
+import { ManaAtmosphere } from '../../shared/ui/ManaAtmosphere';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
 import { Text } from '../../shared/ui/Text';
 import { HandDock } from '../components/table/HandDock';
@@ -54,6 +55,7 @@ export function TableScreen({ theme, game, tableKind, duel, showEvents, onToggle
       {!view || !before ? <Text style={{ color: theme.textPrimary, padding: 14 }}>{game.busy ? 'Dealing cards…' : tableKind === 'practice' ? 'Practice is unavailable' : 'Story duel is unavailable'}</Text> : <>
         <ScrollRegion>
           <div className="arena-battlefield">
+            <ManaAtmosphere character={portrait === 'storm' ? 'yuno' : 'asta'} />
             <ArenaSeats seats={before.counts.slice(1).map((count, index) => ({
               index: index + 1, name: names[index + 1]!,
               // Campaign rivals without artwork show their initial.
