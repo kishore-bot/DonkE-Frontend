@@ -94,3 +94,9 @@ The optional sound pack maps short, locally bundled clips to direct UI actions. 
 ## Character art and lightweight effects
 
 The compact dock leaves the content and controls within thumb reach. Character artwork and magic effects belong to the scene layer, which shares the existing art library. Cards keep real rank and suit labels above one shared paper texture.
+
+## Player economy
+
+The server owns coin balances, purchase eligibility and equipped items. Progress loads wallet, achievements, season and catalog independently so players can spend coins during an achievements outage. The signed-in player's catalog also supplies the local profile and hand appearance.
+
+Progress Overview shows daily online match earnings beside the wallet balance. The wallet read supplies the match ledger total, payout limit and next UTC day boundary. Purchases and other rewards affect the balance independently. The browser formats the boundary in the player's local time zone.

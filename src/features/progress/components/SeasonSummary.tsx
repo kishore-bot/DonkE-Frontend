@@ -6,7 +6,7 @@ import type { Season, Standing } from '../types';
 export function SeasonSummary({ token, playerId, season, board, setBoard, busy, run, reload }: {
   token: string; playerId: string; season: Season | null;
   board?: Standing[]; setBoard: (board: Standing[]) => void;
-  busy: boolean; run: (work: () => Promise<void>) => Promise<void>; reload: () => Promise<void>;
+  busy: boolean; run: (work: () => Promise<void>) => Promise<void>; reload: () => void;
 }) {
   const rewards = seasonRewards(season);
   return <section className="panel">
@@ -23,7 +23,7 @@ export function SeasonSummary({ token, playerId, season, board, setBoard, busy, 
         <span><strong>{item.title}</strong><small>{item.requirement}</small></span>
         <button disabled={busy || item.locked || item.claimed} onClick={() => void run(async () => {
           await claim(token, season.season.id, item.kind, item.key);
-          await reload();
+          reload();
         })}>{item.claimed ? 'Claimed' : item.locked ? 'Locked' : 'Claim'}</button>
       </li>)}</ul>}
     </> : <p>No active season.</p>}

@@ -1,6 +1,8 @@
 import { asset } from '../../../shared/helpers/asset';
 import { characterArt, MatchCharacterAvatar, matchCharacter } from './MatchCharacterAvatar';
 
+import { PlayerLoadout, usePlayerFrame } from '../../progress/components/PlayerEquipment';
+
 export type ArenaPlayerPortrait = 'ember' | 'storm';
 export type ArenaPortrait = ArenaPlayerPortrait | 'keeper' | 'yami' | 'luck';
 
@@ -51,13 +53,15 @@ export function PlayerPortrait({ portrait, name, count, active, playable, charac
   portrait: ArenaPortrait; name: string; count: number; active: boolean; playable?: number;
   characterId?: string | null; characterName?: string | null;
 }) {
+  const frame = usePlayerFrame();
   const character = matchCharacter(characterId);
   const label = characterName ?? character?.name;
   const art = characterId ? <MatchCharacterAvatar id={characterId} /> : <img alt="" src={portraitAsset(portrait)} />;
-  return <details className="arena-identity" data-active={active}>
+  return <details className="arena-identity" data-player-frame={frame} data-active={active}>
     <summary>
       {art}
       <span><strong>{label ? name + ' · ' + label : name}</strong><small>{count} cards{playable !== undefined ? ' · ' + playable + ' playable' : ''}</small></span>
+      <PlayerLoadout compact />
       <span className="arena-character-label">Character</span>
     </summary>
     <div className="arena-character">

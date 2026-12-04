@@ -183,3 +183,11 @@
   .progress-page .clover-segments .clover-button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -2px; }
   .progress-achievement-status progress { appearance: auto; }
 }
+
+.daily-earnings progress {
+  display: block;
+  inline-size: 100%;
+  block-size: .5rem;
+  margin-block: .5rem;
+  accent-color: var(--progress-gold);
+}

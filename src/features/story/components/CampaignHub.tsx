@@ -53,7 +53,7 @@ export function CampaignHub({ opening, onDuel }: {
           </ExpressivePressable>
         </li>;
       })}</ol>
-      <p className="campaign-goal">Goal in every duel: empty your hand before you are the last one holding cards.</p>
+      <p className="campaign-goal">Escape to unlock the next hero chapter on this device. Seasonal challenges below award coins for eligible first clears.</p>
     </section> : <p className="campaign-goal">Pick Asta or Yuno to see their chapters.</p>}
   </>;
 }
