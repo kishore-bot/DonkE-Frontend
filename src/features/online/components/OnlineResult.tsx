@@ -26,7 +26,7 @@ export function OnlineResult({ id, token, theme, view, seats, playerSeat, player
     {result?.status === 'settled' ? <>
       {result.place !== null && <p>Escape place {result.place}</p>}
       {result.rewards && <ul className="player-list" aria-label="Settled rewards">
-        <li><span><CloverIcon name="coin" /> Coins earned</span><strong>{result.rewards.coins}</strong></li>
+        <li><span><CloverIcon name="coin" /> Match coins</span><strong>{result.rewards.coins}</strong></li>
         {result.rewards.season_points > 0 && <li><span>Season points</span><strong>{result.rewards.season_points}</strong></li>}
         {result.rewards.bank_coins > 0 && <li><span>Season bank coins</span><strong>{result.rewards.bank_coins}</strong></li>}
         {result.rewards.mmr_delta !== 0 && <li><span>Rating change</span><strong>{result.rewards.mmr_delta > 0 ? '+' : ''}{result.rewards.mmr_delta} MMR</strong></li>}

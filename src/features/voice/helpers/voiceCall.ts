@@ -154,15 +154,22 @@ export class VoiceCall {
   private async run() {
     while (!this.disposed) {
       const session = this.session;
+      let signalled = false;
+      const begin = Date.now();
       try {
-        if (session) await this.refresh(session);
+        if (session) signalled = await this.refresh(session);
         else if (this.snapshot.status === 'off') await this.look();
       } catch (failure) {
         this.recover(failure, session);
       }
       if (this.disposed) return;
+      // A poll that took a while was held open by the server (a long poll), so
+      // it already paced this loop; re-poll at once. The client only paces
+      // itself against a server that answers an idle poll immediately.
+      const held = Date.now() - begin > 1_000;
       const connecting = this.peers.some(peer => this.links.get(peer.player_id)?.state !== 'connected');
-      await this.pause(!this.session ? WATCH_POLL_MS : connecting ? CONNECTING_POLL_MS : STEADY_POLL_MS);
+      await this.pause(!this.session ? WATCH_POLL_MS
+        : signalled || held ? 0 : connecting ? CONNECTING_POLL_MS : STEADY_POLL_MS);
     }
   }
 
@@ -195,14 +202,15 @@ export class VoiceCall {
     if (this.snapshot.status === 'off') this.update({ talking: peers.map(peer => peer.name) });
   }
 
-  private async refresh(session: Session) {
+  /** Returns whether any connection messages arrived, so the loop re-polls at once. */
+  private async refresh(session: Session): Promise<boolean> {
     const update = await pollVoice(this.channel, this.token(), session.id, this.cursor);
-    if (this.session !== session) return;
+    if (this.session !== session) return false;
     this.cursor = update.next_after ?? this.cursor;
     this.peers = update.peers;
     await this.reconcile(session);
     for (const signal of update.signals) {
-      if (this.session !== session) return;
+      if (this.session !== session) return false;
       try {
         await this.receive(session, signal);
       } catch {
@@ -210,9 +218,10 @@ export class VoiceCall {
         if (link) link.state = 'failed';
       }
     }
-    if (this.session !== session) return;
+    if (this.session !== session) return false;
     this.update({ message: '' });
     this.report();
+    return update.signals.length > 0;
   }
 
   private recover(failure: unknown, session: Session | undefined) {

@@ -4,7 +4,7 @@ import { claim, loadSeasonGifts } from '../api/progress';
 
 const utc = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
 
-export function SeasonGiftInbox({ token, onClaim }: { token: string; onClaim: () => Promise<void> }) {
+export function SeasonGiftInbox({ token, onClaim }: { token: string; onClaim: () => void }) {
   const [seasons, setSeasons] = useState<Awaited<ReturnType<typeof loadSeasonGifts>>>();
   const [retry, setRetry] = useState(0);
   const [loadError, setLoadError] = useState('');
@@ -41,8 +41,9 @@ export function SeasonGiftInbox({ token, onClaim }: { token: string; onClaim: ()
             <button disabled={busy || gift.claimed} aria-label={(gift.claimed ? 'Claimed ' : 'Claim ') + (gift.act ? 'Act ' + gift.act + ' ' : '') + gift.title}
               onClick={() => void run(async () => {
                 await claim(token, season.season_id, gift.kind, gift.key, gift.week ?? undefined);
-                setSeasons(await loadSeasonGifts(token));
-                await onClaim();
+                onClaim();
+                setSeasons(undefined);
+                setRetry(value => value + 1);
               })}>{gift.claimed ? 'Claimed' : 'Claim'}</button>
           </li>;
         })}

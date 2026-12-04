@@ -1,4 +1,4 @@
-export type Item = { sku: string; label: string; slot: string; price: number; owned: boolean; equipped: boolean; available: boolean };
+export type Item = { sku: string; label: string; slot: string; price: number; owned: boolean; equipped: boolean; available: boolean; festival?: string | null };
 export type Achievement = { key: string; title: string; description: string; progress: number; target: number; unlocked_at: string | null };
 export type Season = {
   season: { id: string; theme: string; pack_key: string | null };
@@ -9,7 +9,6 @@ export type Season = {
   bonus: { tier: number; stars: number; reward: string; claimed: boolean }[];
 };
 export type Standing = { player_id: string; display_name?: string | null; points: number; peak_mmr: number };
-export type ProgressData = { wallet: { coins: number }; catalog: Item[]; season: Season | null; achievements: Achievement[] };
 export type Gift = {
   kind: 'tiers' | 'weekly' | 'bonus'; key: string; title: string; week: string | null; act: number | null;
   coins: number; points: number; cosmetic: string | null; claimed: boolean;

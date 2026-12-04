@@ -30,7 +30,7 @@ export function PlayerTabScreen({ tab, session, sceneTheme, onOpenLobby, onCampa
         <CloverIcon name="lock" /><p>{descriptions[tab]}</p>
         <button className="primary" onClick={onOpenLobby}>Sign in</button>
       </section> : tab === 'coach' ? <Coach token={session.access_token} />
-        : tab === 'progress' ? <Progress token={session.access_token} playerId={session.player.id} theme={sceneTheme} />
+        : tab === 'progress' ? <Progress key={session.player.id} onCampaign={onCampaign} token={session.access_token} playerId={session.player.id} theme={sceneTheme} />
         : <Friends token={session.access_token} playerId={session.player.id} openLobby={onOpenLobby} openStory={onCampaign} />}
       </main>
     </ScrollRegion>

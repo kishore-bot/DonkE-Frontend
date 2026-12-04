@@ -1,4 +1,5 @@
 // Style sheets load in this order: base, then each feature's own, then the shell overrides.
+import { PlayerEquipment } from '../features/progress/components/PlayerEquipment';
 import './styles/base.css';
 import { useState, type CSSProperties } from 'react';
 import { browserInvite } from '../features/online/helpers/invite';
@@ -92,6 +93,7 @@ export default function App() {
   }
 
   return (
+    <PlayerEquipment token={session?.access_token}>
     <div onClick={event => playControlSound(event.nativeEvent, 'click')}
       onChange={event => playControlSound(event.nativeEvent, 'change')} data-screen={screen} data-primary-nav={primaryNav || undefined} data-table-kind={screen === 'table' || screen === 'result' ? tableKind : undefined}
       className={'app-shell' + (realm ? ' realm-shell' : '') + (screen === 'table' || (screen === 'live_online' && matchActive) ? ' arena-shell' : '')}
@@ -145,5 +147,6 @@ export default function App() {
 
       </Block>
     </div>
+    </PlayerEquipment>
   );
 }

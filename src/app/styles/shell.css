@@ -4,6 +4,22 @@
   margin: auto;
   overflow: hidden;
 }
+.app-boundary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 520px);
+  height: 100dvh;
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+  color: #eadfca;
+  background: #140f22;
+}
+.app-boundary h1 { margin: 0; font-size: 1.3rem; }
+.app-boundary p { margin: 0; max-width: 30ch; color: #cfc6dc; }
 .app-shell > div { height: 100%; }
 .ui-block {
   display: flex;

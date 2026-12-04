@@ -602,3 +602,60 @@ describe('character dialogue', () => {
     await see('Biju strikes.');
   });
 });
+
+describe('app boundary', () => {
+  test('shows a recovery screen instead of a blank page when a child crashes', async () => {
+    const { AppBoundary } = await import('../src/app/components/AppBoundary');
+    function Boom(): never { throw new Error('boom'); }
+    document.body.innerHTML = '<div id="root"></div>';
+    root = createRoot(document.getElementById('root')!);
+    root.render(createElement(AppBoundary, null, createElement(Boom)));
+
+    await see('Something went wrong');
+    const reload = [...document.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Reload');
+    expect(reload).toBeTruthy();
+    // React and the boundary both log the deliberate crash; that is expected here.
+    problems = [];
+  });
+});
+
+test('the store remains usable during an achievements outage and applies equipped cosmetics', async () => {
+  let available = false;
+  let equipped = false;
+  const backend = open({ signedIn: true, overrides: [
+    [/^GET \/achievements$/, () => available ? { achievements: [] } : Response.json({ detail: 'Achievements unavailable' }, { status: 503 })],
+    [/^GET \/store\/catalog$/, () => [{ sku: 'monsoon_back', label: 'Monsoon card back', slot: 'card_back',
+      price: 60, owned: true, equipped, available: true }]],
+    [/^PUT \/store\/monsoon_back\/equip$/, () => { equipped = true; return new Response(null, { status: 204 }); }],
+  ] });
+  await click('Progress');
+  await see('Achievements unavailable');
+  await click('Store');
+  await see('Monsoon card back');
+  await click('Equip');
+  await see('Equipped');
+  expect(backend.called('PUT /store/monsoon_back/equip')).toBe(true);
+  await click('Overview');
+  available = true;
+  await click('Retry achievements');
+  await see('No achievements yet.');
+  await click('Profile');
+  await see('Monsoon card back');
+  expect(document.querySelector('[data-sku="monsoon_back"]')).not.toBeNull();
+});
+
+test('daily match coins use the separate wallet summary and refresh after the reset', async () => {
+  const reset = new Date(Date.now() + 1400).toISOString();
+  let reads = 0;
+  open({ signedIn: true, overrides: [[/^GET \/store\/wallet$/, () => ({
+    coins: 235, daily_match_coins: ++reads === 1 ? { earned: 100, limit: 100, resets_at: reset }
+      : { earned: 0, limit: 100, resets_at: new Date(Date.now() + 3600000).toISOString() },
+  })]] });
+  await click('Progress');
+  await see('235 coins');
+  await see('Daily limit reached.');
+  expect(document.querySelector('.daily-earnings time')?.getAttribute('datetime')).toBe(reset);
+  await see('0 / 100 coins');
+  await waitFor(() => document.querySelector('.daily-earnings progress')?.getAttribute('value') === '0', 'new day earnings');
+  expect(reads).toBe(2);
+});

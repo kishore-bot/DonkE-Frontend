@@ -5,6 +5,8 @@ import { ApiError } from '../../../shared/api/http';
 import { logout, me } from '../../auth/api/auth';
 import type { Session } from '../../auth/types';
 
+import { PlayerLoadout, usePlayerFrame } from '../../progress/components/PlayerEquipment';
+
 export function Account({ session, setSession, signIn }: {
   session?: Session; setSession: (session?: Session) => void; signIn: () => void;
 }) {
@@ -12,11 +14,12 @@ export function Account({ session, setSession, signIn }: {
   const [copied, setCopied] = useState(false);
   const [copyHint, setCopyHint] = useState('');
   const playerId = useRef<HTMLInputElement>(null);
+  const frame = usePlayerFrame();
   const name = session?.player.display_name ?? 'Guest';
 
   return <section className="panel">
-    <div className="account-identity"><CloverAvatar name={name} player />
-      <div><h2>{name}</h2><p>{session ? session.player.mmr + ' MMR' : 'Guest profile'}</p></div>
+    <div className="account-identity" data-player-frame={frame}><CloverAvatar name={name} player />
+      <div><h2>{name}</h2><p>{session ? session.player.mmr + ' MMR' : 'Guest profile'}</p>{session && <PlayerLoadout />}</div>
     </div>
     {session ? <>
       <label>Player ID<input ref={playerId} readOnly value={session.player.id} onFocus={event => event.target.select()} /></label>

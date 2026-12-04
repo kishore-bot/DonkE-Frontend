@@ -1,0 +1,17 @@
+.player-loadout { display: inline-flex; align-items: center; gap: .5rem; vertical-align: middle; }
+.player-loadout > span:last-child { display: grid; gap: .1rem; }
+.player-loadout strong, .player-loadout small { font-size: .78rem; line-height: 1.3; }
+.player-card-back {
+  display: inline-block; flex: none; width: 1.45rem; height: 2rem; border: 2px double #ffdea3;
+  border-radius: .22rem; box-shadow: inset 0 0 0 2px #152a45;
+  background: repeating-linear-gradient(45deg,#58457c 0 3px,#293048 3px 6px);
+}
+.player-card-back[data-sku=monsoon_back] { background: repeating-linear-gradient(155deg,#214a65 0 4px,#9fd8dd 4px 5px,#1e556c 5px 8px); }
+.player-card-back[data-sku=onam_pookalam_back] { background: repeating-radial-gradient(circle,#ffd468 0 2px,#963e46 3px 5px,#4d294d 6px); }
+.player-card-back[data-sku=christmas_star_back] { background: radial-gradient(circle,#ffe1a2 1px,transparent 2px) 0 0/6px 6px,#32483f; }
+[data-player-frame] .realm-profile-glyph, .account-identity[data-player-frame] .clover-avatar,
+.arena-identity[data-player-frame] summary > :first-child {
+  outline: 2px solid var(--frame-color,#ddaf6b); outline-offset: 2px;
+}
+[data-player-frame=vishu_kani_frame] { --frame-color: #f6d044; }
+[data-player-frame^="squad:"] { --frame-color: #91cfc5; }

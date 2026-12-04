@@ -1,57 +1,76 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useApiAction } from '../../../shared/hooks/useApiAction';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { CloverSegments } from '../../../shared/ui/CloverSegments';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { RecentResults } from '../../online/components/RecentResults';
-import { loadProgress } from '../api/progress';
-import type { ProgressData, Standing } from '../types';
+import { loadAchievements, loadSeason, loadWallet } from '../api/progress';
+import { useProgressResource } from '../hooks/useProgressResource';
+import type { Standing } from '../types';
+import { DailyEarnings } from './DailyEarnings';
 import { Achievements } from './Achievements';
+import { usePlayerCatalog } from './PlayerEquipment';
 import { SeasonGiftInbox } from './SeasonGiftInbox';
 import { SeasonSummary } from './SeasonSummary';
 import { Store } from './Store';
 import './progress.css';
 
-export function Progress({ token, playerId, theme }: { token: string; playerId: string; theme: ThemeId }) {
+function ResourceStatus({ name, resource }: { name: string; resource: { error?: string; refresh: () => void } }) {
+  return resource.error ? <div><p role="alert">{resource.error}</p>
+    <button onClick={resource.refresh}>Retry {name}</button></div> : <p role="status">Loading {name}…</p>;
+}
+
+export function Progress({ token, playerId, theme, onCampaign }: {
+  token: string; playerId: string; theme: ThemeId; onCampaign: () => void;
+}) {
   const [section, setSection] = useState<'Overview' | 'Rewards' | 'Store'>('Overview');
-  const [data, setData] = useState<ProgressData>();
-  const [loadError, setLoadError] = useState('');
-  const [retry, setRetry] = useState(0);
   const [board, setBoard] = useState<Standing[]>();
   const { run, busy, error } = useApiAction();
+  const wallet = useProgressResource(token, loadWallet);
+  const season = useProgressResource(token, loadSeason);
+  const achievements = useProgressResource(token, loadAchievements);
+  const catalog = usePlayerCatalog();
 
-  useEffect(() => {
-    let active = true;
-    loadProgress(token).then(value => { if (active) setData(value); }).catch(failure => {
-      if (active) setLoadError(failure.message);
-    });
-    return () => { active = false; };
-  }, [token, retry]);
-
-  if (!data) return <section className="player-feature">
-    {loadError ? <><p role="alert">{loadError}</p><button onClick={() => { setLoadError(''); setRetry(value => value + 1); }}>Retry</button></>
-      : <p role="status">Loading progress…</p>}
-  </section>;
-
-  const season = data.season;
-  const reload = async () => setData(await loadProgress(token));
+  function refreshStore() {
+    wallet.refresh();
+    catalog.refresh();
+  }
+  function refreshRewards() {
+    refreshStore();
+    season.refresh();
+    setBoard(undefined);
+  }
 
   return <section className="player-feature">
-    <CloverSegments label="Progress sections" choices={['Overview', 'Rewards', 'Store']} active={section} onSelect={setSection} />
+    <CloverSegments label="Progress sections" choices={['Overview', 'Rewards', 'Store']} active={section} onSelect={next => {
+      if (next === 'Store' && section !== 'Store') refreshStore();
+      if (next === 'Overview' && section !== 'Overview') wallet.refresh();
+      setSection(next);
+    }} />
     {section === 'Overview' && <>
       <dl className="clover-stats">
-        <div><dt><CloverIcon name="coin" />Balance</dt><dd>{data.wallet.coins} coins</dd></div>
-        <div><dt><CloverIcon name="crest" />Season points</dt><dd>{season?.points ?? '—'}</dd></div>
+        <div><dt><CloverIcon name="coin" />Balance</dt><dd>{wallet.data ? wallet.data.coins + ' coins' : '—'}</dd></div>
+        <div><dt><CloverIcon name="crest" />Season points</dt><dd>{season.data?.points ?? '—'}</dd></div>
       </dl>
-      <Achievements achievements={data.achievements} />
-      <RecentResults key={'results:' + playerId} token={token} theme={theme} />
+      {wallet.data && <DailyEarnings daily={wallet.data.daily} refresh={wallet.refresh} />}
+      {!wallet.data && <ResourceStatus name="wallet" resource={wallet} />}
+      {season.error && <ResourceStatus name="season" resource={season} />}
+      {achievements.data ? <Achievements achievements={achievements.data} /> : <ResourceStatus name="achievements" resource={achievements} />}
+      <RecentResults key={playerId} token={token} theme={theme} />
     </>}
     {section === 'Rewards' && <>
-      <SeasonSummary token={token} playerId={playerId} season={season} board={board} setBoard={setBoard} busy={busy} run={run} reload={reload} />
-      <SeasonGiftInbox key={'gifts:' + playerId} token={token} onClaim={reload} />
+      {season.data !== undefined ? <SeasonSummary token={token} playerId={playerId} season={season.data} board={board}
+        setBoard={setBoard} busy={busy} run={run} reload={refreshRewards} /> : <ResourceStatus name="season" resource={season} />}
+      <SeasonGiftInbox key={playerId} token={token} onClaim={refreshRewards} />
     </>}
-    {section === 'Store' && <Store token={token} coins={data.wallet.coins} catalog={data.catalog} packedSeason={Boolean(season?.season.pack_key)}
-      busy={busy} run={run} reload={reload} />}
+    {section === 'Store' && <>
+      {!wallet.data && <ResourceStatus name="wallet" resource={wallet} />}
+      {!catalog.data && <ResourceStatus name="catalog" resource={catalog} />}
+      {season.error && <ResourceStatus name="season" resource={season} />}
+      {wallet.data && catalog.data && <Store token={token} coins={wallet.data.coins} catalog={catalog.data}
+        seasonKnown={season.data !== undefined} packedSeason={Boolean(season.data?.season.pack_key)}
+        onCampaign={onCampaign} busy={busy} run={run} reload={refreshStore} />}
+    </>}
     {error && <p className="error" role="alert">{error}</p>}
   </section>;
 }
