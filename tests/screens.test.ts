@@ -51,10 +51,28 @@ function open({ path = '/', signedIn = false, overrides = [] as [RegExp, unknown
   return backend;
 }
 
+test('restored account collects once and can retry a temporarily unavailable reward', async () => {
+  let attempts = 0;
+  const backend = open({ signedIn: true, overrides: [[/^POST \/store\/daily-login$/, () => {
+    if (++attempts === 1) return new Response(null, { status: 503 });
+    return { reward_coins: 10, credited: false, balance: 100,
+      server_time: '2026-12-07T12:00:00Z', resets_at: '2026-12-08T00:00:00Z' };
+  }]] });
+  await see('Daily login coins could not be confirmed');
+  await click('Retry daily login');
+  await see('10 coins collected today');
+  window.dispatchEvent(new window.Event('focus'));
+  await click('Progress');
+  await see('10 coins collected today');
+  await see('100 coins');
+  expect(backend.calls.filter(call => call === 'POST /store/daily-login')).toHaveLength(2);
+});
+
 describe('guest', () => {
   test('plays a practice match from setup to result', async () => {
     const backend = open();
     await see('Welcome notice');
+    expect(backend.called('POST /store/daily-login')).toBe(false);
     await click('Play vs bots');
     await click('5 Seats');
     await click('Hard');

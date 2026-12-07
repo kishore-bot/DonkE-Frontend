@@ -1,4 +1,5 @@
 // Style sheets load in this order: base, then each feature's own, then the shell overrides.
+import { DailyLoginProvider } from '../features/progress/components/DailyLogin';
 import { PlayerEquipment } from '../features/progress/components/PlayerEquipment';
 import './styles/base.css';
 import { useState, type CSSProperties } from 'react';
@@ -93,6 +94,7 @@ export default function App() {
   }
 
   return (
+    <DailyLoginProvider token={session?.access_token}>
     <PlayerEquipment token={session?.access_token}>
     <div onClick={event => playControlSound(event.nativeEvent, 'click')}
       onChange={event => playControlSound(event.nativeEvent, 'change')} data-screen={screen} data-primary-nav={primaryNav || undefined} data-table-kind={screen === 'table' || screen === 'result' ? tableKind : undefined}
@@ -148,5 +150,6 @@ export default function App() {
       </Block>
     </div>
     </PlayerEquipment>
+    </DailyLoginProvider>
   );
 }
