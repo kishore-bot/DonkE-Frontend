@@ -2,12 +2,11 @@
 import { DailyLoginProvider } from '../features/progress/components/DailyLogin';
 import { PlayerEquipment } from '../features/progress/components/PlayerEquipment';
 import './styles/base.css';
-import { useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useState, type CSSProperties } from 'react';
 import { browserInvite } from '../features/online/helpers/invite';
 import { shouldResumeMatch } from '../features/online/helpers/matchPreferences';
 import { usePractice } from '../features/practice/hooks/usePractice';
 import type { Difficulty } from '../features/practice/types';
-import { Replay } from '../features/replay/components/Replay';
 import { StoryChallenge } from '../features/story/components/StoryChallenge';
 import { beginDuel, findDuel } from '../features/story/helpers/campaignProgress';
 import type { CampaignDuel, StoryEntry } from '../features/story/types';
@@ -23,11 +22,9 @@ import { usePlayerSession } from './hooks/usePlayerSession';
 import { useTableTheme } from './hooks/useTableTheme';
 import { isTab, type Screen } from './navigation';
 import { HomeScreen } from './screens/HomeScreen';
-import { CampaignScreen } from './screens/CampaignScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
 import { isPlayerTab, PlayerTabScreen } from './screens/PlayerTabScreen';
 import { PracticeSetupScreen, type BotLevel } from './screens/PracticeSetupScreen';
-import { ProfileScreen } from './screens/ProfileScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { TableScreen, type TableKind } from './screens/TableScreen';
 import './styles/shell.css';
@@ -40,6 +37,10 @@ import './styles/clover.css';
 import './styles/navigation.css';
 import './styles/materials.css';
 import { styles } from './styles/styles';
+
+const CampaignScreen = lazy(() => import('./screens/CampaignScreen').then(module => ({ default: module.CampaignScreen })));
+const ProfileScreen = lazy(() => import('./screens/ProfileScreen').then(module => ({ default: module.ProfileScreen })));
+const Replay = lazy(() => import('../features/replay/components/Replay').then(module => ({ default: module.Replay })));
 
 /** Owns navigation and the state that must survive moving between screens. */
 export default function App() {
@@ -115,8 +116,8 @@ export default function App() {
         {screen === 'home' && <HomeScreen notice={notice} seats={seats} session={session}
           onSetup={() => setScreen('practice_setup')} onReplay={() => setScreen('replay')} onCampaign={openCampaign}
           onShowRules={() => setShowRules(true)} onOpenLobby={openLobby} />}
-        {screen === 'campaign' && <CampaignScreen session={session} opening={campaignEntry.opening}
-          showSeason={campaignEntry.season} onDuel={startDuel} onStory={startStory} />}
+        {screen === 'campaign' && <Suspense fallback={<p role="status">Loading campaign…</p>}><CampaignScreen session={session} opening={campaignEntry.opening}
+          showSeason={campaignEntry.season} onDuel={startDuel} onStory={startStory} /></Suspense>}
 
         {screen === 'challenge' && challengeCode && <ScrollRegion>
           <StoryChallenge code={challengeCode} onPlay={startStory} />
@@ -134,7 +135,9 @@ export default function App() {
           onDuel={startDuel} onNextChapter={next => showCampaign({ opening: next, season: false })}
           onStory={startStory} onPlayAgain={startPracticeGame} onCampaign={openCampaign} onHome={goHome} />}
 
-        {screen === 'replay' && <ScrollRegion><main className="clover-page"><Replay theme={sceneTheme} /></main></ScrollRegion>}
+        {screen === 'replay' && <ScrollRegion><main className="clover-page">
+          <Suspense fallback={<p role="status">Loading replay…</p>}><Replay theme={sceneTheme} /></Suspense>
+        </main></ScrollRegion>}
         {onlineOpened && <LobbyScreen theme={theme} sceneTheme={sceneTheme} active={screen === 'live_online'}
           session={session} setSession={setSession} matchActive={matchActive} onMatchActive={setMatchActive} onShowRules={() => setShowRules(true)}
           onPractice={() => setScreen('practice_setup')} />}
@@ -142,8 +145,8 @@ export default function App() {
         {isPlayerTab(screen) && <PlayerTabScreen tab={screen} session={session} sceneTheme={sceneTheme}
           onOpenLobby={openLobby} onCampaign={() => showCampaign({ season: true })} />}
 
-        {screen === 'profile' && <ProfileScreen themeKey={themeKey} onTheme={setThemeKey}
-          session={session} setSession={setSession} onOpenLobby={openLobby} onStory={startStory} />}
+        {screen === 'profile' && <Suspense fallback={<p role="status">Loading profile…</p>}><ProfileScreen themeKey={themeKey} onTheme={setThemeKey}
+          session={session} setSession={setSession} onOpenLobby={openLobby} onStory={startStory} /></Suspense>}
 
         <RulesModal visible={showRules} onDismiss={() => setShowRules(false)} />
 

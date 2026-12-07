@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
     // The path the site is served from, such as /donke/ for a subfolder.
     base: env.DONKE_BASE_PATH || '/',
     plugins: [react()],
+    build: { target: ['chrome107', 'edge107', 'firefox104', 'safari16'] },
     resolve: { dedupe: ['react', 'react-dom', 'three', '@react-three/fiber'] },
     server: {
       // Fixed port: Google sign-in origins and the backend's media CORS name it.
