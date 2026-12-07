@@ -7,6 +7,7 @@ import { RecentResults } from '../../online/components/RecentResults';
 import { loadAchievements, loadSeason, loadWallet } from '../api/progress';
 import { useProgressResource } from '../hooks/useProgressResource';
 import type { Standing } from '../types';
+import { DailyLoginStatus, useLoginRewardReset } from './DailyLogin';
 import { DailyEarnings } from './DailyEarnings';
 import { Achievements } from './Achievements';
 import { usePlayerCatalog } from './PlayerEquipment';
@@ -28,7 +29,8 @@ export function Progress({ token, playerId, theme, onCampaign }: {
   const [section, setSection] = useState<'Overview' | 'Rewards' | 'Store'>('Overview');
   const [board, setBoard] = useState<Standing[]>();
   const { run, busy, error } = useApiAction();
-  const wallet = useProgressResource(token, loadWallet);
+  const loginReset = useLoginRewardReset();
+  const wallet = useProgressResource(token, loadWallet, loginReset);
   const season = useProgressResource(token, loadSeason);
   const achievements = useProgressResource(token, loadAchievements);
   const catalog = usePlayerCatalog();
@@ -54,6 +56,7 @@ export function Progress({ token, playerId, theme, onCampaign }: {
         <div><dt><CloverIcon name="coin" />Balance</dt><dd>{wallet.data ? wallet.data.coins + ' coins' : '—'}</dd></div>
         <div><dt><CloverIcon name="crest" />Season points</dt><dd>{season.data?.points ?? '—'}</dd></div>
       </dl>
+      <DailyLoginStatus />
       {wallet.data && <DailyEarnings daily={wallet.data.daily} refresh={wallet.refresh} />}
       {!wallet.data && <ResourceStatus name="wallet" resource={wallet} />}
       {season.error && <ResourceStatus name="season" resource={season} />}

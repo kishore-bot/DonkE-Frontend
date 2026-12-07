@@ -110,3 +110,7 @@ Event emotes follow the selected seasonal character in the event hall and the se
 The permanent campaign lets a player choose a starting hero. Starting the first chapter commits that choice on this device. Completing the arc opens the other hero and preserves cleared chapters for replay. Existing started arcs remain available after upgrading.
 
 Progress and the Store use the current season response for points, milestones, earned coins and active perks. Claims go through the existing reward service. The medal event adds a distinct completion point per finished game, a milestone track, event medals to spend, a character-specific shop and a time-limited redemption window. This follows the two-currency structure of [Supercell’s medal event](https://supercell.com/en/games/clashofclans/blog/news/equipment-blast-medal-event/). The account service settles completions and purchases. Signed-in story arcs use the account journal. Guest arcs continue using the device save.
+
+## Daily login coins
+
+Opening the game with a signed-in account awards 10 spendable coins on the first visit of each UTC day. The account wallet owns this reward across devices. Home reports the reward and the next reset in local time. The award is independent of seasons, matches and medals.

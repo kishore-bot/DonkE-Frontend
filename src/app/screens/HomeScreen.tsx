@@ -1,4 +1,5 @@
 import { lazy, Suspense, type CSSProperties } from 'react';
+import { DailyLoginStatus } from '../../features/progress/components/DailyLogin';
 import type { Session } from '../../features/auth/types';
 import { asset } from '../../shared/helpers/asset';
 import { CloverIcon, type CloverMark } from '../../shared/ui/CloverIcon';
@@ -53,6 +54,7 @@ export function HomeScreen({ notice, seats, session, onSetup, onReplay, onCampai
         </div>
       </section>
 
+      <DailyLoginStatus />
       {notice && <p className="realm-notice" role="status">{notice}</p>}
 
       <section className="realm-actions" aria-label="Play DonKE">
