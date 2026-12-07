@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { loadHighlight } from '../api/attempts';
 import type { Highlight, StoryAttempt } from '../types';
+import { eventReward } from '../../../domain/eventEmotes';
+import { EventShowcase } from '../../season/components/EventShowcase';
 import { StoryScene } from './StoryScene';
 
 export function StandoutStrike({ attempt, token }: { attempt: StoryAttempt; token: string }) {
@@ -29,9 +31,10 @@ export function StandoutStrike({ attempt, token }: { attempt: StoryAttempt; toke
     <p>Move {highlight.move} · {highlight.card.rank} of {highlight.card.suit}</p>
     <p>Estimated chance to avoid the Donkey {pct(highlight.played_safe_rate)}. Another legal option scored {pct(highlight.alternative_safe_rate)}.</p>
     <small>{highlight.legal_choices} legal choices · {highlight.played_samples} samples for your card</small>
-    <h3>{highlight.emote.title}</h3>
+    <h3>{eventReward(highlight.emote.sku)?.title ?? highlight.emote.title}</h3>
     {signature > 0 && <div className="season-preview">
-      <StoryScene scene={attempt} motion={highlight.emote.motion} signature={signature} />
+      {highlight.emote.sku && <EventShowcase key={signature} id={attempt.character.id} name={attempt.character.name} sku={highlight.emote.sku} />}
+      <StoryScene scene={attempt} costume={eventReward(highlight.emote.sku)?.style} motion={highlight.emote.motion} signature={signature} />
     </div>}
     <div className="season-actions">
       <button onClick={() => setSignature(value => value + 1)}>{signature ? 'Replay emote' : 'Play emote'}</button>

@@ -1,10 +1,11 @@
 export type Item = { sku: string; label: string; slot: string; price: number; owned: boolean; equipped: boolean; available: boolean; festival?: string | null };
 export type Achievement = { key: string; title: string; description: string; progress: number; target: number; unlocked_at: string | null };
 export type Season = {
-  season: { id: string; theme: string; pack_key: string | null };
+  season: { id: string; theme: string; ends_at?: string; pack_key: string | null };
   points: number;
   stars: number;
-  tiers: { tier: number; points: number; coins: number; claimed: boolean }[];
+  tiers: { tier: number; points: number; coins: number; reward?: string | null; claimed: boolean }[];
+  perks?: { key: string; title: string; tier: number; active: boolean }[];
   weekly: { key: string; title: string; progress: number; target: number; claimed: boolean }[];
   bonus: { tier: number; stars: number; reward: string; claimed: boolean }[];
 };

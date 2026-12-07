@@ -1,3 +1,7 @@
+import { useMemo } from 'react';
+import { cosmeticEmoteLabel, eventReward } from '../../../domain/eventEmotes';
+import { EventShowcase } from '../../season/components/EventShowcase';
+import { MatchCharacterAvatar, matchCharacter } from '../../table/components/MatchCharacterAvatar';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
@@ -42,7 +46,10 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
     : showing ? (actor === undefined ? 'Watch the table' : actor === seat ? 'Your move' : (names[actor] ?? 'A player') + '’s move')
     : ownTurn ? 'Your turn' : turnName ? turnName + '’s turn' : 'Waiting for the table';
   const portrait = theme === 'tempest' ? 'storm' : 'ember';
-  const lastReaction = feed.at(-1);
+  const lastReaction = useMemo(() => [...feed].reverse().find(item => item.kind === 'emote'), [feed]);
+  const sender = lastReaction && state?.seats[lastReaction.seat];
+  const performer = sender?.character_name ?? matchCharacter(sender?.character_id)?.name ?? sender?.character_id;
+  const player = lastReaction?.seat === seat ? 'You' : sender?.display_name ?? 'A player';
   const emoteAge = lastReaction ? now - Number(lastReaction.id.split('-')[0]) : Infinity;
   const resultVisible = finished && !current;
   // Voice chat needs another person at the table; bots cannot talk.
@@ -87,16 +94,22 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
           <div className="arena-trick-zone">
             <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={seat} />
             {caption && <p className="match-caption" role="status">{matchEventLabel(caption, names, seat)}</p>}
-            {lastReaction?.kind === 'emote' && emoteAge >= 0 && emoteAge < 4500 && <p className="arena-reaction" role="status">
-              {lastReaction.seat === seat ? 'You' : state.seats[lastReaction.seat]?.display_name ?? 'A player'} · {tableEmotes[lastReaction.value] ?? 'Emote'}
-            </p>}
+            {lastReaction && emoteAge >= 0 && emoteAge < 4500 && (
+              eventReward(lastReaction.value) && performer
+                ? <div className="event-reaction" key={lastReaction.id}><EventShowcase id={sender?.character_id}
+                  name={performer} sku={lastReaction.value} player={player} /></div>
+                : <p className="arena-reaction" role="status" key={lastReaction.id}>
+                  {sender?.character_id && <MatchCharacterAvatar id={sender.character_id} />}
+                  {player}{performer && ' · ' + performer} · {tableEmotes[lastReaction.value] ?? cosmeticEmoteLabel(lastReaction.value) ?? 'Emote'}
+                </p>
+            )}
           </div>
         </div>}
       </ScrollRegion>}
       {!finished && <HandControls playerId={playerId} gameId={id} view={view} preparing={preparing} playable={playable} pending={pending} selected={selected}
         playerName={state.seats[seat]?.bot ? 'Your seat · Bot' : 'You'} portrait={portrait}
         characterId={state.seats[seat]?.character_id} characterName={state.seats[seat]?.character_name}
-        tools={<TableSocial feed={feed} seats={state.seats} connected={connected} turnSeconds={playable ? remaining : undefined}
+        tools={<TableSocial character={state.seats[seat]?.character_id} feed={feed} seats={state.seats} connected={connected} turnSeconds={playable ? remaining : undefined}
           error={socialError} onSend={sendSocial} />}
         onSelect={setSelected} onPlay={submit} />}
     </>}

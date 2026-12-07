@@ -2,30 +2,31 @@ import { CanvasTexture, SRGBColorSpace } from 'three';
 import { isRedSuit, rankLabel, suits } from '../../../domain/cards';
 import type { PlayedCard } from '../../../domain/match';
 
-/** Draws a table card's face to a canvas texture. The caller disposes it. */
+/** High-resolution face for the perspective replay table. The caller disposes the texture. */
 export function cardTexture(played: PlayedCard) {
   const canvas = document.createElement('canvas');
-  canvas.width = 192;
-  canvas.height = 264;
+  canvas.width = 384;
+  canvas.height = 528;
   const ink = canvas.getContext('2d')!;
   const { card } = played;
-  const parchment = ink.createLinearGradient(0, 0, 192, 264);
-  parchment.addColorStop(0, '#fff9e9');
-  parchment.addColorStop(1, '#ecd7b8');
-  ink.fillStyle = parchment;
-  ink.fillRect(0, 0, 192, 264);
-  ink.strokeStyle = '#b0976c';
+  ink.fillStyle = '#fcf9f1';
+  ink.fillRect(0, 0, 384, 528);
+  ink.strokeStyle = '#c5bdac';
   ink.lineWidth = 3;
-  ink.strokeRect(5, 5, 182, 254);
-  ink.fillStyle = isRedSuit(card.suit) ? '#a31d38' : '#201d2b';
-  ink.font = 'bold 48px Georgia, serif';
-  ink.fillText(rankLabel(card.rank), 16, 55);
-  ink.font = '104px serif';
-  ink.textAlign = 'center';
-  ink.fillText(suits[card.suit], 96, 172);
-  ink.font = '24px sans-serif';
-  ink.fillText('Seat ' + (played.seat + 1), 96, 235);
-  const image = new CanvasTexture(canvas);
-  image.colorSpace = SRGBColorSpace;
-  return image;
+  ink.strokeRect(13, 13, 358, 502);
+  ink.fillStyle = isRedSuit(card.suit) ? '#a21e40' : '#182238';
+  ink.font = 'bold 158px sans-serif';
+  ink.fillText(rankLabel(card.rank), 29, 162);
+  ink.textAlign = 'right';
+  const suit = suits[card.suit] + '\uFE0E';
+  ink.font = '78px serif';
+  ink.fillText(suit, 350, 104);
+  ink.font = '220px serif';
+  ink.fillText(suit, 343, 389);
+  ink.textAlign = 'left';
+  ink.font = 'bold 32px sans-serif';
+  ink.fillText('Seat ' + (played.seat + 1), 35, 475);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
 }

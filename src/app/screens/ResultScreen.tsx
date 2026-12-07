@@ -39,7 +39,7 @@ export function ResultScreen({ game, session, duel, practice, onDuel, onNextChap
     </div>
   </main></ScrollRegion>;
   if (duel) return <ScrollRegion><main className="clover-page match-results">
-    <CampaignResult duel={duel} won={Boolean(view?.escape_order.includes(0))}
+    <CampaignResult duel={duel} account={Boolean(session)} won={Boolean(view?.escape_order.includes(0) || view?.outcome?.reason === 'all_safe')}
       onNext={onNextChapter} onRetry={() => onDuel(duel)} onChapters={onCampaign} />
   </main></ScrollRegion>;
   return (

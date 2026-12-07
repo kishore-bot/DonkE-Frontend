@@ -304,13 +304,6 @@
 }
 .live-hand-grid button { flex: 0 0 auto; min-width: 0; padding: 1px; background: transparent; }
 .live-hand-grid button[data-legal=true], .online-hand[data-preparing=true] .live-hand-grid button:disabled { opacity: 1; }
-.arena-match .face {
-  width: clamp(42px, 12cqw, 57px);
-  min-width: 0;
-  min-height: clamp(58px, 17cqw, 80px);
-  padding-inline: 5px;
-}
-.arena-match .live-pile .face, .arena-match .played .face { min-height: 48px; width: clamp(35px, 9vw, 51px); }
 .arena-match .table-event-log { flex: 0 1 auto; max-height: min(18dvh, 8rem); margin: 0; border-radius: 0; }
 .arena-dialog, .arena-rules-panel {
   width: min(calc(100% - 22px), 480px);

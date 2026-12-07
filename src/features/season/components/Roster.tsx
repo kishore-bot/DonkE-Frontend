@@ -52,7 +52,8 @@ export function Roster({ cast, seasonId, packKey, routes, session, onStory }: {
     }
   }
 
-  const lead = cast.find(item => item.id === selected) ?? cast[0];
+  const chosen = cast.find(item => item.id === selected);
+  const lead = chosen ?? cast[0];
   return <>
     <div className="season-cast" role="group" aria-label="Season characters">
       {cast.map(item => <button key={item.id} type="button" aria-pressed={preview?.id === item.id} onClick={() => {
@@ -85,7 +86,7 @@ export function Roster({ cast, seasonId, packKey, routes, session, onStory }: {
     <label><input type="checkbox" checked={adaptive} onChange={event => setAdaptive(event.target.checked)} /> Adaptive rival</label>
     <StoryChapters seasonId={seasonId} token={token} disabled={loading || saving}
       play={chapterId => onStory({ seasonId, chapterId, character: lead, token, adaptive, route })} />
-    {token && <EmoteLoadout seasonId={seasonId} token={token} packKey={packKey} character={lead} />}
+    {token && <EmoteLoadout key={seasonId + token} seasonId={seasonId} token={token} packKey={packKey} character={loading ? undefined : chosen} />}
     {token && <StoryProgress seasonId={seasonId} token={token} characterId={selected} scene={{ pack_key: packKey, character: lead }} />}
     {error && <p role="alert">{error}</p>}
   </>;

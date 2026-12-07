@@ -6,11 +6,11 @@
   --surface-edge: #dfddfa30;
   --surface-quiet-edge: #dfddfa1c;
   --surface-shadow: inset 0 1px #f2efff18, 0 8px 22px #080a1466;
-  --control-shadow: inset 0 1px #f4efff24, 0 3px 9px #080a1466;
+  --control-shadow: inset 1px 1px #eee8ff36, inset -1px -1px #0e102a80, 2px 4px 7px #07091866, -2px -2px 5px #b8b7f412;
   --glass-solid: #202231;
-  --glass-fill: linear-gradient(162deg, #53576e99, #202231e8 76%);
-  --glass-edge: #e5e5ff45;
-  --glass-shadow: inset 0 1px #f7f1ff31, 0 8px 24px #08091180;
+  --glass-fill: linear-gradient(138deg, #6b708a66, #222438c7 48%, #22243ac9);
+  --glass-edge: #e6e6ff4a;
+  --glass-shadow: inset 1px 1px 0 #f6f4ff40, inset -1px -1px 0 #0a091a7a, 3px 6px 16px #07091365, -2px -2px 8px #aaa6ee0c;
   --action-fill: linear-gradient(170deg, #ffe7ad, #eaba70);
   --action-shadow: inset 0 1px #fff7d6, 0 4px 12px #0b091665;
   --selection-fill: linear-gradient(155deg, #57506e, #343145);
@@ -264,34 +264,9 @@
 
 .app-shell :is(.rules-dialog, .arena-dialog)::backdrop { background: #080913b8; }
 
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .app-shell :is(.realm-header-back.ui-pressable, .realm-story-link.ui-pressable, .realm-banner-action.ui-pressable,
-    .arena-match .arena-hud, .arena-match .arena-live-tools, .arena-match .arena-dock, .replay-transport, .rules-dialog > .clover-rules, .arena-dialog),
-  .app-shell:not([data-primary-nav]) .realm-profile.ui-pressable {
-    background: var(--glass-fill);
-    -webkit-backdrop-filter: blur(16px) saturate(135%);
-    backdrop-filter: blur(16px) saturate(135%);
-  }
-}
-
 .app-shell :is(button, input, select, summary, textarea):focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .app-shell .realm-home .realm-arrow {
-    background: var(--glass-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .app-shell :is(.realm-header-back.ui-pressable, .realm-story-link.ui-pressable, .realm-banner-action.ui-pressable,
-    .arena-match .arena-hud, .arena-match .arena-live-tools, .arena-match .arena-dock, .replay-transport, .rules-dialog > .clover-rules, .arena-dialog),
-  .app-shell:not([data-primary-nav]) .realm-profile.ui-pressable {
-    background: var(--glass-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 @media (forced-colors: active) {
@@ -324,3 +299,67 @@
   .app-shell > .ui-block > .ui-scroll,
   .app-shell .arena-match > .ui-scroll { scrollbar-width: auto; }
 }
+
+/* The illustration already contains the sword. Project its moving blade effect above the hilt. */
+.hero-blade-fire {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: -2%;
+  top: -2%;
+  width: 48%;
+  height: 70%;
+  transform: rotate(34deg);
+  filter: drop-shadow(0 0 3px #ed265e88);
+}
+.hero-blade-fire canvas { display: block; }
+@media (min-width: 720px) {
+  .hero-blade-fire { left: 4%; top: -5%; transform: rotate(42deg); }
+}
+
+/* Keep readable type against the scenery while letting the panel edges pick up its light. */
+.app-shell:not(.realm-shell,.arena-shell) > .ui-block,
+.app-shell[data-primary-nav]:not(.realm-shell) > .ui-block {
+  background: linear-gradient(155deg,#131724d6,#171528e6 45%,#101523ef),
+    var(--arena-art) center 32% / cover no-repeat, #151622;
+}
+.app-shell .clover-page.progress-page { background: transparent; }
+.app-shell .realm-home .realm-tile.ui-pressable { border-color: #e6d8f052; box-shadow: var(--glass-shadow); }
+.app-shell .realm-home .realm-tile::after { box-shadow: inset 1px 1px #fffbfa47; }
+.app-shell .realm-home .realm-tile .ui-pressable-content { text-shadow: 0 1px 2px #10121c; }
+.app-shell :is(.clover-page,.realm-campaign) :is(input:not([type=checkbox],[type=range]),select,textarea),
+.app-shell .clover-segments {
+  box-shadow: inset 2px 3px 6px #07091675, inset -1px -1px #b5afde20;
+}
+.app-shell .clover-button:not(:disabled):active,
+.app-shell .arena-control:not(:disabled):active { box-shadow: inset 2px 3px 6px #090a1c87, inset -1px -1px #e9dfff30; }
+
+/* Navigation, cards of content and floating controls share a solid default material. */
+.app-shell :is(.realm-nav,.realm-header-back.ui-pressable,.realm-story-link.ui-pressable,.realm-banner-action.ui-pressable,
+  .realm-profile.ui-pressable,.clover-page .panel,.realm-campaign .season-panel,.clover-panel,.clover-stats > div,
+  .lobby-player,.realm-campaign .hero-select,.realm-campaign .chapter-map,.arena-match .arena-hud,
+  .arena-match .arena-dock,.arena-match .arena-live-tools,.replay-transport,.arena-dialog,.rules-dialog > .clover-rules),
+.app-shell .realm-home .realm-tile > .ui-pressable-content {
+  background: var(--glass-solid);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .app-shell :is(.realm-nav,.realm-header-back.ui-pressable,.realm-story-link.ui-pressable,.realm-banner-action.ui-pressable,
+      .realm-profile.ui-pressable,.clover-page .panel,.realm-campaign .season-panel,.clover-panel,.clover-stats > div,
+      .lobby-player,.realm-campaign .hero-select,.realm-campaign .chapter-map,.arena-match .arena-hud,
+      .arena-match .arena-dock,.arena-match .arena-live-tools,.replay-transport,.arena-dialog,.rules-dialog > .clover-rules),
+    .app-shell .realm-home .realm-tile > .ui-pressable-content {
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: blur(14px) saturate(132%);
+      backdrop-filter: blur(14px) saturate(132%);
+    }
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .app-shell :is(.realm-nav,.realm-header,.realm-profile,.realm-arrow,.arena-dock,.arena-hud,.arena-live-tools) {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) { .hero-blade-fire { display: none; } }

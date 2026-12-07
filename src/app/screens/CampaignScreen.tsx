@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { Session } from '../../features/auth/types';
 import { SeasonPanel } from '../../features/season/components/SeasonPanel';
+import { loadJournal } from '../../features/story/api/campaignJournal';
+import { useProgressResource } from '../../features/progress/hooks/useProgressResource';
 import { CampaignHub } from '../../features/story/components/CampaignHub';
 import { PendingAwakening } from '../../features/story/components/PendingAwakening';
 import { ResumeStory } from '../../features/story/components/ResumeStory';
@@ -13,6 +15,7 @@ export function CampaignScreen({ session, opening, showSeason, onDuel, onStory }
   session?: Session; opening?: CampaignDuel; showSeason: boolean;
   onDuel: (duel: CampaignDuel) => void; onStory: (entry: StoryEntry) => void;
 }) {
+  const journal = useProgressResource(session?.access_token, loadJournal);
   const [season, setSeason] = useState(showSeason);
   return <ScrollRegion>
     <main className="realm-campaign">
@@ -20,7 +23,8 @@ export function CampaignScreen({ session, opening, showSeason, onDuel, onStory }
       {session && <ResumeStory key={'resume:' + session.player.id} token={session.access_token}
         onResume={() => onStory({ resumeToken: session.access_token })} />}
       {session && <PendingAwakening key={'reward:' + session.player.id} token={session.access_token} />}
-      <CampaignHub opening={opening} onDuel={onDuel} />
+      {(!session || journal.data) ? <CampaignHub opening={opening} journal={journal.data} onDuel={onDuel} />
+        : journal.error ? <button onClick={journal.refresh}>Retry campaign progress</button> : <p role="status">Loading your character arcs…</p>}
       <ExpressivePressable className="clover-button clover-quiet season-toggle" feedback="tap" pressed={season}
         onPress={() => setSeason(!season)}>{season ? 'Hide season rewards' : 'Season challenges and rewards'}</ExpressivePressable>
       {season && <SeasonPanel session={session} onStory={onStory} />}

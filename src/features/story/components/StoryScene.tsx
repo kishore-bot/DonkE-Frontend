@@ -1,3 +1,4 @@
+import type { EventCostume } from '../../../domain/eventEmotes';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { asset } from '../../../shared/helpers/asset';
 import type { StageMotion } from '../../home/types';
@@ -6,8 +7,8 @@ import type { SceneIdentity } from '../types';
 
 const Stage = lazy(() => import('../../home/components/Stage'));
 
-export function StoryScene({ scene, signature, motion }: {
-  scene: SceneIdentity; signature: number; motion?: StageMotion;
+export function StoryScene({ scene, signature, motion, costume }: {
+  scene: SceneIdentity; signature: number; motion?: StageMotion; costume?: EventCostume;
 }) {
   // The published model belongs to one pack and character, like the cue above it.
   const identity = scene.pack_key + ':' + scene.character.id;
@@ -26,7 +27,7 @@ export function StoryScene({ scene, signature, motion }: {
     : scene.character.model_url);
   if (approved === undefined) return <p role="status">Loading character scene…</p>;
   return <Suspense fallback={<p role="status">Loading character scene…</p>}>
-    <Stage theme={scene.character.stage_theme} hero signature={signature} motion={motion}
+    <Stage theme={scene.character.stage_theme} hero signature={signature} motion={motion} costume={costume}
       modelUrl={approved ?? bundledModel} fallbackModel={bundledModel} />
   </Suspense>;
 }

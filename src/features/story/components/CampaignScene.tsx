@@ -1,8 +1,10 @@
-import { Canvas, useFrame, useLoader } from '@react-three/fiber';
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { Canvas, createPortal, useFrame, useLoader } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { AnimationMixer, LoopOnce } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { BladeFire } from '../../../shared/scene/BladeFire';
+import { SceneBoundary } from '../../../shared/scene/SceneBoundary';
 import { asset } from '../../../shared/helpers/asset';
 
 import type { CampaignStage } from '../types';
@@ -37,7 +39,15 @@ function Actor({ name, position, yaw, clip, sequence }: {
   }, [clip, mixer, rig, sequence]);
 
   useFrame((_, delta) => mixer.update(delta));
-  return <group position={position} rotation-y={yaw}><primitive object={scene} /></group>;
+  const swordHand = name === 'asta' && scene.getObjectByName('handR');
+  return <group position={position} rotation-y={yaw}>
+    <primitive object={scene} />
+    {swordHand && createPortal(<SceneBoundary fallback={null}><Suspense fallback={null}>
+      <group position={[0, -.22, 0]} rotation-z={Math.PI} scale={[1.1, .8, 1]}>
+        <BladeFire />
+      </group>
+    </Suspense></SceneBoundary>, swordHand)}
+  </group>;
 }
 
 function HageTower() {

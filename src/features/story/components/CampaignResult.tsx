@@ -1,20 +1,28 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
-import { findDuel, recordClear } from '../helpers/campaignProgress';
+import { canPerform, eventReward } from '../../../domain/eventEmotes';
+import { usePlayerCatalog } from '../../progress/components/PlayerEquipment';
+import { EventShowcase } from '../../season/components/EventShowcase';
+import { campaign } from '../helpers/script';
+import { clearedCount, findDuel, recordClear } from '../helpers/campaignProgress';
 import type { CampaignDuel } from '../types';
 import { AstaVoice } from './AstaVoice';
 import { CampaignStageView } from './CampaignStageView';
 import { SpeakerPortrait } from './SpeakerPortrait';
 import './campaign.css';
 
-export function CampaignResult({ duel, won, onNext, onRetry, onChapters }: {
-  duel: CampaignDuel; won: boolean; onNext: (duel: CampaignDuel) => void; onRetry: () => void; onChapters: () => void;
+export function CampaignResult({ duel, won, account, onNext, onRetry, onChapters }: {
+  duel: CampaignDuel; won: boolean; account: boolean; onNext: (duel: CampaignDuel) => void; onRetry: () => void; onChapters: () => void;
 }) {
-  useEffect(() => { if (won) recordClear(duel); }, [won, duel.heroId, duel.chapterId]);
+  useEffect(() => { if (won && !account) recordClear(duel); }, [won, account, duel.heroId, duel.chapterId]);
+  const { data: catalog } = usePlayerCatalog();
+  const [performance, setPerformance] = useState<{ sku: string; take: number }>();
+  const rewards = catalog?.filter(item => item.owned && eventReward(item.sku) && canPerform(item.sku, duel.heroId));
   const found = findDuel(duel);
   if (!found) return null;
   const { chapter, next, hero } = found;
 
+  const other = campaign.find(item => item.id !== hero.id);
   return <section className="story-scene clover-panel" aria-labelledby="campaign-result">
     <header><small>{chapter.title}</small>
       <h2 id="campaign-result">{won ? 'Chapter cleared' : 'Defeated'}</h2></header>
@@ -27,11 +35,21 @@ export function CampaignResult({ duel, won, onNext, onRetry, onChapters }: {
           {line.voice && <AstaVoice clip={line.voice} />}
         </div>
       </div>)}
-    {won && !next && <p className="campaign-goal">You finished {hero.name}’s chapters. More story is coming.</p>}
+    {won && !!rewards?.length && <section aria-label="Chapter celebration">
+      <h3>Celebrate as {hero.name}</h3>
+      <div className="campaign-emotes">{rewards.map(item =>
+        <button className="clover-button clover-quiet" key={item.sku} onClick={() =>
+          setPerformance(previous => ({ sku: item.sku, take: (previous?.take ?? 0) + 1 }))}>{eventReward(item.sku)?.title}</button>)}</div>
+      {performance && <EventShowcase key={performance.take} id={hero.id} name={hero.name} sku={performance.sku} />}
+    </section>}
+    {won && !next && <p className="campaign-goal">You completed {hero.name}’s arc.</p>}
     <div className="story-actions">
       <ExpressivePressable className="clover-button clover-quiet" feedback="tap" onPress={onChapters}>Chapters</ExpressivePressable>
       <ExpressivePressable className={'clover-button ' + (won && next ? 'clover-quiet' : 'clover-primary')} feedback="tap" onPress={onRetry}>
         {won ? 'Play again' : 'Try again'}</ExpressivePressable>
+      {won && !next && other && <ExpressivePressable className="clover-button clover-primary" feedback="confirm"
+        onPress={() => onNext({ heroId: other.id, chapterId: other.chapters[account ? 0 : clearedCount(other)]?.id ?? other.chapters[0]!.id })}>
+        Switch to {other.name}</ExpressivePressable>}
       {won && next && <ExpressivePressable className="clover-button clover-primary" feedback="confirm"
         onPress={() => onNext({ heroId: hero.id, chapterId: next.id })}>Next chapter</ExpressivePressable>}
     </div>

@@ -12,7 +12,10 @@ export function matchCharacter(id?: string | null) {
 }
 
 export function characterArt(id: string) {
-  return artwork.has(id) ? asset('/art/clover-' + id + '.webp') : undefined;
+  if (id === 'ashblade') return asset('/art/crimson.webp');
+  if (id === 'stormscribe' || id === 'gale') return asset('/art/tempest.webp');
+  return artwork.has(id) ? asset('/art/clover-' + id + '.webp')
+    : roster.has(id) ? asset('/art/event-roster/' + id + '.webp') : undefined;
 }
 
 export function MatchCharacterAvatar({ id }: { id: string }) {
