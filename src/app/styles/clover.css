@@ -263,8 +263,6 @@
   border-radius: 12px;
   background: var(--clover-panel);
 }
-.rule-cards .face { min-width: 0; min-height: 46px; font-size: .71rem; }
-.rule-cards .face strong { font-size: 1.15rem; }
 .rule-cards p { margin: 2px 0 0; color: #ede1d7; font-size: .8rem; }
 .rule-cards .clover-icon { justify-self: center; font-size: 1.5rem; }
 
@@ -438,7 +436,6 @@
 .app-shell[data-table-kind=practice] .arena-practice-trick { transform: translateY(clamp(-42px, -5dvh, -16px)); }
 .app-shell[data-table-kind=practice] .arena-practice-trick .stage > div { transform: scale(1.16); }
 .arena-shell[data-screen=live_online] .arena-trick-zone { transform: translateY(clamp(-26px, -3dvh, -10px)); }
-.arena-match .live-pile .face { width: clamp(38px, 12cqw, 55px); min-height: clamp(51px, 17cqw, 73px); }
 .arena-seats:has(> :nth-child(4)) .arena-seat-badge { padding-inline: 4px; border-radius: 10px; }
 .arena-seats:has(> :nth-child(4)) .arena-seat-badge strong { font-size: clamp(.62rem, 3.2cqw, .95rem); }
 .arena-seats:has(> :nth-child(4)) .arena-seat-art { height: clamp(51px, 12.5dvh, 125px); }

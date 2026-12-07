@@ -138,6 +138,27 @@ describe('guest', () => {
     expect(locked()).toEqual([false, false, true, true]);
   });
 
+  test('opens the other arc after a final clear and preserves previously started chapters', async () => {
+    open();
+    const { beginDuel, clearedCount, heroById } = await import('../src/features/story/helpers/campaignProgress');
+    localStorage.setItem('donke.campaign.hero', 'asta');
+    localStorage.setItem('donke.campaign.cleared.asta', '3');
+    expect(beginDuel({ heroId: 'yuno', chapterId: 'night' })).toBeUndefined();
+    await click('Enter story mode');
+    await see('Finish Asta’s arc to unlock');
+    await click('The Dungeon');
+    await click('Skip story');
+    await click('Hint');
+    await click('Play card');
+    await click('Skip');
+    await click('View result');
+    await click('Switch to Yuno');
+    await see('The Night in Hage');
+    expect(clearedCount(heroById('asta')!)).toBe(4);
+    expect(beginDuel({ heroId: 'yuno', chapterId: 'dungeon' })).toBeUndefined();
+    expect(beginDuel({ heroId: 'yuno', chapterId: 'night' })?.hero.name).toBe('Yuno');
+  });
+
   test('is asked to sign in on player tabs and can switch the table theme', async () => {
     open();
     await click('Coach');
@@ -377,6 +398,78 @@ describe('signed-in player', () => {
     await click('Ace of Spades');
     await click('Play card');
     await waitFor(() => backend.called('"action":"play_card"'), 'move after social commands');
+  });
+
+  test('celebrates a campaign clear with the chosen hero and an owned event outfit', async () => {
+    open({ signedIn: true, overrides: [[/^GET \/store\/catalog$/, [
+      { sku: 'bonus:past:1:emote', owned: true, slot: 'emote' },
+    ]]] });
+    await click('Enter story mode');
+    await click('Yuno');
+    await click('The Night in Hage');
+    await click('Skip story');
+    await click('Hint');
+    await click('Play card');
+    await click('Skip');
+    await click('View result');
+    await see('Celebrate as Yuno');
+    await click('Starlight sash');
+    await waitFor(() => document.querySelector('[data-hero="yuno"][data-costume="sash"]'), 'campaign celebration');
+  });
+
+  test('sends owned event emotes as the sending seat’s character and keeps the hand playable', async () => {
+    const sku = 'tier:season:25:emote';
+    const backend = open({ signedIn: true, overrides: [
+      [/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }],
+      [/^GET \/store\/catalog$/, [
+        { sku, slot: 'emote', owned: true, label: 'Season tier emote' },
+        { sku: 'bonus:season:1:emote', slot: 'emote', owned: false, label: 'Streak bonus emote' },
+      ]],
+    ] });
+    await click('Enter lobby');
+    await click('Emote');
+    await see('Collected emotes');
+    expect(document.querySelector('dialog')?.textContent).not.toContain('Starlight sash');
+    await click('Crest mantle');
+    await waitFor(() => document.querySelector('.event-reaction')?.textContent?.includes('Anti-Magic'), 'Asta reaction');
+    expect(backend.called('"emote":"' + sku + '"')).toBe(true);
+    backend.publish({ type: 'feed', id: Date.now() + '-2', seat: 1, kind: 'emote', value: sku });
+    backend.publish({ type: 'feed', id: Date.now() + '-3', seat: 1, kind: 'chat', value: 'Hello' });
+    await waitFor(() => document.querySelector('.event-reaction')?.textContent?.includes('PalYuno'), 'sender identity after chat');
+    expect(document.querySelector('.event-reaction')?.textContent).toContain('Star and wind magic');
+    await click('Ace of Spades');
+    await click('Play card');
+    await waitFor(() => backend.called('"action":"play_card"'), 'move after event');
+  });
+
+  test('previews a locked costume and claims and equips a server-earned event emote', async () => {
+    const sku = 'tier:season:25:emote';
+    const standard = { sku: null, title: 'Standard', motion: 'resolve' };
+    const reward = { sku, title: 'Season tier emote', motion: 'flourish' };
+    let claimed = false;
+    const backend = open({ signedIn: true, overrides: [
+      [/^GET \/seasons\/rewards$/, () => [{ season_id: 'season', title: 'One', claim_deadline: '2999-01-01T00:00:00Z',
+        gifts: [{ kind: 'tiers', key: '25', title: 'Tier 25', week: null, act: null, coins: 0, points: 0, cosmetic: 'emote', claimed }] }]],
+      [/^POST .*tiers\/25\/claim$/, () => { claimed = true; return { credited: true }; }],
+      [/^GET .*me\/emote$/, () => ({ selected: standard, options: claimed ? [standard, reward] : [standard] })],
+      [/^PUT .*me\/emote$/, { selected: reward, options: [standard, reward] }],
+    ] });
+    await click('Enter story mode');
+    await click('Season challenges and rewards');
+    await click('Preview Starlight sash');
+    await see('Close reward preview');
+    expect(document.querySelector('.event-showcase')?.textContent).toContain(character.name);
+    expect(backend.called('/bonus/1/claim')).toBe(false);
+    await click('Close reward preview');
+    await click('Claim Crest mantle');
+    await see('Owned');
+    const option = await waitFor(() => document.querySelector<HTMLOptionElement>('option[value="' + sku + '"]'), 'owned option');
+    const select = option.parentElement as HTMLSelectElement;
+    select.value = sku;
+    select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    await waitFor(() => backend.called('PUT /seasons/season/me/emote {"sku":"' + sku + '"}'), 'saved emote');
+    await click('Preview emote');
+    await waitFor(() => document.querySelector('.event-showcase[data-costume="mantle"]'), 'earned mantle preview');
   });
 
   test('locks the ready button from the server cutoff', async () => {
@@ -658,4 +751,39 @@ test('daily match coins use the separate wallet summary and refresh after the re
   await see('0 / 100 coins');
   await waitFor(() => document.querySelector('.daily-earnings progress')?.getAttribute('value') === '0', 'new day earnings');
   expect(reads).toBe(2);
+});
+
+test('claims unlocked event tiers in the store and updates the balance and claimed state', async () => {
+  let claimed = false;
+  open({ signedIn: true, overrides: [
+    [/^GET \/seasons\/current$/, () => ({ season: { id: 'season', theme: 'Grimoire', pack_key: 'pack' },
+      points: 10, stars: 0, weekly: [], bonus: [], perks: [{ key: 'boost', tier: 5, title: 'Coin boost', active: false }],
+      tiers: [{ tier: 1, points: 10, coins: 6, claimed }, { tier: 2, points: 20, coins: 7, claimed: false }] })],
+    [/^GET \/store\/wallet$/, () => ({ coins: claimed ? 26 : 20 })],
+    [/^POST \/seasons\/season\/tiers\/1\/claim$/, () => { claimed = true; return { credited: true }; }],
+  ] });
+  await click('Progress');
+  await click('Store');
+  await click('Tier rewards');
+  await see('10 to tier 2');
+  expect(document.querySelector<HTMLButtonElement>('[aria-label="Claim tier 2"]')?.disabled).toBe(true);
+  await click('Claim tier 1');
+  await see('Balance: 26 coins');
+  expect(document.querySelector<HTMLButtonElement>('[aria-label="Claim tier 1"]')?.disabled).toBe(true);
+});
+
+test('redeems a medal shop offer and refreshes the server balance', async () => {
+  let redeemed = false;
+  open({ signedIn: true, overrides: [
+    [/^GET \/events\/medals$/, () => [{ season_id: 'season', title: 'Magic Knights', ends_at: '2999-01-01T00:00:00Z',
+      redeem_until: '2999-01-04T00:00:00Z', points: 3, medals: redeemed ? 2 : 5, bonus_in: 3, character_id: 'asta',
+      offers: [{ sku: 'signature:asta:emote', title: 'Asta signature emote', price: 3, owned: redeemed }] }]],
+    [/^POST \/events\/season\/offers\/signature%3Aasta%3Aemote\/redeem$/, () => { redeemed = true; return {}; }],
+  ] });
+  await click('Progress');
+  await click('Store');
+  await see('3 event points · 5 medals');
+  await click('Redeem Asta signature emote');
+  await see('3 event points · 2 medals');
+  expect(document.querySelector<HTMLButtonElement>('[aria-label="Redeem Asta signature emote"]')?.disabled).toBe(true);
 });

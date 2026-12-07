@@ -8,7 +8,7 @@ import { usePractice } from '../features/practice/hooks/usePractice';
 import type { Difficulty } from '../features/practice/types';
 import { Replay } from '../features/replay/components/Replay';
 import { StoryChallenge } from '../features/story/components/StoryChallenge';
-import { findDuel } from '../features/story/helpers/campaignProgress';
+import { beginDuel, findDuel } from '../features/story/helpers/campaignProgress';
 import type { CampaignDuel, StoryEntry } from '../features/story/types';
 import { playControlSound } from '../shared/audio/touchSound';
 import { asset } from '../shared/helpers/asset';
@@ -61,7 +61,7 @@ export default function App() {
   const [tableKind, setTableKind] = useState<TableKind>('practice');
   const [duel, setDuel] = useState<CampaignDuel>();
   const [campaignEntry, setCampaignEntry] = useState<{ opening?: CampaignDuel; season: boolean }>({ season: false });
-  const game = usePractice();
+  const game = usePractice(session?.access_token);
 
   const goHome = () => setScreen('home');
   function showCampaign(entry: { opening?: CampaignDuel; season: boolean }) {
@@ -83,13 +83,13 @@ export default function App() {
     void game.startStory(entry);
   }
   function startDuel(next: CampaignDuel) {
-    const found = findDuel(next);
+    const found = session ? findDuel(next) : beginDuel(next);
     if (!found) return;
     setDuel(next);
     setTableKind('campaign');
     setShowEvents(false);
     setScreen('table');
-    void game.start(found.chapter.rivals.length + 1, found.chapter.level);
+    void game.start(found.chapter.rivals.length + 1, found.chapter.level, next);
   }
 
   return (

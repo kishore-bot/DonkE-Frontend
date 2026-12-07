@@ -1,10 +1,15 @@
-import type { CSSProperties } from 'react';
+import { lazy, Suspense, type CSSProperties } from 'react';
 import type { Session } from '../../features/auth/types';
 import { asset } from '../../shared/helpers/asset';
 import { CloverIcon, type CloverMark } from '../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
 import { ManaAtmosphere } from '../../shared/ui/ManaAtmosphere';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
+
+import { useSceneVisibility } from '../../shared/scene/useSceneVisibility';
+import { SceneBoundary } from '../../shared/scene/SceneBoundary';
+
+const SwordBackdrop = lazy(() => import('../../features/home/components/SwordBackdrop'));
 
 type HomeActionProps = {
   title: string; description: string; icon: CloverMark; variant: string; label?: string; onPress: () => void;
@@ -23,6 +28,7 @@ export function HomeScreen({ notice, seats, session, onSetup, onReplay, onCampai
   onSetup: () => void; onReplay: () => void; onCampaign: () => void;
   onShowRules: () => void; onOpenLobby: () => void;
 }) {
+  const { target, visible } = useSceneVisibility();
   return <ScrollRegion>
     <main className="realm-home" style={{
       '--realm-cover': 'url(' + asset('/art/clover-home.webp') + ')',
@@ -34,7 +40,9 @@ export function HomeScreen({ notice, seats, session, onSetup, onReplay, onCampai
       '--tile-online': 'url(' + asset('/art/clover-tile-online.webp') + ')',
     } as CSSProperties}>
       <section className="realm-hero" aria-labelledby="realm-title">
-        <ManaAtmosphere character="asta" />
+        <div ref={target} className="hero-blade-fire" aria-hidden="true">
+          {visible && <SceneBoundary fallback={null}><Suspense fallback={null}><SwordBackdrop /></Suspense></SceneBoundary>}
+        </div>
         <ManaAtmosphere character="yuno" />
         <div className="realm-hero-copy">
           <ExpressivePressable label="Enter story mode" feedback="confirm" className="realm-story-link" onPress={onCampaign}>

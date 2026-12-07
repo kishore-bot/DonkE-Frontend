@@ -1,3 +1,5 @@
+import { dressForEvent } from '../helpers/eventCostume';
+import type { EventCostume } from '../../../domain/eventEmotes';
 import { useFrame, useLoader } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { AnimationMixer, Box3, Group, LoopOnce, Vector3 } from 'three';
@@ -6,10 +8,11 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { profiles } from '../helpers/motionProfiles';
 import type { StageMotion } from '../types';
 
-export function HeroModel({ url, signature, motion }: { url: string; signature: number; motion?: StageMotion }) {
+export function HeroModel({ url, signature, motion, costume }: { url: string; signature: number; motion?: StageMotion; costume?: EventCostume }) {
   const profile = profiles[motion ?? 'strike'];
   const asset = useLoader(GLTFLoader, url);
   const scene = useMemo(() => clone(asset.scene), [asset]);
+  useEffect(() => costume ? dressForEvent(scene, costume) : undefined, [scene, costume]);
   const mixer = useMemo(() => new AnimationMixer(scene), [scene]);
   const stage = useRef<Group>(null);
   const elapsed = useRef(0);

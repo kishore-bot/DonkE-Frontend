@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { startStory as createStory } from '../../story/api/attempts';
-import type { StoryAttempt, StoryEntry } from '../../story/types';
+import type { CampaignDuel, StoryAttempt, StoryEntry } from '../../story/types';
 import type { Card, Move } from '../../../domain/match';
 import { requestId } from '../../../shared/helpers/requestId';
 import { createPractice, hint, play, snapshot } from '../api/practice';
 import type { Difficulty, Practice } from '../types';
 
-export function usePractice() {
+export function usePractice(token?: string) {
   const [session, setSession] = useState<Practice | StoryAttempt>();
   const [story, setStory] = useState<StoryEntry>();
   const [callStrike, setCallStrike] = useState(false);
@@ -36,9 +36,9 @@ export function usePractice() {
 
   return {
     session, story, callStrike, setCallStrike, selected, setSelected, busy, pending, error,
-    start: (seats: number, level: Difficulty) => run(async () => {
+    start: (seats: number, level: Difficulty, duel?: CampaignDuel) => run(async () => {
       reset();
-      setSession(await createPractice(seats, level));
+      setSession(await createPractice(seats, level, token, duel));
     }),
     startStory: (entry: StoryEntry) => run(async () => {
       reset();

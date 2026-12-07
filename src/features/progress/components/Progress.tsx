@@ -12,6 +12,8 @@ import { Achievements } from './Achievements';
 import { usePlayerCatalog } from './PlayerEquipment';
 import { SeasonGiftInbox } from './SeasonGiftInbox';
 import { SeasonSummary } from './SeasonSummary';
+import { MedalShop } from './MedalShop';
+import { EventTrack } from './EventTrack';
 import { Store } from './Store';
 import './progress.css';
 
@@ -43,7 +45,7 @@ export function Progress({ token, playerId, theme, onCampaign }: {
 
   return <section className="player-feature">
     <CloverSegments label="Progress sections" choices={['Overview', 'Rewards', 'Store']} active={section} onSelect={next => {
-      if (next === 'Store' && section !== 'Store') refreshStore();
+      if (next === 'Store' && section !== 'Store') refreshRewards();
       if (next === 'Overview' && section !== 'Overview') wallet.refresh();
       setSection(next);
     }} />
@@ -64,6 +66,8 @@ export function Progress({ token, playerId, theme, onCampaign }: {
       <SeasonGiftInbox key={playerId} token={token} onClaim={refreshRewards} />
     </>}
     {section === 'Store' && <>
+      <MedalShop token={token} onPurchase={refreshStore} />
+      {season.data && <EventTrack season={season.data} token={token} busy={busy} run={run} onClaim={refreshRewards} />}
       {!wallet.data && <ResourceStatus name="wallet" resource={wallet} />}
       {!catalog.data && <ResourceStatus name="catalog" resource={catalog} />}
       {season.error && <ResourceStatus name="season" resource={season} />}

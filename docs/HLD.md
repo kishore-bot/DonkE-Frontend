@@ -100,3 +100,13 @@ The compact dock leaves the content and controls within thumb reach. Character a
 The server owns coin balances, purchase eligibility and equipped items. Progress loads wallet, achievements, season and catalog independently so players can spend coins during an achievements outage. The signed-in player's catalog also supplies the local profile and hand appearance.
 
 Progress Overview shows daily online match earnings beside the wallet balance. The wallet read supplies the match ledger total, payout limit and next UTC day boundary. Purchases and other rewards affect the balance independently. The browser formats the boundary in the player's local time zone.
+
+The home illustration and Asta's campaign rig share an animated blade-flame GLB. Home composites it over the painted sword. Campaign scenes attach it to the actor's sword hand. The visibility gate keeps decorative rendering offscreen and reduced-motion screens retain the underlying artwork. Glass panels use the same elevation and focus rules across the app, with opaque card faces for rank and suit contrast.
+
+Event emotes follow the selected seasonal character in the event hall and the sender's seated character at the online table. Players claim rewards from the existing season inbox contract. The server validates cosmetic ownership when equipping and sending. All participants render the same costume and power effect from the confirmed emote and seat identity.
+
+## Character arcs and medal events
+
+The permanent campaign lets a player choose a starting hero. Starting the first chapter commits that choice on this device. Completing the arc opens the other hero and preserves cleared chapters for replay. Existing started arcs remain available after upgrading.
+
+Progress and the Store use the current season response for points, milestones, earned coins and active perks. Claims go through the existing reward service. The medal event adds a distinct completion point per finished game, a milestone track, event medals to spend, a character-specific shop and a time-limited redemption window. This follows the two-currency structure of [Supercell’s medal event](https://supercell.com/en/games/clashofclans/blog/news/equipment-blast-medal-event/). The account service settles completions and purchases. Signed-in story arcs use the account journal. Guest arcs continue using the device save.

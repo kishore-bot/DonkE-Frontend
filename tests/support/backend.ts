@@ -41,6 +41,8 @@ const room = {
 
 type Route = [RegExp, unknown];
 const routes: Route[] = [
+  [/^GET \/campaign\/me$/, { starter: null, active: null, cleared: { asta: 0, yuno: 0 } }],
+  [/^GET \/events\/medals$/, []],
   [/^GET \/notice$/, { message: 'Welcome notice' }],
   [/^POST \/practice$/, practice],
   [/^GET \/practice\/\w+\/hint$/, { best: ace }],
@@ -131,7 +133,7 @@ export function fakeBackend(overrides: Route[] = [], preparing = false) {
       this.push({
         type: 'state_sync', sequence: 1, version: 1, status: 'active', turn_deadline_ms: prep ? null : now + 45000,
         prepare_until_ms: prep ? now + 20000 : null, server_now_ms: now, outcome: null,
-        view: prep ? { ...hand, turn: null, legal_moves: [] } : hand, admission: null, seats: room.seats,
+        view: prep ? { ...hand, turn: null, legal_moves: [] } : hand, admission: null, seats: room.seats.map((seat, index) => ({ ...seat, character_id: index ? 'yuno' : 'asta' })),
       });
     }
     push(frame: object) {
@@ -148,7 +150,7 @@ export function fakeBackend(overrides: Route[] = [], preparing = false) {
       }
       if (message.action === 'chat' || message.action === 'emote') {
         setTimeout(() => this.push({
-          type: 'feed', id: String(calls.length), seat: 0,
+          type: 'feed', id: Date.now() + '-' + calls.length, seat: 0,
           kind: message.action, value: message.text ?? message.emote,
         }), 5);
         return;

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
+import { canPerform, cosmeticEmoteLabel } from '../../../domain/eventEmotes';
+import { usePlayerCatalog } from '../../progress/components/PlayerEquipment';
 import { MAX_CHAT } from '../helpers/chatLimit';
 import type { Seat, TableFeedEntry, TableSocialCommand } from '../types';
 
@@ -9,10 +11,12 @@ export const tableEmotes: Record<string, string> = {
   laugh: 'Laugh', think: 'Thinking', donkey: 'Donkey', cry: 'Cry', angry: 'Frustrated',
 };
 
-export function TableSocial({ feed, seats, connected, turnSeconds, error, onSend }: {
-  feed: TableFeedEntry[]; seats: Seat[]; connected: boolean; turnSeconds?: number; error: string;
+export function TableSocial({ feed, seats, character, connected, turnSeconds, error, onSend }: {
+  feed: TableFeedEntry[]; seats: Seat[]; character?: string | null; connected: boolean; turnSeconds?: number; error: string;
   onSend: (command: TableSocialCommand) => Promise<boolean>;
 }) {
+  const catalog = usePlayerCatalog();
+  const owned = catalog.data?.filter(item => item.owned && item.slot === 'emote' && item.sku.endsWith(':emote') && canPerform(item.sku, character));
   const [mode, setMode] = useState<'Chat' | 'Emote'>();
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
@@ -37,6 +41,7 @@ export function TableSocial({ feed, seats, connected, turnSeconds, error, onSend
     try {
       if (await onSend(command)) {
         if (command.action === 'chat') setDraft('');
+        else if (command.emote.endsWith(':emote')) setMode(undefined);
         setNotice(command.action === 'chat' ? 'Message sent.' : 'Emote sent.');
       }
     } finally { setSending(false); }
@@ -65,7 +70,7 @@ export function TableSocial({ feed, seats, connected, turnSeconds, error, onSend
             nearEnd.current = box.scrollHeight - box.scrollTop - box.clientHeight <= 24;
           }}>
             {feed.length ? <ul>{feed.map(item => <li key={item.id}><strong>{seats[item.seat]?.display_name ?? 'Seat ' + (item.seat + 1)}</strong>
-              {' · '}{item.kind === 'chat' ? item.value : tableEmotes[item.value] ?? 'Emote'}</li>)}</ul> : <p>No table messages yet.</p>}
+              {' · '}{item.kind === 'chat' ? item.value : tableEmotes[item.value] ?? cosmeticEmoteLabel(item.value) ?? 'Emote'}</li>)}</ul> : <p>No table messages yet.</p>}
           </div>
           <form className="arena-chat-form" onSubmit={event => {
             event.preventDefault();
@@ -75,9 +80,15 @@ export function TableSocial({ feed, seats, connected, turnSeconds, error, onSend
               onChange={event => setDraft(event.target.value)} /></label>
             <button className="arena-control" disabled={!connected || sending || !draft.trim()}>Send</button>
           </form>
-        </> : <div className="arena-emotes">{Object.entries(tableEmotes).map(([emote, label]) =>
+        </> : <>{!!owned?.length && <section aria-label="Collected emotes"><h3>Collected emotes</h3>
+          <div className="arena-emotes">{owned.map(item =>
+            <ExpressivePressable key={item.sku} className="arena-control" disabled={!connected || sending} feedback="tap"
+              onPress={() => void send({ action: 'emote', emote: item.sku })}>{cosmeticEmoteLabel(item.sku) ?? item.label}</ExpressivePressable>)}</div>
+          </section>}
+          {catalog.error && <button onClick={catalog.refresh}>Retry collected emotes</button>}
+          <div className="arena-emotes">{Object.entries(tableEmotes).map(([emote, label]) =>
           <ExpressivePressable className="arena-control" key={emote} disabled={!connected || sending} feedback="tap"
-            onPress={() => void send({ action: 'emote', emote })}>{label}</ExpressivePressable>)}</div>}
+            onPress={() => void send({ action: 'emote', emote })}>{label}</ExpressivePressable>)}</div></>}
         {!connected && <p role="status">Reconnect to send messages or emotes.</p>}
         {attempted && error ? <p role="alert">{error}</p> : notice && <p role="status">{notice}</p>}
       </div>}
