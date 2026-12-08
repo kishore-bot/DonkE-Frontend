@@ -175,3 +175,24 @@
 }
 .online-perks strong { color: #ffe3a3; }
 .online-perks span { color: var(--clover-muted, #cfc6dc); font-size: .88rem; }
+
+/* Phone held sideways at the table: the layout is portrait-only, so ask for
+   upright instead of showing a table squeezed under the HUD. */
+.rotate-hint { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .arena-shell .rotate-hint {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+    padding: 24px;
+    background: #120f1cf5;
+    color: #f3ecff;
+    text-align: center;
+  }
+  .rotate-hint span { font-size: 2.4rem; color: #e7b45c; }
+  .rotate-hint small { color: #cfc6dc; }
+}
