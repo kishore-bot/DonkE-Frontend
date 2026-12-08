@@ -245,6 +245,8 @@
 }
 .clover-rules header { display: flex; justify-content: center; align-items: center; gap: 8px; padding-block: 5px; }
 .clover-rules > button { width: 100%; }
+.clover-rules .rules-actions { display: flex; gap: 8px; }
+.clover-rules .rules-actions > button { flex: 1; }
 .clover-rules .rule-cards {
   display: grid;
   gap: 6px;
