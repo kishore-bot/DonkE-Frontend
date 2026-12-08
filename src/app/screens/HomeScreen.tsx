@@ -10,6 +10,8 @@ import { ScrollRegion } from '../../shared/ui/ScrollRegion';
 import { useSceneVisibility } from '../../shared/scene/useSceneVisibility';
 import { SceneBoundary } from '../../shared/scene/SceneBoundary';
 
+import { lightNetwork } from '../../shared/helpers/network';
+
 const SwordBackdrop = lazy(() => import('../../features/home/components/SwordBackdrop'));
 
 type HomeActionProps = {
@@ -42,7 +44,7 @@ export function HomeScreen({ notice, seats, session, onSetup, onReplay, onCampai
     } as CSSProperties}>
       <section className="realm-hero" aria-labelledby="realm-title">
         <div ref={target} className="hero-blade-fire" aria-hidden="true">
-          {visible && <SceneBoundary fallback={null}><Suspense fallback={null}><SwordBackdrop /></Suspense></SceneBoundary>}
+          {visible && !lightNetwork() && <SceneBoundary fallback={null}><Suspense fallback={null}><SwordBackdrop /></Suspense></SceneBoundary>}
         </div>
         <ManaAtmosphere character="yuno" />
         <div className="realm-hero-copy">
@@ -65,7 +67,7 @@ export function HomeScreen({ notice, seats, session, onSetup, onReplay, onCampai
         <div className="realm-utilities">
           <HomeAction title="How to Play" description="Learn the rules" icon="book" variant="realm-rules" onPress={onShowRules} />
           <HomeAction title="Power System" description="Grimoires & magic" icon="crest" variant="realm-power" onPress={onCampaign} />
-          <HomeAction title="Play Online" label={session ? 'Enter lobby' : 'Sign in'} description="Classic · Ranked · Private" icon="blades" variant="realm-online" onPress={onOpenLobby} />
+          <HomeAction title="Play Online" label={session ? 'Play Online: enter lobby' : 'Play Online: sign in'} description="Classic · Ranked · Private" icon="blades" variant="realm-online" onPress={onOpenLobby} />
         </div>
       </section>
 

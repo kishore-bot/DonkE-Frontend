@@ -8,8 +8,14 @@
   <title>DonKE</title>
   <!-- The home hero art, fetched alongside the code instead of after it. -->
   <link rel="preload" as="image" href="%BASE_URL%art/clover-home.webp" type="image/webp" fetchpriority="high">
-  <!-- The realm's night colour from the first frame: no white flash while the code loads. -->
-  <style>html,body{margin:0;background:#120f1c;color:#f3ecff}</style>
+  <!-- The realm's night colour and a splash from the first frame: never a blank page while the code loads. -->
+  <style>
+    html,body{margin:0;background:#120f1c;color:#f3ecff}
+    .boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;font:800 1.6rem Georgia,serif;letter-spacing:.04em}
+    .boot i{inline-size:44px;block-size:4px;border-radius:4px;background:linear-gradient(90deg,transparent,#e7b45c,transparent);background-size:200% 100%;animation:boot 1.1s linear infinite}
+    @keyframes boot{to{background-position:-200% 0}}
+    @media (prefers-reduced-motion:reduce){.boot i{animation:none;background:#e7b45c}}
+  </style>
 </head>
-<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+<body><div id="root"><div class="boot" role="status" aria-label="Loading DonKE"><span>♠ DonKE</span><i></i></div></div><script type="module" src="/src/main.tsx"></script></body>
 </html>

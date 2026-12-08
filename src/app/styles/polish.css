@@ -22,7 +22,8 @@
 .app-shell .realm-campaign .hero-select > p { margin: 10px 2px 0; line-height: 1.45; color: #e9e3f5; }
 
 /* Home tiles: titles fit on two lines on small phones. */
-.app-shell .realm-home .realm-tile-copy strong { font-size: clamp(.98rem, 4.6cqw, 1.3rem); line-height: 1.12; text-wrap: balance; }
+.app-shell .realm-home .realm-tile-copy strong { font-size: clamp(.9rem, 4.4cqw, 1.3rem); line-height: 1.1; text-wrap: balance; }
+.app-shell .realm-home .realm-utilities .realm-tile-copy strong { font-size: clamp(.78rem, 3.5cqw, 1.12rem); }
 .app-shell .realm-home .realm-tile-copy small { text-wrap: pretty; }
 
 /* Trick heading: the led suit read poorly against the arena railing. */
@@ -77,12 +78,11 @@
 .match-placements [data-place="2"] .placement-number { color: #e4e8f2; }
 .match-placements [data-place="3"] .placement-number { color: #e7a26a; }
 .match-results { position: relative; }
+/* In the flow between the heading and the places: never covers the copy. */
 .donkey-stamp {
-  position: absolute;
-  inset-block-start: clamp(90px, 22cqw, 150px);
-  inset-inline-end: 8%;
-  z-index: 2;
-  margin: 0;
+  display: flex;
+  justify-content: center;
+  margin: -4px 0 2px;
   pointer-events: none;
   animation: stamp-in .5s cubic-bezier(.2, 1.4, .4, 1) .25s both;
 }
@@ -147,3 +147,31 @@
 
 /* Endless ambient loops: promote once so filtered art is rasterized a single time. */
 .mana-portrait, .mana-light, .mana-ribbon-first, .mana-ribbon-second, .mana-motes { will-change: transform; }
+
+/* Short phones (iPhone SE, small Android): the table, its caption and Skip
+   must fit above the hand, so the dock gives back some height. */
+.playback-bar { padding-inline: 8px; box-sizing: border-box; }
+.playback-bar .match-caption { min-width: 0; }
+.playback-bar .arena-control { flex: none; }
+@media (max-height: 700px) and (orientation: portrait) {
+  .arena-dock .hand-hint { display: none; }
+  .arena-dock .hand-order { margin-block: 1px; }
+  .arena-dock .hand-order button { min-height: 32px; }
+  .arena-dock .ui-scroll-horizontal > * { padding-block: 6px 4px !important; }
+  .arena-dock .face { --card-width: 52px; }
+  .arena-trick-zone { gap: 3px; }
+}
+
+/* Signed-out Play online: say what signing in unlocks instead of empty space. */
+.online-perks { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.online-perks li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--surface-edge, #ffffff26);
+  border-radius: 16px;
+  background: #1d1b2bf2;
+  text-align: start;
+}
+.online-perks strong { color: #ffe3a3; }
+.online-perks span { color: var(--clover-muted, #cfc6dc); font-size: .88rem; }

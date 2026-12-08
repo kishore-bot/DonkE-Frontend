@@ -280,7 +280,7 @@ describe('signed-in player', () => {
         return setup;
       }],
     ] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await see('Create your player');
     expect(document.body.textContent).not.toContain('Find ranked match');
     await type('input[name="username"]', '  Mira  ');
@@ -300,7 +300,7 @@ describe('signed-in player', () => {
       [/^GET \/auth\/me\/play-setup$/, () => setup],
       [/^PUT \/auth\/me\/play-setup$/, () => { setup = { ...setup, character_id: character.id }; return setup; }],
     ] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await see('Choose a character');
     expect(document.querySelector('input[name="username"]')).toBeNull();
     await click('Asha');
@@ -392,13 +392,13 @@ describe('signed-in player', () => {
     open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, {
       status: 'queued', mode: 'classic', enqueued_at_ms: server - 30_000, server_now_ms: server,
     }]] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await waitFor(() => /Searching for 3[0-2]s/.test(document.body.textContent ?? ''), 'server-timed search');
   });
 
   test('returning from a locked screen reconnects a dropped live socket at once', async () => {
     const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await waitFor(() => backend.called('WS /api/v1/games/g9/ws'), 'first connection');
     const connections = () => backend.calls.filter(call => call.startsWith('WS /api/v1/games/g9/ws')).length;
     expect(connections()).toBe(1);
@@ -411,7 +411,7 @@ describe('signed-in player', () => {
     const move = { card: { suit: 'Spades', rank: 'Ace' }, request_id: 'req-locked', expected_version: 1 };
     const backend = open({ signedIn: true, tab: { 'donke.live-move:g9': JSON.stringify(move) },
       overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await waitFor(() => backend.called('"request_id":"req-locked"'), 'pending move resent');
     await waitFor(() => sessionStorage.getItem('donke.live-move:g9') === null, 'move cleared after its ack');
   });
@@ -433,7 +433,7 @@ describe('signed-in player', () => {
       [/^GET \/rooms\/r3$/, { id: 'r3', host_id: me.id, capacity: 4, status: 'ready', mode: 'classic', seats,
         start_at_ms: Date.now() + 20_000, server_now_ms: Date.now() }],
     ] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await see('You + 3 bots · 4 seats');
     await see('You are ready');
     expect(document.body.textContent).not.toContain('1/1');
@@ -441,7 +441,7 @@ describe('signed-in player', () => {
 
   test('creates a private room, reads its chat and leaves', async () => {
     const backend = open({ signedIn: true });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await click('Create private room');
     await see('2 of 4 seats filled');
     await click('Ready');
@@ -455,7 +455,7 @@ describe('signed-in player', () => {
 
   test('plays a card in a live match over the ticketed socket and leaves', async () => {
     const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await see('Live match');
     await waitFor(() => backend.called('WS /api/v1/games/g9/ws donke.v1,ticket.t'), 'live socket connection');
     await click('Ace of Spades');
@@ -468,7 +468,7 @@ describe('signed-in player', () => {
 
   test('shows the character and sends live chat and emotes without blocking a move', async () => {
     const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await see('Live match');
     await click('Character');
     await see('Asta');
@@ -513,7 +513,7 @@ describe('signed-in player', () => {
         { sku: 'bonus:season:1:emote', slot: 'emote', owned: false, label: 'Streak bonus emote' },
       ]],
     ] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await click('Emote');
     await see('Collected emotes');
     expect(document.querySelector('dialog')?.textContent).not.toContain('Starlight sash');
@@ -569,14 +569,14 @@ describe('signed-in player', () => {
         seats: [{ player_id: me.id, display_name: me.display_name, ready: true, bot: false }],
       }],
     ] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await see('Ready locked');
     expect([...document.querySelectorAll('button')].find(button => button.textContent === 'Ready locked')?.disabled).toBe(true);
   });
 
   test('sorts a dealt hand before the server opens the first turn and presents a Strike before an escape', async () => {
     const backend = open({ signedIn: true, preparing: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await see('Arrange your hand');
     const cardOrder = () => [...document.querySelectorAll('[aria-label="Your hand"] button')].map(card => card.getAttribute('aria-label'));
     await click('Descending');
@@ -602,7 +602,7 @@ describe('signed-in player', () => {
 
   test('resumes the live match and restores card order after a refresh', async () => {
     const backend = open({ signedIn: true, preparing: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await see('Arrange your hand');
     await click('Custom');
     await click('Ace of Spades');
@@ -628,7 +628,7 @@ describe('signed-in player', () => {
           accept_until_ms: now + 20000, server_now_ms: now,
           seats: [{ player_id: me.id, display_name: me.display_name, ready: true, bot: false }] }],
     ] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await see('Accept before time runs out');
     expect(document.querySelector('[aria-label="Seconds left to accept"]')).not.toBeNull();
     closed = true;
@@ -638,7 +638,7 @@ describe('signed-in player', () => {
 
   test('shows a live Strike in text without any commentary', async () => {
     const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await see('Your turn');
     backend.publish({ type: 'events', sequence: 2, events: [{ event: 'vettu', cutter: 1, receiver: 0, pile: [] }] });
     await see('Pal cut. You picked up');
@@ -741,7 +741,7 @@ describe('voice chat', () => {
       [/\/signals$/, null],
       [/^DELETE \/voice-chat\//, null],
     ] });
-    await click('Enter lobby');
+    await click('Play Online: enter lobby');
     await click('Voice');
     await click('Join voice');
     await waitFor(() => backend.called('"kind":"offer"'), 'offer sent');

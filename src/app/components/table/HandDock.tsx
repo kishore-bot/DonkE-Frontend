@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cardKey } from '../../../domain/cards';
 import type { View } from '../../../domain/match';
 import type { usePractice } from '../../../features/practice/hooks/usePractice';
@@ -27,8 +27,17 @@ export function HandDock({ view, game, portrait, name, playing, practice, onView
   const strikeCall = events.find(event => event.event === 'strike_call_resolved');
   // Wait until the other moves have been shown before accepting the next one.
   const locked = playing || game.busy || Boolean(game.pending);
+  // A long hand scrolls: on your turn, bring the first playable card into view.
+  const dock = useRef<HTMLElement>(null);
+  const yourTurn = !locked && view.turn === 0 && !view.outcome;
+  useEffect(() => {
+    if (!yourTurn) return;
+    const card = dock.current?.querySelector('.arena-card.can-play')?.closest<HTMLElement>('.swipe-card');
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    card?.scrollIntoView?.({ inline: 'nearest', block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }, [yourTurn, view.version, order]);
   return (
-    <section className="arena-dock" aria-label="Hand and actions">
+    <section ref={dock} className="arena-dock" aria-label="Hand and actions">
       {view.outcome && !playing ? <ExpressivePressable className="arena-play" feedback="confirm" onPress={onViewResult}>View result</ExpressivePressable> : <>
         <div className="arena-dock-heading">
           <PlayerPortrait portrait={portrait} name={name} count={view.hand.length} active={!playing && view.turn === 0}
