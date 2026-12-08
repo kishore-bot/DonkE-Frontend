@@ -54,5 +54,10 @@ export function GoogleSignIn({ onCredential, onPractice }: { onCredential: (toke
       }}>Retry sign-in</button>
     </>}
     <button type="button" className="clover-button" onClick={onPractice}>Practice as guest</button>
+    <ul className="online-perks" aria-label="Online play">
+      <li><strong>Quick match</strong><span>Join the queue for a table. Bots fill empty seats.</span></li>
+      <li><strong>Private rooms</strong><span>Invite your friends to a table of your own.</span></li>
+      <li><strong>Table talk</strong><span>Chat, emotes and voice while you play.</span></li>
+    </ul>
   </section>;
 }

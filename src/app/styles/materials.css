@@ -295,6 +295,9 @@
   inline-size: 48px;
   block-size: 28px;
   margin: 0;
+  min-height: 0;
+  padding: 0;
+  box-sizing: border-box;
   border: 1px solid #ffffff3a;
   border-radius: 999px;
   background: #241f33;

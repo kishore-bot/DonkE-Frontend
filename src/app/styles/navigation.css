@@ -81,7 +81,7 @@ body:has(.app-shell[data-primary-nav]) {
   .realm-nav {
     background:
       radial-gradient(ellipse at 28% 0%, #d8c7f228, transparent 58%),
-      linear-gradient(168deg, #36334bbb, #171724e6 77%);
+      linear-gradient(168deg, #36334bf0, #171724fa 77%);
     -webkit-backdrop-filter: blur(12px) saturate(150%);
     backdrop-filter: blur(12px) saturate(150%);
   }
