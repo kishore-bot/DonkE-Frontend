@@ -1,35 +1,7 @@
-import { asset } from '../helpers/asset';
-import { touchClips } from './touchPack';
+import { playSound } from './sfx';
 
+/** The control sounds. A control picks one with `data-touch-sound`, or `off` for none. */
 export type TouchCue = 'tap' | 'select' | 'confirm' | 'card' | 'play-card';
-const preferenceKey = 'donke.touch-sounds';
-let player: HTMLAudioElement | undefined;
-
-export const touchSoundAvailable = Object.values(touchClips).some(Boolean);
-
-export function touchSoundEnabled() {
-  try { return localStorage.getItem(preferenceKey) === 'on'; }
-  catch { return false; }
-}
-
-export function setTouchSoundEnabled(enabled: boolean) {
-  try { localStorage.setItem(preferenceKey, enabled ? 'on' : 'off'); }
-  catch { return false; }
-  if (!enabled) player?.pause();
-  return true;
-}
-
-export function playTouchSound(cue: TouchCue) {
-  const clip = touchClips[cue];
-  if (!clip || document.hidden || !touchSoundEnabled()) return;
-  const source = asset(clip);
-  player ??= new Audio();
-  player.pause();
-  player.volume = 0.3;
-  if (player.getAttribute('src') === source) player.currentTime = 0;
-  else player.src = source;
-  void player.play().catch(() => {});
-}
 
 export function touchCueFor(target: EventTarget | null, event: 'click' | 'change'): TouchCue | undefined {
   if (!(target instanceof Element) || target.closest('[data-touch-sound="off"], [inert], [aria-disabled="true"]')) return;
@@ -44,8 +16,9 @@ export function touchCueFor(target: EventTarget | null, event: 'click' | 'change
   return 'tap';
 }
 
+/** One listener on the app frame gives every control its sound. */
 export function playControlSound(event: Event, kind: 'click' | 'change') {
-  if (!touchSoundAvailable || !event.isTrusted) return;
+  if (!event.isTrusted) return;
   const cue = touchCueFor(event.target, kind);
-  if (cue) playTouchSound(cue);
+  if (cue) playSound(cue);
 }

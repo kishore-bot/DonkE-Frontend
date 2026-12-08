@@ -276,16 +276,57 @@
   }
 }
 
-.app-shell .profile-page .touch-sound-setting {
+/* Sound & feel: switches styled as toggles, a volume slider and speed chips. */
+.app-shell .feel-settings { display: grid; gap: 4px; }
+.app-shell .feel-setting {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 44px;
+  min-height: 52px;
+  padding-block: 4px;
+  border-bottom: 1px solid #ffffff12;
 }
-
-.touch-sound-setting input { accent-color: var(--focus-ring); inline-size: 20px; block-size: 20px; }
-.profile-page #touch-sounds-unavailable { color: var(--clover-muted); font-size: .83rem; }
+.feel-setting > span { display: grid; gap: 1px; }
+.feel-setting small { color: var(--clover-muted); font-size: .8rem; }
+.feel-setting input[role=switch] {
+  appearance: none;
+  flex: 0 0 auto;
+  inline-size: 48px;
+  block-size: 28px;
+  margin: 0;
+  border: 1px solid #ffffff3a;
+  border-radius: 999px;
+  background: #241f33;
+  cursor: pointer;
+  position: relative;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.feel-setting input[role=switch]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: #e9e1f5;
+  box-shadow: 0 1px 3px #0008;
+  transition: transform .22s cubic-bezier(.2, .9, .3, 1.2);
+}
+.feel-setting input[role=switch]:checked { background: linear-gradient(180deg, #f6d48d, #d99d3c); border-color: #ffe3a3; }
+.feel-setting input[role=switch]:checked::after { transform: translateX(20px); background: #2b1a08; }
+.feel-setting input[role=switch]:disabled { opacity: .45; cursor: not-allowed; }
+.feel-volume input[type=range] { inline-size: min(52%, 220px); accent-color: #e7b45c; min-block-size: 44px; }
+.feel-speed { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; border: 0; }
+.feel-speed legend { padding: 0; font-weight: 700; }
+.feel-speed > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.feel-speed button { min-height: 44px; }
+.feel-speed button[aria-pressed=true] { border-color: #ffe3a3; color: #ffe7b5; box-shadow: inset 0 0 0 1px #ffe3a366; }
+.feel-speed small { color: var(--clover-muted); font-size: .8rem; }
+@media (prefers-reduced-motion: reduce) {
+  .feel-setting input[role=switch], .feel-setting input[role=switch]::after { transition: none; }
+}
 
 .app-shell .realm-campaign > .clover-heading {
   margin: 12px 0;
@@ -352,8 +393,8 @@
       .arena-match .arena-dock,.arena-match .arena-live-tools,.replay-transport,.arena-dialog,.rules-dialog > .clover-rules),
     .app-shell .realm-home .realm-tile > .ui-pressable-content {
       background: var(--glass-fill);
-      -webkit-backdrop-filter: blur(14px) saturate(132%);
-      backdrop-filter: blur(14px) saturate(132%);
+      -webkit-backdrop-filter: blur(8px) saturate(130%);
+      backdrop-filter: blur(8px) saturate(130%);
     }
   }
 }

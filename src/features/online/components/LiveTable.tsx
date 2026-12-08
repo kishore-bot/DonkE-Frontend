@@ -1,4 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { cue } from '../../../shared/feedback/cues';
+import { useTableCues } from '../../table/hooks/useTableCues';
+import { useSuitVoids } from '../../table/hooks/useSuitVoids';
 import { cosmeticEmoteLabel, eventReward } from '../../../domain/eventEmotes';
 import { EventShowcase } from '../../season/components/EventShowcase';
 import { MatchCharacterAvatar, matchCharacter } from '../../table/components/MatchCharacterAvatar';
@@ -28,7 +31,7 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
   const preparing = Boolean(state?.prepare_until_ms);
   const finished = state?.status === 'finished';
   const deadline = state?.prepare_until_ms ?? state?.turn_deadline_ms;
-  const now = useMatchClock(clockOffset, Boolean(deadline && !finished));
+  const now = useMatchClock(clockOffset, Boolean(deadline && !finished), deadline);
   const remaining = deadline ? secondsLeft(deadline, now) : undefined;
   const turn = view?.turn;
   const ownTurn = turn === seat && !state?.seats[seat]?.bot;
@@ -54,6 +57,16 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
   const resultVisible = finished && !current;
   // Voice chat needs another person at the table; bots cannot talk.
   const company = state?.seats.some(item => !item.bot && item.player_id && item.player_id !== playerId);
+  useTableCues({ view, current, playing: showing, you: seat, error });
+  const voids = useSuitVoids(current, id);
+  // A warning tick and call-out with ten seconds left on your own turn.
+  const warned = useRef<number | null | undefined>(undefined);
+  useEffect(() => {
+    if (!ownTurn || preparing || finished || remaining === undefined || remaining > 10 || remaining <= 0) return;
+    if (warned.current === deadline) return;
+    warned.current = deadline;
+    cue('warning');
+  }, [ownTurn, preparing, finished, remaining, deadline]);
   return <main className="arena-match" data-preparing={preparing} data-finished={resultVisible}>
     <header className="arena-hud">
       <div>
@@ -90,6 +103,7 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
             characterId: item.character_id, characterName: item.character_name,
             count: view.card_counts[index] ?? 0, bot: item.bot,
             status: view.escape_order.includes(index) ? 'escaped' : item.forfeited ? 'forfeited' : view.turn === index ? 'turn' : 'waiting',
+            voids: voids.get(index),
           }])} />
           <div className="arena-trick-zone">
             <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={seat} />

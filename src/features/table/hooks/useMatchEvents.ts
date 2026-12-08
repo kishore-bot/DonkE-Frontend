@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MatchEvent, PlayedCard } from '../../../domain/match';
+import { feel } from '../../../shared/feedback/preferences';
 
 export type PresentedEvent = { sequence: number; index: number; event: MatchEvent; cards: PlayedCard[] };
 
@@ -70,7 +71,8 @@ export function useMatchEvents() {
       }
       setFrame({ current: next, ahead: [...pending.current] });
       setCaption(next.event);
-      timer.current = window.setTimeout(advance, holdMs[next.event.event]);
+      // The player's chosen move speed: 1x, 1.5x or 2x.
+      timer.current = window.setTimeout(advance, holdMs[next.event.event]! / feel().speed);
     }
     if (timer.current === undefined) advance();
     // Moves that arrive during playback join the ones still to be shown.

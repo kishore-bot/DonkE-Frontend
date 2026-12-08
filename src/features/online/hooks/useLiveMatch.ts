@@ -14,6 +14,26 @@ const moveErrors: Record<string, string> = {
   illegal_card: 'Choose a legal card for this trick.',
 };
 
+/** No frame for this long while the page is visible: the socket is half-open, replace it. */
+const SILENT_MS = 25_000;
+/** Ask the server for a pong after this much quiet, to tell a calm table from a dead link. */
+const PROBE_MS = 10_000;
+
+const moveKey = (id: string) => 'donke.live-move:' + id;
+function savedMove(id: string): Move | null {
+  try {
+    const raw = sessionStorage.getItem(moveKey(id));
+    const move = raw ? JSON.parse(raw) as Move : null;
+    return move && typeof move.request_id === 'string' && typeof move.expected_version === 'number' && move.card ? move : null;
+  } catch { return null; }
+}
+function rememberMove(id: string, move: Move | null) {
+  try {
+    if (move) sessionStorage.setItem(moveKey(id), JSON.stringify(move));
+    else sessionStorage.removeItem(moveKey(id));
+  } catch { /* storage off: the move is kept in memory only */ }
+}
+
 /**
  * The live match socket: connects with a fresh ticket, resumes from the last
  * applied event, retries temporary failures with backoff and resends a pending
@@ -25,17 +45,18 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
   const { current, caption, receive, restore } = useMatchEvents();
   const [clockOffset, setClockOffset] = useState(0);
   const [connected, setConnected] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState(() => savedMove(id) !== null);
   const [error, setError] = useState('');
   const [socialError, setSocialError] = useState('');
   const [feed, setFeed] = useState<TableFeedEntry[]>([]);
   const [attempt, setAttempt] = useState(0);
   const cursor = useRef(0);
   const socket = useRef<WebSocket>(null);
-  const command = useRef<Move | null>(null);
+  // A move sent just before the tab was frozen or discarded is resent on return.
+  const command = useRef<Move | null>(savedMove(id));
   // Commands sent on the current socket, oldest first. The server answers each
   // in order, so an error frame belongs to the oldest one.
-  const outstanding = useRef<('play' | 'leave' | 'social')[]>([]);
+  const outstanding = useRef<('play' | 'leave' | 'social' | 'ping')[]>([]);
   const socialReply = useRef<{ failed: boolean; resolve: (sent: boolean) => void }>(null);
   // A refreshed token is used for the next ticket without tearing down the open socket.
   const currentToken = useRef(token);
@@ -47,15 +68,22 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
     let retry: number | undefined;
     let connection: WebSocket | undefined;
     let delay = 700;
+    let connecting = false;
+    let ended = false;
+    let lastFrame = Date.now();
     async function connect() {
+      if (connecting || ended) return;
+      connecting = true;
       setConnected(false);
       try {
         connection = await openSocket(currentToken.current, id, cursor.current);
         if (stopped) { connection.close(); return; }
         socket.current = connection;
         outstanding.current = [];
+        lastFrame = Date.now();
         let restored = false;
         connection.onmessage = ({ data }) => {
+          lastFrame = Date.now();
           let frame: Frame;
           try { frame = JSON.parse(data) as Frame; }
           catch { setError('The match sent an unreadable update.'); return; }
@@ -83,6 +111,7 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
               outstanding.current.shift();
               if (frame.request_id === command.current?.request_id) {
                 command.current = null;
+                rememberMove(id, null);
                 setPending(false);
                 setSelected(undefined);
                 setError('');
@@ -95,6 +124,7 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
               }
               break;
             case 'pong':
+              if (outstanding.current[0] === 'ping') { outstanding.current.shift(); break; }
               if (outstanding.current[0] === 'social') {
                 outstanding.current.shift();
                 const reply = socialReply.current;
@@ -116,6 +146,7 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
               // A failed leave keeps the move that is still waiting for its ack.
               if (outstanding.current.shift() !== 'leave') {
                 command.current = null;
+                rememberMove(id, null);
                 setPending(false);
               }
               setError(moveErrors[frame.code] ?? frame.code.replaceAll('_', ' '));
@@ -132,13 +163,16 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
           }
           if (code === 4404) { returnToLobby(); return; }
           if (code === 1000 || code === 4401 || code === 4409) {
+            ended = true;
             setError('The live connection ended. Reconnect or return to the lobby.');
             return;
           }
           retry = window.setTimeout(() => void connect(), delay);
           delay = Math.min(delay * 2, 6000);
         };
+        connecting = false;
       } catch (failure) {
+        connecting = false;
         if (stopped) return;
         const status = failure instanceof ApiError ? failure.status : 0;
         if (status === 401) { setError('Your session ended. Sign in again to rejoin the match.'); return; }
@@ -149,10 +183,41 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
         delay = Math.min(delay * 2, 6000);
       }
     }
+    // Back from a locked screen or another app: reconnect now instead of
+    // waiting out a backoff, and check that an open socket still answers.
+    function wake() {
+      if (stopped || ended || document.hidden) return;
+      const open = connection?.readyState === WebSocket.OPEN;
+      if (!open && connection?.readyState !== WebSocket.CONNECTING) {
+        window.clearTimeout(retry);
+        delay = 700;
+        void connect();
+      } else if (open && Date.now() - lastFrame > 2000) probe();
+    }
+    function probe() {
+      if (connection?.readyState !== WebSocket.OPEN || outstanding.current.includes('ping')) return;
+      outstanding.current.push('ping');
+      connection.send(JSON.stringify({ action: 'ping' }));
+    }
+    // A socket can die silently (a tunnel, a frozen tab): probe a quiet table
+    // and replace a link that stays silent.
+    const watchdog = window.setInterval(() => {
+      if (stopped || document.hidden || connection?.readyState !== WebSocket.OPEN) return;
+      const quiet = Date.now() - lastFrame;
+      if (quiet > SILENT_MS) connection.close(4000, 'silent');
+      else if (quiet > PROBE_MS) probe();
+    }, 5000);
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('pageshow', wake);
+    window.addEventListener('online', wake);
     void connect();
     return () => {
       stopped = true;
       window.clearTimeout(retry);
+      window.clearInterval(watchdog);
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('pageshow', wake);
+      window.removeEventListener('online', wake);
       connection?.close();
       socket.current = null;
       socialReply.current?.resolve(false);
@@ -166,6 +231,7 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
     if (!state || state.prepare_until_ms || !card || command.current || socket.current?.readyState !== WebSocket.OPEN) return;
     if (swiped) setSelected(swiped);
     command.current = { card, request_id: requestId(), expected_version: state.version };
+    rememberMove(id, command.current);
     setPending(true);
     outstanding.current.push('play');
     socket.current.send(JSON.stringify({ action: 'play_card', ...command.current }));

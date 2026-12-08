@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#120f1c">
+  <meta name="color-scheme" content="dark">
   <title>DonKE</title>
+  <!-- The home hero art, fetched alongside the code instead of after it. -->
+  <link rel="preload" as="image" href="%BASE_URL%art/clover-home.webp" type="image/webp" fetchpriority="high">
+  <!-- The realm's night colour from the first frame: no white flash while the code loads. -->
+  <style>html,body{margin:0;background:#120f1c;color:#f3ecff}</style>
 </head>
 <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>

@@ -8,7 +8,7 @@ export function ManaAtmosphere({ character, portrait = false }: { character: Man
     <span className="mana-light" />
     <span className="mana-ribbon mana-ribbon-first" />
     <span className="mana-ribbon mana-ribbon-second" />
-    {portrait && <img className="mana-portrait" alt="" src={asset('/art/clover-' + character + '.webp')} />}
+    {portrait && <img decoding="async" className="mana-portrait" alt="" src={asset('/art/clover-' + character + '.webp')} />}
     <span className="mana-motes" />
   </span>;
 }

@@ -16,12 +16,21 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
   const mySeat = room.seats.find(seat => seat.player_id === session.player.id);
   const deadline = room.status === 'ready' ? room.start_at_ms : null;
   const acceptUntil = room.status === 'waiting' ? room.accept_until_ms : null;
-  const now = useMatchClock(lobby.clockOffset, Boolean(deadline || acceptUntil));
+  const now = useMatchClock(lobby.clockOffset, Boolean(deadline || acceptUntil), deadline ?? acceptUntil);
   const locked = Boolean(deadline && now >= (room.ready_locks_at_ms ?? deadline));
   const acceptanceClosed = Boolean(acceptUntil && now >= acceptUntil);
   const playing = room.status === 'playing';
   const humanSeats = room.seats.filter(seat => !seat.bot);
   const readyCount = humanSeats.filter(seat => seat.ready).length;
+  const bots = room.seats.length - humanSeats.length;
+  // The whole table, so a room of one player and bots never reads as a duel.
+  const lineup = [
+    humanSeats.length === 1 ? 'You' : humanSeats.length + ' players',
+    ...(bots ? [bots + (bots === 1 ? ' bot' : ' bots')] : []),
+  ].join(' + ') + ' · ' + room.seats.length + (room.seats.length === 1 ? ' seat' : ' seats');
+  const readyLine = humanSeats.length === 1
+    ? (readyCount ? 'You are ready' : 'Mark yourself ready')
+    : readyCount + ' of ' + humanSeats.length + ' players ready';
   const mode = room.mode === 'ranked' ? 'Ranked' : room.mode === 'classic' ? 'Classic' : 'Private room';
   const clock = deadline ?? acceptUntil;
   return <>
@@ -29,7 +38,8 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
     <div className="ready-board" data-locked={locked}>
       <strong role="status">{playing ? 'Match in progress' : deadline ? locked ? 'Ready locked' : 'Everyone is ready' : room.mode ? 'Match found' : room.seats.length + ' of ' + room.capacity + ' seats filled'}</strong>
       {clock && <span className="ready-clock" aria-label={deadline ? 'Seconds until hand setup' : 'Seconds left to accept'}>{secondsLeft(clock, now)}<small>s</small></span>}
-      {!playing && <span>{readyCount}/{humanSeats.length} players ready</span>}
+      {room.status !== 'waiting' || room.mode ? <span className="ready-lineup">{lineup}</span> : null}
+      {!playing && <span>{readyLine}</span>}
       {acceptUntil && <small>{acceptanceClosed ? 'Ready check expired' : 'Accept before time runs out'}</small>}
       {deadline && !locked && room.ready_locks_at_ms && <small>Unready closes in {secondsLeft(room.ready_locks_at_ms, now)}s</small>}
       {deadline && locked && <small>Hand preparation begins at zero.</small>}

@@ -21,7 +21,7 @@ export function characterArt(id: string) {
 export function MatchCharacterAvatar({ id }: { id: string }) {
   const art = characterArt(id);
   return <span className="match-character-avatar" aria-hidden="true">
-    {art ? <img alt="" src={art} />
+    {art ? <img decoding="async" alt="" src={art} />
       : <CloverIcon name={matchCharacter(id)?.mark ?? 'character'} />}
   </span>;
 }

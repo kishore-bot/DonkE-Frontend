@@ -2,9 +2,11 @@ import type { usePractice } from '../../features/practice/hooks/usePractice';
 import { usePracticePlayback } from '../../features/practice/hooks/usePracticePlayback';
 import { findDuel } from '../../features/story/helpers/campaignProgress';
 import type { CampaignDuel } from '../../features/story/types';
-import { ArenaSeats, seatPortrait } from '../../features/table/components/ArenaSeats';
+import { ArenaSeats, portraitName, seatPortrait } from '../../features/table/components/ArenaSeats';
 import { matchEventLabel } from '../../features/table/helpers/matchEventLabel';
 import { seatsBefore } from '../../features/table/helpers/rewind';
+import { useTableCues } from '../../features/table/hooks/useTableCues';
+import { useSuitVoids } from '../../features/table/hooks/useSuitVoids';
 import type { TableTheme } from '../../shared/theme/tableThemes';
 import { CloverIcon } from '../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
@@ -30,8 +32,11 @@ export function TableScreen({ theme, game, tableKind, duel, showEvents, onToggle
   const portrait = chapter?.hero.portrait ?? (storyAttempt?.character.stage_theme === 'tempest' ? 'storm' : 'ember');
   const heroName = chapter?.hero.name ?? storyAttempt?.character.name ?? 'You';
   const rivals = chapter?.chapter.rivals ?? (storyAttempt ? [storyAttempt.rival] : undefined);
-  const names = ['You', ...(view?.card_counts.slice(1) ?? []).map((_, index) => rivals?.[index] ?? 'Bot ' + (index + 1))];
+  // Bots are named for the character drawn at their seat, so the label matches the art.
+  const names = ['You', ...(view?.card_counts.slice(1) ?? []).map((_, index) => rivals?.[index] ?? portraitName(seatPortrait(index + 1)))];
   const before = view && seatsBefore(view, playback.ahead);
+  useTableCues({ view, current: playback.current, playing: playback.playing, you: 0, error: game.error });
+  const voids = useSuitVoids(playback.current, game.session?.game_id);
   // While moves are being shown, the table points at whoever made the current one.
   const actor = playback.current?.event.seat;
   const turn = playback.playing ? actor : view?.turn;
@@ -61,6 +66,7 @@ export function TableScreen({ theme, game, tableKind, duel, showEvents, onToggle
               // Campaign rivals without artwork show their initial.
               portrait: chapter ? null : storyAttempt ? 'keeper' : seatPortrait(index + 1), count, bot: !rivals,
               status: before.escaped.has(index + 1) ? 'escaped' : turn === index + 1 ? 'turn' : 'waiting',
+              voids: voids.get(index + 1),
             }))} />
             <TrickArena view={view} events={events} playback={playback} names={names} storyAttempt={storyAttempt} />
           </div>

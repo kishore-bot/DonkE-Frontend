@@ -17,7 +17,11 @@
   border-radius: 20px;
   background: transparent;
   box-shadow: 0 0 0 200vmax #0a060dc7, 0 0 22px #f6c46a8c, inset 0 0 18px #f6c46a40;
-  transition: top .34s ease, left .34s ease, width .34s ease, height .34s ease;
+  /* Moved with transform: the huge shadow is composited, not repainted, as it glides. */
+  top: 0;
+  left: 0;
+  will-change: transform;
+  transition: transform .34s cubic-bezier(.2, .8, .3, 1);
 }
 .guide-spot::after {
   content: '';
@@ -61,7 +65,7 @@
     linear-gradient(150deg, #3b283f, #1d1320 82%);
   box-shadow: inset 1px 2px #ffffff1f, inset -2px -3px #0d09194d, 0 18px 40px #05030880;
   color: #f8e6cf;
-  transition: top .34s ease, bottom .34s ease;
+  animation: guide-note-in .3s cubic-bezier(.2, .8, .3, 1) both;
 }
 .guide-note-center { top: 50%; transform: translateY(-50%); }
 .guide-note header { display: grid; grid-template-columns: auto 1fr; gap: 11px; align-items: center; }
@@ -108,3 +112,4 @@
   .guide-layer, .guide-spot::after, .guide-tap { animation: none; }
   .guide-spot, .guide-note { transition: none; }
 }
+@keyframes guide-note-in { from { opacity: 0; translate: 0 8px; } }

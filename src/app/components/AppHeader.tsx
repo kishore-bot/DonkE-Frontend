@@ -14,7 +14,7 @@ export function AppHeader({ showBack, playerName, onHome, onProfile }: {
       <span className="realm-brand"><CloverIcon name="spade" /> DonKE</span>
     </div>
     <ExpressivePressable className="realm-profile" label="Open player profile" feedback="tap" onPress={onProfile}>
-      <img className="realm-profile-glyph" alt="" src={asset('/art/clover-avatar.webp')} />
+      <img decoding="async" className="realm-profile-glyph" alt="" src={asset('/art/clover-avatar.webp')} />
       <span>{playerName ?? 'Guest'}</span>
     </ExpressivePressable>
   </header>;

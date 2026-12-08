@@ -39,7 +39,7 @@ afterEach(() => {
   expect(problems).toEqual([]);
 });
 
-function open({ path = '/', signedIn = false, overrides = [] as [RegExp, unknown][], preparing = false, guide = false } = {}) {
+function open({ path = '/', signedIn = false, overrides = [] as [RegExp, unknown][], preparing = false, guide = false, tab = {} as Record<string, string> } = {}) {
   const backend = fakeBackend(overrides, preparing);
   visit(path);
   localStorage.clear();
@@ -47,6 +47,8 @@ function open({ path = '/', signedIn = false, overrides = [] as [RegExp, unknown
   // Most tests start past the first-visit tour; its own tests ask for it.
   if (!guide) localStorage.setItem('donke.guide.home', '1');
   if (signedIn) localStorage.setItem('donke.session', JSON.stringify({ access_token: 'a', refresh_token: 'r', player: me }));
+  // What this tab kept before it was discarded (sessionStorage survives the reload).
+  for (const [key, value] of Object.entries(tab)) sessionStorage.setItem(key, value);
   document.body.innerHTML = '<div id="root"></div>';
   root = createRoot(document.getElementById('root')!);
   root.render(createElement(App));
@@ -189,7 +191,7 @@ describe('guest', () => {
     await waitFor(() => localStorage.getItem('donke-approved-theme') === 'monsoon_night', 'saved theme');
   });
 
-  test('classifies control feedback and exposes sound pack availability in Profile', async () => {
+  test('classifies control feedback and saves sound, music, vibration and speed in Profile', async () => {
     const { touchCueFor } = await import('../src/shared/audio/touchSound');
     open();
     const fixture = document.createElement('div');
@@ -219,11 +221,33 @@ describe('guest', () => {
     expect(touchCueFor(slider!, 'change')).toBeUndefined();
     expect(touchCueFor(submit!, 'click')).toBe('confirm');
     await click('Profile');
-    await see('Touch sounds');
-    const option = document.querySelector<HTMLInputElement>('[role="switch"]');
-    expect(option?.checked).toBe(false);
-    expect(option?.disabled).toBe(true);
-    await see('Sound pack required.');
+    await see('Sound & feel');
+    const toggle = (name: string) => [...document.querySelectorAll<HTMLInputElement>('[role="switch"]')]
+      .find(input => input.closest('label')?.textContent?.includes(name))!;
+    expect(toggle('Sound effects').checked).toBe(true);
+    expect(toggle('Music').checked).toBe(true);
+    toggle('Music').click();
+    await waitFor(() => JSON.parse(localStorage.getItem('donke.feel') ?? '{}').music === false, 'music off saved');
+    await click('2×');
+    await waitFor(() => JSON.parse(localStorage.getItem('donke.feel') ?? '{}').speed === 2, 'speed saved');
+    const { feel } = await import('../src/shared/feedback/preferences');
+    expect(feel()).toMatchObject({ music: false, speed: 2, effects: true });
+  });
+
+  test('vibrates for control feedback on its own setting, separate from reduced motion', async () => {
+    const pulses: unknown[] = [];
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (pattern: unknown) => { pulses.push(pattern); return true; } });
+    const { haptic } = await import('../src/shared/feedback/haptics');
+    const { setFeel } = await import('../src/shared/feedback/preferences');
+    open();
+    haptic('strike');
+    expect(pulses).toEqual([[28, 36, 70]]);
+    setFeel({ haptics: false });
+    haptic('strike');
+    expect(pulses).toHaveLength(1);
+    Reflect.deleteProperty(navigator, 'vibrate');
+    setFeel({ haptics: true });
+    expect(() => haptic('tap')).not.toThrow();
   });
 
   test('remembers the chosen hero and shows that hero’s chapters', async () => {
@@ -370,6 +394,49 @@ describe('signed-in player', () => {
     }]] });
     await click('Enter lobby');
     await waitFor(() => /Searching for 3[0-2]s/.test(document.body.textContent ?? ''), 'server-timed search');
+  });
+
+  test('returning from a locked screen reconnects a dropped live socket at once', async () => {
+    const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
+    await click('Enter lobby');
+    await waitFor(() => backend.called('WS /api/v1/games/g9/ws'), 'first connection');
+    const connections = () => backend.calls.filter(call => call.startsWith('WS /api/v1/games/g9/ws')).length;
+    expect(connections()).toBe(1);
+    backend.drop();
+    document.dispatchEvent(new window.Event('visibilitychange'));
+    await waitFor(() => connections() === 2, 'reconnected on wake');
+  });
+
+  test('a move sent just before the tab was discarded is resent with the same request id', async () => {
+    const move = { card: { suit: 'Spades', rank: 'Ace' }, request_id: 'req-locked', expected_version: 1 };
+    const backend = open({ signedIn: true, tab: { 'donke.live-move:g9': JSON.stringify(move) },
+      overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
+    await click('Enter lobby');
+    await waitFor(() => backend.called('"request_id":"req-locked"'), 'pending move resent');
+    await waitFor(() => sessionStorage.getItem('donke.live-move:g9') === null, 'move cleared after its ack');
+  });
+
+  test('a practice table kept by a discarded tab is restored from the server', async () => {
+    const saved = { kind: 'practice', session: { game_id: 'p1', access_token: 'practice-token', view: {}, events: [] } };
+    const backend = open({ tab: { 'donke.table': JSON.stringify(saved) } });
+    await see('Swipe a card up to play it');
+    expect(backend.called('GET /practice/p1')).toBe(true);
+  });
+
+  test('a room filled by bots shows the whole table, not a one-on-one', async () => {
+    const seats = [
+      { player_id: me.id, display_name: 'Tester', ready: true, bot: false },
+      ...[1, 2, 3].map(n => ({ player_id: null, display_name: 'Bot ' + n, ready: true, bot: true })),
+    ];
+    open({ signedIn: true, overrides: [
+      [/^GET \/matchmaking\/status$/, { status: 'room', room_id: 'r3', mode: 'classic' }],
+      [/^GET \/rooms\/r3$/, { id: 'r3', host_id: me.id, capacity: 4, status: 'ready', mode: 'classic', seats,
+        start_at_ms: Date.now() + 20_000, server_now_ms: Date.now() }],
+    ] });
+    await click('Enter lobby');
+    await see('You + 3 bots · 4 seats');
+    await see('You are ready');
+    expect(document.body.textContent).not.toContain('1/1');
   });
 
   test('creates a private room, reads its chat and leaves', async () => {

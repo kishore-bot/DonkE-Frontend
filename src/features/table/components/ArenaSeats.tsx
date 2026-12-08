@@ -1,3 +1,5 @@
+import { suits } from '../../../domain/cards';
+import type { Card } from '../../../domain/match';
 import { asset } from '../../../shared/helpers/asset';
 import { characterArt, MatchCharacterAvatar, matchCharacter } from './MatchCharacterAvatar';
 
@@ -16,6 +18,11 @@ const portraits = {
 
 const opponents = ['storm', 'keeper', 'yami', 'luck'] as const;
 
+/** The character's first name, to label a bot drawn with that art. */
+export function portraitName(portrait: ArenaPortrait) {
+  return portraits[portrait].name.split(' ')[0]!;
+}
+
 export function portraitAsset(portrait: ArenaPortrait) {
   return asset('/art/clover-' + portraits[portrait].art + '.webp');
 }
@@ -30,20 +37,26 @@ export type ArenaSeat = {
   index: number; name: string; portrait: ArenaPortrait | null; count: number;
   characterId?: string | null; characterName?: string | null;
   status: 'turn' | 'escaped' | 'forfeited' | 'waiting'; bot?: boolean;
+  /** Suits this seat is known to be out of. */
+  voids?: ReadonlySet<Card['suit']>;
 };
 
 export function ArenaSeats({ seats }: { seats: ArenaSeat[] }) {
   return <ul className="arena-seats" aria-label="Opponents">
-    {seats.map(seat => <li key={seat.index} data-status={seat.status}>
+    {seats.map(seat => <li key={seat.index} data-status={seat.status}
+      data-low={seat.count > 0 && seat.count <= 2 && seat.status !== 'escaped' && seat.status !== 'forfeited'}>
       <div className="arena-seat-art">{seat.characterId
-        ? characterArt(seat.characterId) ? <img src={characterArt(seat.characterId)} alt="" /> : <MatchCharacterAvatar id={seat.characterId} />
-        : seat.portrait ? <img src={portraitAsset(seat.portrait)} alt="" />
+        ? characterArt(seat.characterId) ? <img decoding="async" src={characterArt(seat.characterId)} alt="" /> : <MatchCharacterAvatar id={seat.characterId} />
+        : seat.portrait ? <img decoding="async" src={portraitAsset(seat.portrait)} alt="" />
           : <span className="arena-seat-initial" aria-hidden="true">{seat.name.charAt(0)}</span>}</div>
       <div className="arena-seat-badge">
         <strong>{seat.name}</strong>
         {(seat.characterName || matchCharacter(seat.characterId)?.name) && <small>{seat.characterName ?? matchCharacter(seat.characterId)?.name}</small>}
         <small>{seat.status === 'escaped' ? 'Escaped' : seat.status === 'forfeited' ? 'Forfeited' : seat.count + ' cards'}</small>
         {seat.status === 'turn' ? <span>Playing</span> : seat.bot && <span>Bot</span>}
+        {seat.voids?.size ? <span className="arena-seat-voids" aria-label={'Out of ' + [...seat.voids].join(', ').toLowerCase()}>
+          {[...seat.voids].map(suit => <span key={suit} data-red={suit === 'Hearts' || suit === 'Diamonds'}>{suits[suit]}</span>)}
+        </span> : null}
       </div>
     </li>)}
   </ul>;
@@ -56,7 +69,7 @@ export function PlayerPortrait({ portrait, name, count, active, playable, charac
   const frame = usePlayerFrame();
   const character = matchCharacter(characterId);
   const label = characterName ?? character?.name;
-  const art = characterId ? <MatchCharacterAvatar id={characterId} /> : <img alt="" src={portraitAsset(portrait)} />;
+  const art = characterId ? <MatchCharacterAvatar id={characterId} /> : <img decoding="async" alt="" src={portraitAsset(portrait)} />;
   return <details className="arena-identity" data-player-frame={frame} data-active={active}>
     <summary>
       {art}

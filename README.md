@@ -32,8 +32,11 @@ For a containerized frontend, run `podman compose up --build`. On Windows, use t
 | --- | --- |
 | Navigation and identity | [App.tsx](src/app/App.tsx) owns navigation, the player session, and practice state across screens. Campaign, profile, and sample replay load on first visit. [Session handling](src/shared/session/session.ts) coordinates token refresh across tabs. |
 | First-visit guide | [Guide](src/features/guide) tours the home screen once per browser: it spotlights each main control inside the app frame with a short note and ends on a practice match. [Steps](src/features/guide/steps.ts) name their target by selector and are skipped when it is absent. How to Play restarts the tour. |
-| Practice and story | [usePractice](src/features/practice/hooks/usePractice.ts) keeps the pending move and request ID until acknowledgment. A retry can recover the original result. Story challenges can share a seeded opening. Signed-in players can claim chapter progress and season rewards. |
-| Online table | [Online](src/features/online) manages rooms, invites, matchmaking, and the live table. The client obtains a single-use socket ticket and resumes from its last applied sequence. The backend owns legal moves, deadlines, results, and rewards. |
+| Practice and story | [usePractice](src/features/practice/hooks/usePractice.ts) keeps the pending move and request ID until acknowledgment. A retry can recover the original result. Story challenges can share a seeded opening. Signed-in players can claim chapter progress and season rewards. Leaving or starting over sends `DELETE /practice/{id}`, which frees the player's practice slot. |
+| Screen lock and resume | [resume.ts](src/features/practice/helpers/resume.ts) keeps the open practice, story, or campaign table in `sessionStorage`. That storage survives a phone discarding the tab. On reload the app fetches the table again with `GET /practice/{id}`. [useLiveMatch](src/features/online/hooks/useLiveMatch.ts) reconnects as soon as the page is visible or back online, probes a quiet socket with a ping, and replaces a socket that stays silent for 25 s. It also resends a move that was waiting for its ack, with the same request ID. The backend auto-plays for a locked phone during a grace window, without counting toward bot takeover. |
+| Online table | [Online](src/features/online) manages rooms, invites, matchmaking, and the live table. The client obtains a single-use socket ticket and resumes from its last applied sequence. The backend owns legal moves, deadlines, results, and rewards. The room panel counts every seat, for example "You + 3 bots · 4 seats", so a table of bots never reads as a one-on-one. |
+| Sound, music, and haptics | [Feedback](src/shared/feedback) maps each game moment, such as a card played, a strike, a pickup, your turn, or a win, to a sound, a vibration, and an announcer line ([cues.ts](src/shared/feedback/cues.ts)). [Audio](src/shared/audio) runs one Web Audio graph with effects, music, and voice buses. It unlocks on the first tap and suspends while the page is hidden. Effects and music are synthesized at runtime, so they need no asset files. Players control sound and feel in **Profile → Sound & feel** ([preferences](src/shared/feedback/preferences.ts)): effects, music, announcer, vibration, volume, and move speed. Vibration uses the Vibration API, which works on Android only; iOS Safari has no vibration. |
+| Table aids | Each seat shows the suits it has shown it cannot follow, recorded after a strike ([useSuitVoids](src/features/table/hooks/useSuitVoids.ts)). Seats with one or two cards left pulse. Hands of seven or more cards overlap so the whole hand fits on a phone. |
 | Replay and rendering | [Replay](src/features/replay) indexes events once and selects frames by index. [Table](src/features/table) presents confirmed game state. WebGL scenes load on demand and respect reduced motion. HTML provides the controls and game feedback. |
 | Season content | [Season](src/features/season) validates published manifests. [Story](src/features/story) renders chapters, dialogue, objectives, and transformations. Published media, equipped emotes, and unlocked forms follow server state. |
 
@@ -50,6 +53,14 @@ python scripts/generate-grimoire-models.py
 ```
 
 Verify scale, framing, animation, and audio on a target phone after replacing media. Keep approval and licensing records for published assets.
+
+### Music and announcer
+
+Music is an original generative score in [music.ts](src/shared/audio/music.ts). It uses D minor at 96 BPM and grows more intense as the match gets closer. To use recorded music instead, put licensed files in `public/audio/music/` and list them in [musicTracks.ts](src/shared/audio/musicTracks.ts). Do not add music or sound effects ripped from an anime or another game.
+
+The announcer clips in [public/audio/announcer](public/audio/announcer) are original lines in an original voice, rendered once with Gemini TTS by the backend's `scripts/generate_announcer.py`. They are Opus files of about 12 KB each. To convert new WAV renders, run `ffmpeg -i line.wav -c:a libopus -b:a 32k line.ogg`. Lines are never generated during a match.
+
+See [docs/performance.md](docs/performance.md) for the motion and loading rules, and why Rust, WASM, and threads do and don't help. See [docs/design-review.md](docs/design-review.md) for the screen review, and [docs/game-improvements.md](docs/game-improvements.md) for the gameplay research and roadmap.
 
 ## Verify a change
 

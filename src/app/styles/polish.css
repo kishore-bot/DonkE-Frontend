@@ -1,0 +1,149 @@
+/*
+ * Design review fixes (docs/design-review.md) and smooth motion. Loaded last.
+ * Every animation here moves only transform and opacity, so it runs on the
+ * compositor without layout or repaint.
+ */
+
+/* Panels inside scrolling content keep a solid material: blurring what scrolls
+   behind them repaints every frame on phones. Fixed chrome keeps its glass. */
+.app-shell :is(.clover-page .panel, .realm-campaign .season-panel, .clover-panel, .clover-stats > div,
+  .lobby-player, .realm-campaign .hero-select, .realm-campaign .chapter-map) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--glass-solid);
+}
+
+/* Campaign: the hero and chapter panels had no inner spacing or rounded edge. */
+.app-shell .realm-campaign :is(.hero-select, .chapter-map) {
+  padding: 14px clamp(12px, 3.5cqw, 20px) 16px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 22px;
+}
+.app-shell .realm-campaign .hero-select > p { margin: 10px 2px 0; line-height: 1.45; color: #e9e3f5; }
+
+/* Home tiles: titles fit on two lines on small phones. */
+.app-shell .realm-home .realm-tile-copy strong { font-size: clamp(.98rem, 4.6cqw, 1.3rem); line-height: 1.12; text-wrap: balance; }
+.app-shell .realm-home .realm-tile-copy small { text-wrap: pretty; }
+
+/* Trick heading: the led suit read poorly against the arena railing. */
+.trick-heading > span {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #0d1b17d9;
+  color: #fff3cf;
+  box-shadow: inset 0 0 0 1px #f3d48c40;
+}
+
+/* Opponents about to escape: their card count turns red and pulses. */
+.arena-seats li[data-low=true] .arena-seat-badge { position: relative; }
+.arena-seats li[data-low=true] .arena-seat-badge small { color: #ffb4a8; font-weight: 750; }
+.arena-seats li[data-low=true] .arena-seat-badge::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px #ff7a66, 0 0 14px #ff6a5a99;
+  opacity: 0;
+  pointer-events: none;
+  animation: low-card-pulse 1.4s ease-in-out infinite;
+}
+@keyframes low-card-pulse { 50% { opacity: 1; } }
+
+/* Suits a seat has shown it cannot follow, learned from strikes. */
+.arena-seat-voids { display: flex; justify-content: center; gap: 3px; margin-top: 2px; }
+.arena-seat-voids span {
+  display: inline-grid; place-items: center;
+  min-inline-size: 18px; block-size: 18px; padding-inline: 3px;
+  border-radius: 6px; background: #f7f1e8; color: #1b2033;
+  font: 700 .72rem/1 Georgia, serif; text-decoration: line-through; text-decoration-color: #c2304a;
+}
+.arena-seat-voids span[data-red=true] { color: #a21e40; }
+
+/* The hand: overlap cards once there are many, so more of the hand shows at
+   once while every card keeps a 44px tap strip. Lifted cards rise above. */
+.arena-dock .ui-scroll-content:has(> .swipe-card:nth-child(7)) { gap: 0 !important; }
+.arena-dock .ui-scroll-content:has(> .swipe-card:nth-child(7)) > .swipe-card + .swipe-card { margin-inline-start: -14px; }
+.arena-dock .swipe-card:has([aria-pressed=true]), .arena-dock .swipe-card[data-dragging] { z-index: 1; }
+.arena-dock .swipe-card .face { transition: transform .18s cubic-bezier(.2, .9, .3, 1.2); }
+
+/* Results: a podium for the first three out, and a stamp for the Donkey. */
+.match-placements > li { animation: placement-in .38s cubic-bezier(.2, .9, .3, 1.15) both; }
+.match-placements > li:nth-child(2) { animation-delay: .07s; }
+.match-placements > li:nth-child(3) { animation-delay: .14s; }
+.match-placements > li:nth-child(4) { animation-delay: .21s; }
+.match-placements > li:nth-child(5) { animation-delay: .28s; }
+@keyframes placement-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.match-placements [data-place="1"] .placement-number { color: #ffd76a; text-shadow: 0 0 10px #ffc94a88; }
+.match-placements [data-place="2"] .placement-number { color: #e4e8f2; }
+.match-placements [data-place="3"] .placement-number { color: #e7a26a; }
+.match-results { position: relative; }
+.donkey-stamp {
+  position: absolute;
+  inset-block-start: clamp(90px, 22cqw, 150px);
+  inset-inline-end: 8%;
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  animation: stamp-in .5s cubic-bezier(.2, 1.4, .4, 1) .25s both;
+}
+.donkey-stamp span {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 3px solid #ff6f73;
+  border-radius: 10px;
+  color: #ff8f8f;
+  font: 900 clamp(1.3rem, 7cqw, 2.1rem)/1 Georgia, serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transform: rotate(-12deg);
+  background: #2a0f1acc;
+  box-shadow: 0 0 22px #ff4d6155;
+}
+@keyframes stamp-in { from { opacity: 0; transform: scale(2.2); } 70% { opacity: 1; transform: scale(.94); } }
+
+/* Strike moment: a quick screen flash and shake on the table, compositor only. */
+.arena-battlefield:has(.live-trick[data-strike=true]) .arena-trick-zone { animation: strike-shake .32s cubic-bezier(.36, .07, .19, .97); }
+@keyframes strike-shake {
+  20% { transform: translate3d(-4px, 1px, 0); }
+  40% { transform: translate3d(4px, -1px, 0); }
+  60% { transform: translate3d(-2px, 0, 0); }
+  80% { transform: translate3d(2px, 0, 0); }
+}
+
+/* Loading placeholders that share the realm material. */
+.screen-skeleton { display: grid; gap: 12px; padding: 18px 14px; }
+.screen-skeleton > span {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  block-size: 78px;
+  border-radius: 20px;
+  background: #1d1a2ccc;
+  border: 1px solid #ffffff14;
+}
+.screen-skeleton > span:first-child { block-size: 150px; }
+.screen-skeleton > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, #ffffff12, transparent);
+  animation: skeleton-sweep 1.3s ease-in-out infinite;
+}
+@keyframes skeleton-sweep { to { transform: translateX(100%); } }
+
+/* Screen changes cross-fade with a slight rise (View Transitions). */
+::view-transition-old(root) { animation: 140ms ease-in both screen-out; }
+::view-transition-new(root) { animation: 200ms cubic-bezier(.2, .8, .3, 1) both screen-in; }
+@keyframes screen-out { to { opacity: 0; } }
+@keyframes screen-in { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  .arena-seats li[data-low=true] .arena-seat-badge::after { animation: none; opacity: 1; }
+  .screen-skeleton > span::after { animation: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* Endless ambient loops: promote once so filtered art is rasterized a single time. */
+.mana-portrait, .mana-light, .mana-ribbon-first, .mana-ribbon-second, .mana-motes { will-change: transform; }

@@ -1,5 +1,7 @@
 /* Swipe to play: vertical gestures belong to the card, sideways ones scroll. */
-.swipe-card { display: flex; flex: 0 0 auto; }
+.swipe-card { display: flex; flex: 0 0 auto; transform: translateY(calc(var(--lift, 0px) * -1)); transition: transform .22s cubic-bezier(.2, .9, .3, 1.25); }
+/* While a finger holds the card it follows exactly; on release it springs back. */
+.swipe-card[data-dragging] { transition: none; will-change: transform; }
 .swipe-card[data-swipeable=true] { touch-action: pan-x; cursor: grab; }
 .swipe-card[data-ready=true] .face { box-shadow: 0 0 0 3px #bdf0a4, 0 8px 18px #05100bcc; }
 .hand-hint { margin: 2px 0 0; text-align: center; font-size: .7rem; color: #e8d9bb; }
