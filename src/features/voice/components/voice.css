@@ -11,3 +11,11 @@
 .voice-members small { display: block; font-size: .72rem; color: #cfc6dc; }
 .voice-members li[data-state=connected] small { color: #bdf0a4; }
 .arena-control.voice-quick { white-space: nowrap; }
+/* The player's own microphone level. */
+.voice-mic-line { display: flex; align-items: center; gap: 10px; }
+.voice-chat .voice-hint { font-size: .76rem; color: #cfc6dc; }
+.mic-meter { position: relative; flex: 1; max-inline-size: 140px; block-size: 8px; border-radius: 8px; overflow: hidden; background: #ffffff1f; }
+.mic-meter i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--level, 0)); background: linear-gradient(90deg, #7fd48a, #e7d36a 70%, #ff8a6a); transition: transform 60ms linear; }
+.mic-meter-compact { flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; margin-inline-end: 6px; background: #ffffff33; }
+.mic-meter-compact i { border-radius: 50%; transform: scale(var(--level, 0)); transform-origin: center; background: #7fd48a; }
+.mic-meter-compact[data-speaking=true] { box-shadow: 0 0 0 3px #7fd48a55; }

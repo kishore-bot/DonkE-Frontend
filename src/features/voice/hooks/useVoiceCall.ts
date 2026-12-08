@@ -20,6 +20,7 @@ export function useVoiceCall(channel: string, token: string) {
     setMic: (on: boolean) => call.current?.setMic(on),
     setMuted: (playerId: string, muted: boolean) => call.current?.setMuted(playerId, muted),
     resume: () => call.current?.resume(),
+    microphone: () => call.current?.stream,
   };
 }
 

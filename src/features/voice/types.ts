@@ -20,5 +20,7 @@ export type VoiceSnapshot = {
   talking: string[];
   /** The browser refused to start sound until the player taps. */
   needsTap: boolean;
+  /** The device paused the microphone (another app or a call took it). */
+  micPaused: boolean;
   message: string;
 };
