@@ -39,11 +39,13 @@ afterEach(() => {
   expect(problems).toEqual([]);
 });
 
-function open({ path = '/', signedIn = false, overrides = [] as [RegExp, unknown][], preparing = false } = {}) {
+function open({ path = '/', signedIn = false, overrides = [] as [RegExp, unknown][], preparing = false, guide = false } = {}) {
   const backend = fakeBackend(overrides, preparing);
   visit(path);
   localStorage.clear();
   sessionStorage.clear();
+  // Most tests start past the first-visit tour; its own tests ask for it.
+  if (!guide) localStorage.setItem('donke.guide.home', '1');
   if (signedIn) localStorage.setItem('donke.session', JSON.stringify({ access_token: 'a', refresh_token: 'r', player: me }));
   document.body.innerHTML = '<div id="root"></div>';
   root = createRoot(document.getElementById('root')!);
@@ -711,6 +713,50 @@ describe('character dialogue', () => {
     expect(document.body.textContent).not.toContain('Biju strikes.');
     release();
     await see('Biju strikes.');
+  });
+});
+
+describe('first-visit guide', () => {
+  const step = () => document.querySelector('.guide-eyebrow')?.textContent ?? '';
+  const seen = () => localStorage.getItem('donke.guide.home');
+
+  test('walks a new player through home and starts a practice match', async () => {
+    open({ guide: true });
+    await see('Begin the story');
+    expect(step()).toContain('1 of 6');
+    expect(document.querySelector('[role=dialog][aria-modal=true]')).not.toBeNull();
+    // The spotlit control advances the tour too ("Tap here").
+    await click('Tap here: Begin the story');
+    await see('Practice against bots');
+    for (const title of ['Learn the four rules', 'Play with friends', 'Find your way around', 'Ready, Magic Knight?']) {
+      await click('Next ›');
+      await see(title);
+    }
+    expect(step()).toContain('6 of 6');
+    expect(seen()).toBeNull();
+    // The guide's own button; the home tile behind it has the same name.
+    document.querySelector<HTMLButtonElement>('.guide-note .clover-primary')!.click();
+    await see('Practice match');
+    expect(document.querySelector('.guide-layer')).toBeNull();
+    expect(seen()).toBe('1');
+  });
+
+  test('skipping is remembered and How to Play offers the tour again', async () => {
+    open({ guide: true });
+    await click('Skip tour');
+    await waitFor(() => !document.querySelector('.guide-layer'), 'tour closed');
+    expect(seen()).toBe('1');
+    await click('How to Play');
+    await click('Take the tour');
+    await see('Begin the story');
+    window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }));
+    await waitFor(() => !document.querySelector('.guide-layer'), 'tour closed by Escape');
+  });
+
+  test('returning players skip the tour', async () => {
+    open();
+    await see('Play vs bots');
+    expect(document.querySelector('.guide-layer')).toBeNull();
   });
 });
 

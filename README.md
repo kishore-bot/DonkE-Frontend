@@ -31,6 +31,7 @@ For a containerized frontend, run `podman compose up --build`. On Windows, use t
 | Flow | Implementation |
 | --- | --- |
 | Navigation and identity | [App.tsx](src/app/App.tsx) owns navigation, the player session, and practice state across screens. Campaign, profile, and sample replay load on first visit. [Session handling](src/shared/session/session.ts) coordinates token refresh across tabs. |
+| First-visit guide | [Guide](src/features/guide) tours the home screen once per browser: it spotlights each main control inside the app frame with a short note and ends on a practice match. [Steps](src/features/guide/steps.ts) name their target by selector and are skipped when it is absent. How to Play restarts the tour. |
 | Practice and story | [usePractice](src/features/practice/hooks/usePractice.ts) keeps the pending move and request ID until acknowledgment. A retry can recover the original result. Story challenges can share a seeded opening. Signed-in players can claim chapter progress and season rewards. |
 | Online table | [Online](src/features/online) manages rooms, invites, matchmaking, and the live table. The client obtains a single-use socket ticket and resumes from its last applied sequence. The backend owns legal moves, deadlines, results, and rewards. |
 | Replay and rendering | [Replay](src/features/replay) indexes events once and selects frames by index. [Table](src/features/table) presents confirmed game state. WebGL scenes load on demand and respect reduced motion. HTML provides the controls and game feedback. |

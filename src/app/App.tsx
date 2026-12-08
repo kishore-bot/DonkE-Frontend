@@ -7,6 +7,9 @@ import { browserInvite } from '../features/online/helpers/invite';
 import { shouldResumeMatch } from '../features/online/helpers/matchPreferences';
 import { usePractice } from '../features/practice/hooks/usePractice';
 import type { Difficulty } from '../features/practice/types';
+import { GuideTour } from '../features/guide/components/GuideTour';
+import { guideSeen, markGuideSeen } from '../features/guide/helpers/guideSeen';
+import { HOME_GUIDE } from '../features/guide/steps';
 import { StoryChallenge } from '../features/story/components/StoryChallenge';
 import { beginDuel, findDuel } from '../features/story/helpers/campaignProgress';
 import type { CampaignDuel, StoryEntry } from '../features/story/types';
@@ -57,6 +60,9 @@ export default function App() {
   const [matchActive, setMatchActive] = useState(false);
   const notice = useNotice();
   const [showRules, setShowRules] = useState(false);
+  // First visit: tour the home screen once; How to Play can start it again.
+  const [guideOpen, setGuideOpen] = useState(() => screen === 'home' && !guideSeen());
+  const closeGuide = () => { markGuideSeen(); setGuideOpen(false); };
   const [seats, setSeats] = useState(4);
   const [botLevel, setBotLevel] = useState<BotLevel>('Medium');
   const [showEvents, setShowEvents] = useState(false);
@@ -148,9 +154,12 @@ export default function App() {
         {screen === 'profile' && <Suspense fallback={<p role="status">Loading profile…</p>}><ProfileScreen themeKey={themeKey} onTheme={setThemeKey}
           session={session} setSession={setSession} onOpenLobby={openLobby} onStory={startStory} /></Suspense>}
 
-        <RulesModal visible={showRules} onDismiss={() => setShowRules(false)} />
+        <RulesModal visible={showRules} onDismiss={() => setShowRules(false)}
+          onTour={screen === 'home' ? () => { setShowRules(false); setGuideOpen(true); } : undefined} />
 
       </Block>
+      {guideOpen && screen === 'home' && <GuideTour steps={HOME_GUIDE} onClose={closeGuide}
+        onPlay={() => setScreen('practice_setup')} />}
     </div>
     </PlayerEquipment>
     </DailyLoginProvider>
