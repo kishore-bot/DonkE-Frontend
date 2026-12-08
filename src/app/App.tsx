@@ -16,6 +16,7 @@ import { beginDuel, findDuel } from '../features/story/helpers/campaignProgress'
 import type { CampaignDuel, StoryEntry } from '../features/story/types';
 import { preloadAnnouncer } from '../shared/audio/announcer';
 import { installAudio } from '../shared/audio/engine';
+import { hideSplash } from '../shared/pwa/app';
 import { setMusicScene } from '../shared/audio/music';
 import { playControlSound } from '../shared/audio/touchSound';
 import { asset } from '../shared/helpers/asset';
@@ -83,6 +84,7 @@ export default function App() {
   const game = usePractice(session?.access_token);
 
   useEffect(() => {
+    hideSplash();
     const remove = installAudio();
     preloadAnnouncer();
     prefetchLikelyScreens();

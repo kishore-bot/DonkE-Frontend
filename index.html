@@ -5,17 +5,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#120f1c">
   <meta name="color-scheme" content="dark">
+  <meta name="description" content="DonKE: a card game of nerve. Shed your hand and don't be the donkey.">
   <title>DonKE</title>
+  <!-- Installable app: manifest, icons and the home-screen title. -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DonKE">
   <!-- The home hero art, fetched alongside the code instead of after it. -->
   <link rel="preload" as="image" href="%BASE_URL%art/clover-home.webp" type="image/webp" fetchpriority="high">
-  <!-- The realm's night colour and a splash from the first frame: never a blank page while the code loads. -->
+  <!-- The splash is plain HTML and CSS, so it shows on the first frame while the code loads. -->
   <style>
     html,body{margin:0;background:#120f1c;color:#f3ecff}
-    .boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;font:800 1.6rem Georgia,serif;letter-spacing:.04em}
-    .boot i{inline-size:44px;block-size:4px;border-radius:4px;background:linear-gradient(90deg,transparent,#e7b45c,transparent);background-size:200% 100%;animation:boot 1.1s linear infinite}
-    @keyframes boot{to{background-position:-200% 0}}
-    @media (prefers-reduced-motion:reduce){.boot i{animation:none;background:#e7b45c}}
+    #boot{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;justify-items:center;gap:10px;
+      padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+      background:radial-gradient(120% 80% at 50% 34%,#2d2148 0%,#1a1429 52%,#120f1c 100%);
+      font-family:Georgia,'Times New Roman',serif;text-align:center;transition:opacity .38s ease,visibility .38s}
+    #boot[data-done=true]{opacity:0;visibility:hidden}
+    #boot svg{inline-size:min(34vw,148px);block-size:auto;filter:drop-shadow(0 0 26px #e7b45c55);animation:boot-rise .7s cubic-bezier(.2,.9,.3,1.15) both}
+    #boot .ring{transform-origin:50% 50%;animation:boot-spin 9s linear infinite}
+    #boot h1{margin:8px 0 0;font-size:clamp(2rem,10vw,2.9rem);font-weight:800;letter-spacing:.08em;
+      background:linear-gradient(180deg,#fff3cf,#e7b45c 70%,#b07a32);-webkit-background-clip:text;background-clip:text;color:transparent;
+      animation:boot-fade .6s .12s ease both}
+    #boot p{margin:0;color:#cfc6dc;font:italic .98rem Georgia,serif;letter-spacing:.03em;animation:boot-fade .6s .22s ease both}
+    #boot i{display:block;margin-top:18px;inline-size:120px;block-size:3px;border-radius:3px;overflow:hidden;background:#ffffff14;position:relative}
+    #boot i::after{content:"";position:absolute;inset:0;inline-size:40%;border-radius:inherit;background:linear-gradient(90deg,transparent,#e7b45c,transparent);animation:boot-bar 1.15s ease-in-out infinite}
+    #boot .slow{display:none;margin-top:14px;font:400 .9rem system-ui,sans-serif;color:#cfc6dc}
+    #boot[data-slow=true] .slow{display:grid;gap:10px;justify-items:center}
+    #boot button{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid #e7b45c88;background:#2a2140;color:#ffe3a3;font:600 1rem system-ui,sans-serif}
+    @keyframes boot-rise{from{opacity:0;transform:translateY(10px) scale(.92)}}
+    @keyframes boot-fade{from{opacity:0;transform:translateY(6px)}}
+    @keyframes boot-spin{to{transform:rotate(360deg)}}
+    @keyframes boot-bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+    @media (prefers-reduced-motion:reduce){#boot *,#boot i::after{animation:none!important}#boot i::after{inline-size:100%}}
   </style>
 </head>
-<body><div id="root"><div class="boot" role="status" aria-label="Loading DonKE"><span>♠ DonKE</span><i></i></div></div><script type="module" src="/src/main.tsx"></script></body>
+<body>
+  <div id="boot" role="status" aria-label="Loading DonKE">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs><linearGradient id="boot-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset=".55" stop-color="#e7b45c"/><stop offset="1" stop-color="#a8702a"/></linearGradient></defs>
+      <g class="ring"><circle cx="60" cy="60" r="55" fill="none" stroke="#e7b45c" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 7"/></g>
+      <circle cx="60" cy="60" r="47" fill="none" stroke="#e7b45c" stroke-opacity=".22" stroke-width="1"/>
+      <path transform="translate(25 22) scale(.7)" d="M50 9C61 26 87 39 87 59C87 73 76 81 64 79C58 78 54 75 52 71C53 81 57 87 65 91H35C43 87 47 81 48 71C46 75 42 78 36 79C24 81 13 73 13 59C13 39 39 26 50 9Z" fill="url(#boot-gold)" stroke="#fff3cf" stroke-opacity=".5"/>
+    </svg>
+    <h1>DonKE</h1>
+    <p>Don't be the donkey.</p>
+    <i></i>
+    <div class="slow"><span>Still loading. Check your connection.</span><button type="button" onclick="location.reload()">Reload</button></div>
+  </div>
+  <div id="root"></div>
+  <script>setTimeout(function(){var b=document.getElementById('boot');if(b&&!b.dataset.done)b.dataset.slow='true'},12000)</script>
+  <noscript><p style="text-align:center;padding:24px">DonKE needs JavaScript to run.</p></noscript>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
 </html>

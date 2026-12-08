@@ -1,6 +1,6 @@
 import { ApiError } from '../../../shared/api/http';
 import { requestId } from '../../../shared/helpers/requestId';
-import { joinVoice, leaveVoice, pollVoice, sendVoiceSignal, viewVoice } from '../api/voice';
+import { joinVoice, leaveVoice, pollVoice, reportVoiceLink, sendVoiceSignal, viewVoice } from '../api/voice';
 import type { MemberState, SignalKind, VoicePeer, VoiceSignal, VoiceSnapshot } from '../types';
 
 /** How long a connection may stay unconnected before a new one is offered. */
@@ -309,10 +309,47 @@ export class VoiceCall {
       const state: MemberState = connection.connectionState === 'connected' ? 'connected'
         : connection.connectionState === 'failed' ? 'failed' : 'connecting';
       if (link.state === 'connected' && state !== 'connected') link.since = Date.now();
+      const changed = link.state !== state;
       link.state = state;
       this.report();
+      if (changed && state !== 'connecting') void this.diagnose(session, link, state);
     };
     return link;
+  }
+
+  /** Sends the server log the connection facts (candidate types only, never addresses). */
+  private async diagnose(session: Session, link: Link, state: Exclude<MemberState, 'connecting'>) {
+    const connection = link.connection;
+    let local = 'none', remote = 'none';
+    try {
+      const stats = await connection.getStats();
+      stats.forEach(report => {
+        if (report.type !== 'candidate-pair' || !(report.nominated || report.selected)) return;
+        local = stats.get(report.localCandidateId)?.candidateType ?? local;
+        remote = stats.get(report.remoteCandidateId)?.candidateType ?? remote;
+      });
+    } catch { /* closed meanwhile */ }
+    const servers = session.config.iceServers?.length ?? 0;
+    const detail = `ice=${connection.iceConnectionState} gather=${connection.iceGatheringState} local=${local} remote=${remote} servers=${servers} policy=${session.config.iceTransportPolicy ?? 'all'}`;
+    void reportVoiceLink(this.channel, this.token(), { session: session.id, to_id: link.peer.player_id, state, detail });
+    if (state !== 'connected') return;
+    // Connected but silent usually means the browser held the sound back.
+    setTimeout(async () => {
+      if (this.links.get(link.peer.player_id) !== link || link.state !== 'connected') return;
+      let bytes = 0;
+      try {
+        (await connection.getStats()).forEach(report => {
+          if (report.type === 'inbound-rtp' && report.kind === 'audio') bytes += report.bytesReceived ?? 0;
+        });
+      } catch { return; }
+      const paused = link.audio ? link.audio.paused : true;
+      if (bytes === 0 || paused) {
+        void reportVoiceLink(this.channel, this.token(), {
+          session: session.id, to_id: link.peer.player_id, state: 'no_audio', detail: `bytes=${bytes} paused=${paused}`,
+        });
+        if (paused && link.audio) this.start(link.audio);
+      }
+    }, 6000);
   }
 
   private start(audio: HTMLAudioElement) {

@@ -1,6 +1,9 @@
 import { createRoot } from 'react-dom/client';
 import App from './app/App';
 import { AppBoundary } from './app/components/AppBoundary';
+import { startApp } from './shared/pwa/app';
+
+startApp();
 
 // After a deploy, a tab opened earlier may ask for code chunks that no longer
 // exist. Reload once to pick up the new build instead of showing an error.

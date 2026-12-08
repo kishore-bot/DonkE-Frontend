@@ -30,6 +30,9 @@ export function TableVoice({ gameId, token }: { gameId: string; token: string })
     </ExpressivePressable>
     {voice.status === 'on' && <ExpressivePressable className="arena-control voice-quick" feedback="tap"
       onPress={() => voice.setMic(!voice.micOn)}>{voice.micOn ? 'Mic off' : 'Mic on'}</ExpressivePressable>}
+    {/* The browser held the other players' sound back: the prompt must be visible with the dialog closed. */}
+    {voice.status === 'on' && voice.needsTap && <ExpressivePressable className="arena-control voice-quick" feedback="tap"
+      onPress={voice.resume}>Tap to hear</ExpressivePressable>}
     <dialog ref={dialog} className="arena-dialog" aria-label="Table voice chat"
       onCancel={event => { event.preventDefault(); setOpen(false); }}>
       {open && <div className="arena-modal">

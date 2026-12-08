@@ -17,3 +17,7 @@ export const sendVoiceSignal = (channel: string, token: string, signal: {
 }) => request<void>(path(channel) + '/signals', token, signal);
 export const leaveVoice = (channel: string, token: string, session: string) =>
   request<void>(path(channel) + '?session=' + encodeURIComponent(session), token, undefined, 'DELETE');
+/** Tells the server log how a link to another player went. Best effort. */
+export const reportVoiceLink = (channel: string, token: string, report: {
+  session: string; to_id: string; state: 'connected' | 'failed' | 'disconnected' | 'no_audio'; detail: string;
+}) => request<void>(path(channel) + '/report', token, report).catch(() => {});
