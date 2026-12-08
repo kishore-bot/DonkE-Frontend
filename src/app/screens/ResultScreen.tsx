@@ -7,6 +7,7 @@ import { StandoutStrike } from '../../features/story/components/StandoutStrike';
 import { StoryCoach } from '../../features/story/components/StoryCoach';
 import { StoryReceipt } from '../../features/story/components/StoryReceipt';
 import { StoryScene } from '../../features/story/components/StoryScene';
+import { portraitName, seatPortrait } from '../../features/table/components/ArenaSeats';
 import { MatchPlacements } from '../../features/table/components/MatchPlacements';
 import type { CampaignDuel, StoryEntry } from '../../features/story/types';
 import { CloverHeading } from '../../shared/ui/CloverHeading';
@@ -27,10 +28,13 @@ export function ResultScreen({ game, session, duel, practice, onDuel, onNextChap
   const title = view?.outcome?.reason === 'all_safe' ? 'Everyone escaped'
     : view?.outcome?.reason === 'donkey' && view.outcome.seat === 0 ? 'You were the Donkey'
     : view?.escape_order.includes(0) ? 'You escaped' : 'Match finished';
-  if (practice) return <ScrollRegion><main className="clover-page match-results">
-    <CloverHeading title={title} description="Practice results" icon="crown" art="archive" character="yuno" />
+  const donkey = view?.outcome?.reason === 'donkey' && view.outcome.seat === 0;
+  if (practice) return <ScrollRegion><main className="clover-page match-results" data-donkey={donkey}>
+    <CloverHeading title={title} description={donkey ? 'Practice results · better luck next deal' : 'Practice results'}
+      icon={donkey ? 'cards' : 'crown'} art="archive" character={donkey ? 'asta' : 'yuno'} />
+    {donkey && <p className="donkey-stamp" aria-hidden="true"><span>Donkey</span></p>}
     {view && <MatchPlacements view={view} playerSeat={0} seats={view.card_counts.map((_, index) =>
-      ({ name: index === 0 ? 'You' : 'Bot ' + index, bot: index > 0 }))} />}
+      ({ name: index === 0 ? 'You' : portraitName(seatPortrait(index)), bot: index > 0 }))} />}
     <div className="match-result-actions">
       <ExpressivePressable className="clover-button" feedback="tap" onPress={onHome}>Home</ExpressivePressable>
       <ExpressivePressable className="clover-button clover-primary" feedback="confirm" onPress={onPlayAgain}>

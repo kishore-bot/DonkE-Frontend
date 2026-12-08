@@ -6,6 +6,6 @@ const art: Record<string, string> = { Asta: 'asta', Yuno: 'yuno', Noelle: 'noell
 export function SpeakerPortrait({ name }: { name: string }) {
   const file = art[name];
   return <span className="speaker-portrait" aria-hidden="true" data-speaker={name}>
-    {file ? <img src={asset('/art/clover-' + file + '.webp')} alt="" /> : <b>{name.charAt(0)}</b>}
+    {file ? <img decoding="async" src={asset('/art/clover-' + file + '.webp')} alt="" /> : <b>{name.charAt(0)}</b>}
   </span>;
 }

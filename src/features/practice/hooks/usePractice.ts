@@ -3,8 +3,14 @@ import { startStory as createStory } from '../../story/api/attempts';
 import type { CampaignDuel, StoryAttempt, StoryEntry } from '../../story/types';
 import type { Card, Move } from '../../../domain/match';
 import { requestId } from '../../../shared/helpers/requestId';
-import { createPractice, hint, play, snapshot } from '../api/practice';
+import { ApiError } from '../../../shared/api/http';
+import { createPractice, hint, leavePractice, play, snapshot } from '../api/practice';
 import type { Difficulty, Practice } from '../types';
+
+/** Ends an unfinished plain practice match on the server; story duels keep their saved state. */
+function release(session?: Practice | StoryAttempt) {
+  if (session && !('chapter_id' in session) && !session.view.outcome) void leavePractice(session).catch(() => {});
+}
 
 export function usePractice(token?: string) {
   const [session, setSession] = useState<Practice | StoryAttempt>();
@@ -37,6 +43,7 @@ export function usePractice(token?: string) {
   return {
     session, story, callStrike, setCallStrike, selected, setSelected, busy, pending, error,
     start: (seats: number, level: Difficulty, duel?: CampaignDuel) => run(async () => {
+      release(session);
       reset();
       setSession(await createPractice(seats, level, token, duel));
     }),
@@ -66,6 +73,25 @@ export function usePractice(token?: string) {
       setPending(undefined);
       setSelected(undefined);
     }),
+    /** Reopens a table saved before the tab was discarded, at its latest position. */
+    resume: (saved: Practice | StoryAttempt, entry?: StoryEntry) => run(async () => {
+      reset();
+      setStory(entry);
+      setSession(saved);
+      try {
+        const update = await snapshot(saved);
+        setSession({ ...saved, ...update });
+      } catch (failure) {
+        setSession(undefined);
+        throw failure instanceof ApiError && failure.status === 404
+          ? new Error('That match has ended or expired.') : failure;
+      }
+    }),
+    /** Leaves the table. A plain practice match is ended on the server to free its slot. */
+    leave: () => {
+      release(session);
+      reset();
+    },
     resync: () => run(async () => {
       if (!session) return;
       const update = await snapshot(session);

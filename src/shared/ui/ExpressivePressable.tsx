@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { TouchCue } from '../audio/touchSound';
+import { haptic } from '../feedback/haptics';
 import { mergeStyles, type Style } from './styles';
 
 export function ExpressivePressable({
@@ -23,9 +24,8 @@ export function ExpressivePressable({
     <button type="button" className={className ? 'ui-pressable ' + className : 'ui-pressable'} aria-label={label} aria-pressed={pressed} aria-current={current} data-touch-sound={sound ?? feedback}
       style={{ ...mergeStyles(containerStyle), '--press-scale': scaleTo } as CSSProperties}
       onClick={onPress && (() => {
-        if (feedback && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-          navigator.vibrate?.(feedback === 'confirm' ? [12, 35, 16] : 9);
-        }
+        // Its own setting, separate from reduced motion: vibration is not motion.
+        if (feedback) haptic(feedback);
         onPress();
       })} disabled={disabled}>
       <span className="ui-pressable-content" style={mergeStyles(style)}>{children}</span>

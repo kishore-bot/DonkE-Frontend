@@ -12,3 +12,6 @@ export const snapshot = (session: Practice) =>
   request<Update>('/practice/' + session.game_id, session.access_token);
 export const hint = (session: Practice) =>
   request<{ best: Card | null }>('/practice/' + session.game_id + '/hint', session.access_token);
+/** Ends a match the player left, so its slot is free at once. */
+export const leavePractice = (session: Practice) =>
+  request<void>('/practice/' + session.game_id, session.access_token, undefined, 'DELETE');

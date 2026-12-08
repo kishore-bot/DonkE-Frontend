@@ -27,7 +27,7 @@ export function EventShowcase({ id, name, sku, player }: {
   const art = id && characterArt(id);
   return <div className="event-showcase" data-hero={id} data-signature={signatureHero(sku) ? true : undefined} data-costume={event.style} data-element={element} role="status">
     <span className="event-portrait" aria-hidden="true">
-      {art ? <img src={art} alt="" /> : <CloverIcon name={matchCharacter(id)?.mark ?? 'character'} />}
+      {art ? <img decoding="async" src={art} alt="" /> : <CloverIcon name={matchCharacter(id)?.mark ?? 'character'} />}
       <i className="event-costume" /><i className="event-clasp" />
     </span>
     <span className="event-caption">{player && <small>{player}</small>}

@@ -45,6 +45,8 @@ const routes: Route[] = [
   [/^GET \/events\/medals$/, []],
   [/^GET \/notice$/, { message: 'Welcome notice' }],
   [/^POST \/practice$/, practice],
+  [/^GET \/practice\/\w+$/, { view: hand, events: [] }],
+  [/^DELETE \/practice\/\w+$/, null],
   [/^GET \/practice\/\w+\/hint$/, { best: ace }],
   [/^POST \/practice\/\w+\/plays$/, { view: finished, events, can_call_strike: false }],
   [/^GET \/auth\/me$/, me],
@@ -120,7 +122,9 @@ export function fakeBackend(overrides: Route[] = [], preparing = false) {
   }) as typeof fetch;
 
   class Socket extends EventTarget {
+    static CONNECTING = 0;
     static OPEN = 1;
+    static CLOSED = 3;
     readyState = 1;
     onmessage: ((event: { data: string }) => void) | null = null;
     onclose: ((event: { code: number }) => void) | null = null;
@@ -170,5 +174,7 @@ export function fakeBackend(overrides: Route[] = [], preparing = false) {
     called: (text: string) => calls.some(call => call.includes(text)),
     startTurns: () => connected?.sync(false),
     publish: (frame: object) => connected?.push(frame),
+    /** The link dies without a close event, as on a phone that slept. */
+    drop: () => { if (connected) connected.readyState = 3; },
   };
 }

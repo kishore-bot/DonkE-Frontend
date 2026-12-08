@@ -55,7 +55,9 @@ export function GuideTour({ steps, onClose, onPlay }: {
     const left = Math.max(EDGE, box.left - outer.left - PAD);
     const bottom = Math.min(outer.height - EDGE, box.bottom - outer.top + PAD);
     const right = Math.min(outer.width - EDGE, box.right - outer.left + PAD);
-    setSpot({ top, left, width: right - left, height: bottom - top, frameHeight: outer.height });
+    const next = { top, left, width: right - left, height: bottom - top, frameHeight: outer.height };
+    // Scrolling fires often; re-render only when the window actually moved.
+    setSpot(previous => previous && (Object.keys(next) as (keyof Spot)[]).every(key => Math.abs(previous[key] - next[key]) < 0.5) ? previous : next);
   }, [step]);
 
   // Bring the control into view, then follow it through scrolling and resizing.
@@ -95,10 +97,10 @@ export function GuideTour({ steps, onClose, onPlay }: {
   return <div ref={layer} className={'guide-layer' + (spot ? '' : ' guide-layer-dim')}>
     {step && <>
       {spot && <button type="button" className="guide-spot" aria-label={'Tap here: ' + step.title} onClick={next}
-        style={{ top: spot.top, left: spot.left, width: spot.width, height: spot.height }}>
+        style={{ transform: 'translate3d(' + spot.left + 'px, ' + spot.top + 'px, 0)', width: spot.width, height: spot.height }}>
         <span className="guide-tap" style={below ? { top: '100%' } : { bottom: '100%' }} aria-hidden="true">Tap here</span>
       </button>}
-      <section className={'guide-note' + (spot ? '' : ' guide-note-center')} style={notePlace}
+      <section key={step.id} className={'guide-note' + (spot ? '' : ' guide-note-center')} style={notePlace}
         role="dialog" aria-modal="true" aria-labelledby="guide-title" aria-describedby="guide-body">
         <header>
           <span className="guide-icon"><CloverIcon name={step.icon} /></span>
