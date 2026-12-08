@@ -196,3 +196,17 @@
   .rotate-hint span { font-size: 2.4rem; color: #e7b45c; }
   .rotate-hint small { color: #cfc6dc; }
 }
+
+/* Header app actions: Install (when the browser offers it) and full screen. */
+.realm-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; max-width: 64%; }
+.app-shell .realm-header-actions .realm-profile.ui-pressable { max-width: none; min-width: 0; }
+.realm-app-action.ui-pressable {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: none;
+  min-width: 44px; min-height: 44px; padding: 0 10px; box-sizing: border-box;
+  border: 1px solid var(--glass-edge, #ffffff26); border-radius: 999px;
+  background: var(--glass-solid, #1d1b2bf2); color: #ffe3a3; font: 650 .86rem/1 system-ui, sans-serif;
+}
+.realm-app-action[aria-pressed=true] { color: #1b1426; background: #e7b45c; }
+.realm-app-glyph { inline-size: 20px; block-size: 20px; }
+@media (max-width: 360px) { .realm-app-action span { display: none; } }
+.realm-header-actions .realm-profile > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -423,6 +423,23 @@ describe('signed-in player', () => {
     expect(backend.called('GET /practice/p1')).toBe(true);
   });
 
+  test('offers to install the app once the browser allows it, and installs on tap', async () => {
+    const { startApp } = await import('../src/shared/pwa/app');
+    startApp();
+    open({});
+    await see('Play vs bots');
+    expect(document.body.textContent).not.toContain('Install');
+    let prompted = 0;
+    const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: async () => { prompted += 1; }, userChoice: Promise.resolve({ outcome: 'accepted' }),
+    });
+    window.dispatchEvent(offer);
+    expect(offer.defaultPrevented).toBe(true);
+    await click('Install the DonKE app');
+    expect(prompted).toBe(1);
+    await waitFor(() => !document.querySelector('[aria-label="Install the DonKE app"]'), 'the install button to go');
+  });
+
   test('a room filled by bots shows the whole table, not a one-on-one', async () => {
     const seats = [
       { player_id: me.id, display_name: 'Tester', ready: true, bot: false },
