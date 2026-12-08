@@ -149,6 +149,7 @@ export default function App() {
         {screen !== 'table' && !(screen === 'live_online' && matchActive) && <AppHeader showBack={!isTab(screen)}
           playerName={session?.player.display_name} onHome={goHome} onProfile={() => setScreen('profile')} />}
 
+        {atTable && <div className="rotate-hint" role="status"><span aria-hidden="true">⟳</span><strong>Turn your phone upright</strong><small>The table is laid out for portrait play.</small></div>}
         {primaryNav && <BottomTabs screen={screen === 'campaign' ? 'home' : screen} onSelect={setScreen} />}
 
         {screen === 'home' && <HomeScreen notice={notice} seats={seats} session={session}
