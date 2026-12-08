@@ -5,12 +5,14 @@ import type { MemberState, SignalKind, VoicePeer, VoiceSignal, VoiceSnapshot } f
 
 /** How long a connection may stay unconnected before a new one is offered. */
 const RETRY_MS = 15_000;
+/** Sound energy for the log, in the report's alphabet (no "+"). */
+const energy = (value: number) => value.toExponential(1).replace("+", "");
 const CONNECTING_POLL_MS = 700;
 const STEADY_POLL_MS = 2_000;
 const WATCH_POLL_MS = 4_000;
 
 export const silent: VoiceSnapshot = {
-  status: 'off', micOn: true, members: [], talking: [], needsTap: false, message: '',
+  status: 'off', micOn: true, members: [], talking: [], needsTap: false, micPaused: false, message: '',
 };
 
 type Session = { id: string; config: RTCConfiguration };
@@ -86,7 +88,49 @@ export class VoiceCall {
       return;
     }
     this.microphone = stream;
+    this.watchMicrophone(stream, attempt);
     await this.enter(attempt);
+  }
+
+  /** The live microphone, for the level meter. */
+  get stream() { return this.microphone; }
+
+  /**
+   * Phones pause a microphone when a call or another app takes it, and end it
+   * when the system revokes it. Either way the others hear silence, so say so,
+   * and replace an ended track with a fresh one on every connection.
+   */
+  private watchMicrophone(stream: MediaStream, attempt: number) {
+    for (const track of stream.getAudioTracks()) {
+      track.onmute = () => { if (attempt === this.attempt) this.update({ micPaused: true }); };
+      track.onunmute = () => { if (attempt === this.attempt) this.update({ micPaused: false }); };
+      track.onended = () => { if (attempt === this.attempt) void this.restartMicrophone(attempt); };
+      if (track.muted) this.update({ micPaused: true });
+    }
+  }
+
+  private async restartMicrophone(attempt: number) {
+    let fresh: MediaStream;
+    try {
+      fresh = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+    } catch (failure) {
+      if (attempt === this.attempt) this.update({ micPaused: true, message: microphoneMessage(failure) });
+      return;
+    }
+    if (attempt !== this.attempt) { fresh.getTracks().forEach(track => track.stop()); return; }
+    const track = fresh.getAudioTracks()[0];
+    if (!track) return;
+    track.enabled = this.snapshot.micOn;
+    for (const link of this.links.values()) {
+      const sender = link.connection.getSenders().find(item => !item.track || item.track.kind === 'audio');
+      await sender?.replaceTrack(track).catch(() => {});
+    }
+    this.microphone?.getTracks().forEach(old => old.stop());
+    this.microphone = fresh;
+    this.watchMicrophone(fresh, attempt);
+    this.update({ micPaused: track.muted, message: '' });
   }
 
   leave(message = '') {
@@ -333,23 +377,39 @@ export class VoiceCall {
     const detail = `ice=${connection.iceConnectionState} gather=${connection.iceGatheringState} local=${local} remote=${remote} servers=${servers} policy=${session.config.iceTransportPolicy ?? 'all'}`;
     void reportVoiceLink(this.channel, this.token(), { session: session.id, to_id: link.peer.player_id, state, detail });
     if (state !== 'connected') return;
-    // Connected but silent usually means the browser held the sound back.
+    // Packets flowing is not sound flowing: a paused or muted microphone sends
+    // silence. Measure the sound energy sent and received over ten seconds.
+    const live = () => this.links.get(link.peer.player_id) === link && link.state === 'connected';
+    const sample = async () => {
+      let sent = 0, received = 0, bytes = 0;
+      (await connection.getStats()).forEach(report => {
+        if (report.type === 'media-source' && report.kind === 'audio') sent += report.totalAudioEnergy ?? 0;
+        if (report.type === 'inbound-rtp' && report.kind === 'audio') {
+          received += report.totalAudioEnergy ?? 0;
+          bytes += report.bytesReceived ?? 0;
+        }
+      });
+      return { sent, received, bytes };
+    };
     setTimeout(async () => {
-      if (this.links.get(link.peer.player_id) !== link || link.state !== 'connected') return;
-      let bytes = 0;
+      if (!live()) return;
       try {
-        (await connection.getStats()).forEach(report => {
-          if (report.type === 'inbound-rtp' && report.kind === 'audio') bytes += report.bytesReceived ?? 0;
-        });
-      } catch { return; }
-      const paused = link.audio ? link.audio.paused : true;
-      if (bytes === 0 || paused) {
+        const first = await sample();
+        await new Promise(resolve => setTimeout(resolve, 10_000));
+        if (!live()) return;
+        const last = await sample();
+        const sentEnergy = last.sent - first.sent, heardEnergy = last.received - first.received;
+        const track = this.microphone?.getAudioTracks()[0];
+        const mic = !track ? 'none' : track.readyState === 'ended' ? 'ended' : track.muted ? 'paused' : 'live';
+        const paused = link.audio ? link.audio.paused : true;
+        const quiet = sentEnergy < 1e-7 || heardEnergy < 1e-7 || last.bytes === 0 || paused;
         void reportVoiceLink(this.channel, this.token(), {
-          session: session.id, to_id: link.peer.player_id, state: 'no_audio', detail: `bytes=${bytes} paused=${paused}`,
+          session: session.id, to_id: link.peer.player_id, state: quiet ? 'no_audio' : 'connected',
+          detail: `sent=${energy(sentEnergy)} heard=${energy(heardEnergy)} bytes=${last.bytes} mic=${mic} enabled=${track?.enabled ?? false} playing=${!paused}`,
         });
         if (paused && link.audio) this.start(link.audio);
-      }
-    }, 6000);
+      } catch { /* closed meanwhile */ }
+    }, 4000);
   }
 
   private start(audio: HTMLAudioElement) {

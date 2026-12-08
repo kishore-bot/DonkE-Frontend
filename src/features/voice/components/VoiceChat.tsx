@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Voice } from '../hooks/useVoiceCall';
 import type { VoiceMember } from '../types';
+import { MicMeter } from './MicMeter';
 import './voice.css';
 
 const states = { connecting: 'Connecting…', connected: 'Connected', failed: 'No connection, retrying' };
@@ -9,7 +10,7 @@ const states = { connecting: 'Connecting…', connected: 'Connected', failed: 'N
 export function VoiceChat({ voice, hint, actions }: {
   voice: Voice; hint: string; actions?: (member: VoiceMember) => ReactNode;
 }) {
-  const { status, micOn, members, talking, needsTap, message } = voice;
+  const { status, micOn, members, talking, needsTap, micPaused, message } = voice;
   return <section className="voice-chat" aria-label="Voice chat">
     {status === 'off' && <>
       <p>{talking.length ? talking.join(', ') + (talking.length === 1 ? ' is' : ' are') + ' in voice chat.' : hint}</p>
@@ -20,7 +21,9 @@ export function VoiceChat({ voice, hint, actions }: {
       <button onClick={voice.leave}>Cancel</button>
     </>}
     {status === 'on' && <>
-      <p role="status">{micOn ? 'Your microphone is on.' : 'Your microphone is muted.'}</p>
+      <p role="status" className="voice-mic-line">{micOn ? 'Your microphone is on.' : 'Your microphone is muted.'}{micOn && <MicMeter stream={voice.microphone()} />}</p>
+      {micOn && <p className="voice-hint">Speak: the bar should move. If it stays still, the others cannot hear you.</p>}
+      {micPaused && <p role="alert">Your device paused the microphone. Close any call or app using it, then come back.</p>}
       <div className="voice-controls">
         <button className="voice-primary" aria-pressed={!micOn} onClick={() => voice.setMic(!micOn)}>{micOn ? 'Mute my mic' : 'Unmute my mic'}</button>
         <button onClick={voice.leave}>Leave voice</button>

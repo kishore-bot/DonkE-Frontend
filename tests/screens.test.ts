@@ -705,6 +705,15 @@ describe('voice chat', () => {
     await see('Connected');
     expect(sent.offer).toContain('"to_session":"b"');
     await waitFor(() => backend.called('"kind":"candidate"'), 'candidate sent');
+    // The outcome goes to the server log.
+    await waitFor(() => backend.called('/report') && backend.called('"state":"connected"'), 'link reported');
+
+    // A phone that hands the microphone to a call says so, then recovers.
+    const track = devices.track as typeof devices.track & { onmute?: () => void; onunmute?: () => void };
+    track.onmute?.();
+    await see('Your device paused the microphone');
+    track.onunmute?.();
+    await waitFor(() => !document.body.textContent?.includes('Your device paused the microphone'), 'mic resumed');
 
     await click('Mute my mic');
     await see('Your microphone is muted.');
