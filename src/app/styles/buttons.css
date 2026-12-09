@@ -1,0 +1,98 @@
+/* Illustrated launch tiles, the dock, playing cards and the tour spotlight have their own surfaces. */
+:where(.app-shell, .app-boundary) button:where(:not(.realm-tile, .realm-nav-item, .arena-card, .live-hand-grid button, .guide-spot)),
+.arena-identity summary {
+  min-block-size: var(--size-touch);
+  min-inline-size: var(--size-touch);
+  padding: 7px 12px;
+  border: 1px solid var(--button-edge, var(--button-glass-edge));
+  border-radius: var(--button-radius, var(--radius-button));
+  background: var(--button-fill, var(--button-glass-fill));
+  color: var(--button-text, var(--color-text));
+  box-shadow: var(--button-shadow, var(--button-glass-shadow));
+  font: 700 .83rem/1.2 var(--font-ui);
+  touch-action: manipulation;
+}
+
+button:where(.primary, .clover-primary, .arena-play, .voice-primary) {
+  --button-fill: var(--button-gold-fill);
+  --button-edge: var(--button-gold-edge);
+  --button-text: #291b20;
+  --button-shadow: var(--button-gold-shadow);
+}
+
+button:where(.clover-primary) { font: 400 1rem/1.2 var(--font-display); }
+
+button:where(.clover-positive) {
+  --button-fill: linear-gradient(165deg, #b7f1d2, #80d1a9);
+  --button-edge: #d0fbe0;
+  --button-text: #10291e;
+  --button-shadow: inset 0 1px #edfff2, inset 0 -1px #42795a82, 0 3px 9px #09051180;
+}
+
+button:where(.clover-quiet) {
+  --button-fill: #20182c;
+  --button-edge: #e2c8f83b;
+  --button-shadow: inset 0 1px #f5e7ff23;
+  --button-text: var(--color-muted);
+}
+
+button:where(.clover-danger) {
+  --button-fill: linear-gradient(165deg, #542d40, #361c2e);
+  --button-edge: #ef98ad85;
+  --button-text: #ffe1e8;
+}
+
+.clover-segments .clover-button:where(:enabled) {
+  --button-fill: transparent;
+  --button-edge: transparent;
+  --button-shadow: none;
+}
+
+:is(button, .arena-identity summary):where([aria-pressed=true], [aria-expanded=true], [aria-current=step], .arena-identity[open] summary),
+.clover-segments .clover-button:where([aria-pressed=true]:enabled) {
+  --button-fill: var(--button-selected-fill);
+  --button-edge: var(--button-selected-edge);
+  --button-text: #fff4ff;
+  --button-shadow: var(--button-glass-shadow);
+}
+
+button:disabled {
+  --button-fill: #191524;
+  --button-edge: #dfc8ef3f;
+  --button-text: #c6bcd2;
+  --button-shadow: inset 0 1px #f5e7ff1d;
+  cursor: default;
+}
+
+:where(.app-shell, .app-boundary) button:disabled:where(:not(.realm-tile, .realm-nav-item, .arena-card, .live-hand-grid button, .guide-spot)) {
+  opacity: 1;
+}
+
+:where(.realm-header-back, .realm-profile, .realm-app-action, .realm-story-link, .realm-banner-action, .arena-control, .arena-play),
+.arena-identity summary {
+  --button-radius: var(--radius-pill);
+}
+
+.arena-identity summary {
+  padding: 3px 9px 3px 3px;
+  font: inherit;
+}
+
+@media (hover: hover) {
+  :where(.app-shell, .app-boundary) button:enabled:hover:where(:not(.realm-tile, .realm-nav-item, .arena-card, .live-hand-grid button, .guide-spot)) {
+    filter: brightness(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.app-shell, .app-boundary) button:enabled:active:where(:not(.ui-pressable, .live-hand-grid button, .guide-spot)) {
+    transform: scale(.98);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.app-shell, .app-boundary) button:enabled:where([aria-pressed=true], [aria-expanded=true], [aria-current=step]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

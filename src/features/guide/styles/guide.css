@@ -43,7 +43,7 @@
   border-radius: 999px;
   background: var(--clover-cta, #f8ca66);
   color: #251505;
-  font: 800 .72rem/1.3 system-ui, sans-serif;
+  font: 700 .72rem/1.3 var(--font-ui);
   letter-spacing: .02em;
   white-space: nowrap;
   box-shadow: 0 0 14px #eaa8426b;
@@ -84,14 +84,14 @@
 .guide-eyebrow {
   margin: 0 0 2px;
   color: #ffdc88;
-  font: 700 .68rem/1.2 system-ui, sans-serif;
+  font: 700 .68rem/1.2 var(--font-ui);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
 .guide-note h2 {
   margin: 0;
   color: #fff3dc;
-  font: 700 1.2rem/1.15 var(--realm-display, Georgia, serif);
+  font: 400 1.2rem/1.15 var(--font-display);
 }
 .guide-note > p { margin: 10px 0 0; color: #edddce; font-size: .88rem; line-height: 1.42; }
 

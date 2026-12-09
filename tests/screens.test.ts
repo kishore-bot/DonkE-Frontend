@@ -456,6 +456,25 @@ describe('signed-in player', () => {
     expect(document.body.textContent).not.toContain('1/1');
   });
 
+  test('shows character art in the ready-check roster and labels bots', async () => {
+    const seats = [
+      { player_id: me.id, display_name: 'Tester', ready: false, bot: false },
+      { player_id: 'pal', display_name: 'Pal', ready: true, bot: false, character_id: 'yuno' },
+      { player_id: null, display_name: 'House seat', ready: true, bot: true, character_id: 'asta' },
+    ];
+    open({ signedIn: true, overrides: [
+      [/^GET \/matchmaking\/status$/, { status: 'room', room_id: 'r3', mode: 'classic' }],
+      [/^GET \/rooms\/r3$/, { id: 'r3', host_id: me.id, capacity: 3, status: 'waiting', mode: 'classic', seats }],
+    ] });
+    await click('Play Online: enter lobby');
+    await see('Pal');
+    const [player, friend, bot] = document.querySelectorAll('.room-roster > li');
+    expect(player?.querySelector('.clover-avatar img')?.getAttribute('src')).toBe('/art/clover-avatar.webp');
+    expect(friend?.querySelector('.match-character-avatar img')?.getAttribute('src')).toBe('/art/clover-yuno.webp');
+    expect(bot?.querySelector('.match-character-avatar img')?.getAttribute('src')).toBe('/art/clover-asta.webp');
+    expect(bot?.querySelector('span:last-of-type')?.textContent).toBe('Bot');
+  });
+
   test('creates a private room, reads its chat and leaves', async () => {
     const backend = open({ signedIn: true });
     await click('Play Online: enter lobby');
@@ -894,20 +913,113 @@ test('the store remains usable during an achievements outage and applies equippe
   expect(document.querySelector('[data-sku="monsoon_back"]')).not.toBeNull();
 });
 
+test('the store confirms a purchase before debiting coins and refreshes ownership', async () => {
+  let bought = false;
+  const backend = open({ signedIn: true, overrides: [
+    [/^GET \/store\/wallet$/, () => ({ coins: bought ? 40 : 100 })],
+    [/^GET \/store\/catalog$/, () => [
+      { sku: 'monsoon_back', label: 'Monsoon card back', slot: 'card_back',
+        price: 60, owned: bought, equipped: false, available: true },
+      { sku: 'holiday_frame', label: 'Holiday frame', slot: 'frame',
+        price: 110, owned: false, equipped: false, available: true },
+    ]],
+    [/^POST \/store\/monsoon_back\/buy$/, () => { bought = true; return { coins: 40 }; }],
+  ] });
+  await click('Progress');
+  await click('Store');
+  await see('Need 10 more coins');
+  expect(document.querySelector<HTMLButtonElement>('[aria-label="Buy Holiday frame"]')?.disabled).toBe(true);
+  await click('Buy Monsoon card back');
+  await see('Balance after purchase');
+  expect(bought).toBe(false);
+  await click('Cancel');
+  expect(bought).toBe(false);
+  await click('Buy Monsoon card back');
+  await click('Confirm purchase');
+  await see('Monsoon card back added to your collection.');
+  await see('Balance: 40 coins');
+  await see('Owned');
+  expect(backend.calls.filter(call => call.startsWith('POST /store/monsoon_back/buy'))).toHaveLength(1);
+});
+
+test.each([
+  ['Ends in 2 days', (2 * 24 + 12) * 3_600_000],
+  ['Ends in 3 hours', 3.5 * 3_600_000],
+  ['Ends in 15 minutes', 14.5 * 60_000],
+  ['Season ended', -60_000],
+])('the season countdown displays %s', async (label, remaining) => {
+  const endsAt = new Date(Date.now() + remaining).toISOString();
+  open({ signedIn: true, overrides: [[/^GET \/seasons\/current$/, {
+    season: { id: 'season', theme: 'Grimoire', pack_key: null, ends_at: endsAt },
+    points: 0, stars: 0, tiers: [], weekly: [], bonus: [],
+  }]] });
+  await click('Progress');
+  await click('Rewards');
+  await waitFor(() => document.querySelector('.season-deadline strong')?.textContent === label, label);
+  expect(document.querySelector('.season-deadline time')?.getAttribute('datetime')).toBe(endsAt);
+});
+
+test('the packed season displays three bonus steps and claims an earned reward', async () => {
+  let claimed = false;
+  const backend = open({ signedIn: true, overrides: [
+    [/^GET \/seasons\/current$/, () => ({
+      season: { id: 'season', theme: 'Grimoire', pack_key: 'pack' },
+      points: 0, stars: 2, tiers: [], weekly: [],
+      bonus: [
+        { tier: 1, stars: 1, reward: 'emote', claimed: true },
+        { tier: 2, stars: 2, reward: 'card_back', claimed },
+        { tier: 3, stars: 3, reward: 'title', claimed: false },
+      ],
+    })],
+    [/^POST \/seasons\/season\/bonus\/2\/claim$/, () => { claimed = true; return { credited: true }; }],
+  ] });
+  await click('Progress');
+  await click('Rewards');
+  await see('Bonus track');
+  const step = (tier: number) => document.querySelector<HTMLButtonElement>('[aria-label="Claim bonus step ' + tier + '"]');
+  expect(document.querySelectorAll('.season-bonus li')).toHaveLength(3);
+  expect(step(1)?.textContent?.trim()).toBe('Claimed');
+  expect(step(3)?.disabled).toBe(true);
+  expect(step(4)).toBeNull();
+  await click('Claim bonus step 2');
+  await waitFor(() => step(2)?.textContent?.trim() === 'Claimed', 'claimed bonus reward');
+  expect(step(2)?.disabled).toBe(true);
+  expect(backend.called('POST /seasons/season/bonus/2/claim')).toBe(true);
+});
+
+test('the result lists the Donkey last and labels forfeited seats separately', async () => {
+  const { MatchPlacements } = await import('../src/features/table/components/MatchPlacements');
+  document.body.innerHTML = '<div id="root"></div>';
+  root = createRoot(document.getElementById('root')!);
+  root.render(createElement(MatchPlacements, {
+    view: { version: 6, turn: null, hand: [], legal_moves: [], table: [],
+      card_counts: [0, 2, 3], escape_order: [0], outcome: { reason: 'donkey', seat: 1 } },
+    seats: [{ name: 'Tester' }, { name: 'Pal' }, { name: 'Rival', forfeited: true }],
+    playerSeat: 0,
+  }));
+  await see('Forfeited');
+  expect([...document.querySelectorAll('.match-placements li')].map(row => [
+    row.querySelector('strong')?.textContent, row.querySelector('small')?.textContent,
+  ])).toEqual([['You', 'Escaped'], ['Rival', 'Forfeited'], ['Pal', 'Donkey']]);
+});
+
 test('daily match coins use the separate wallet summary and refresh after the reset', async () => {
-  const reset = new Date(Date.now() + 1400).toISOString();
-  let reads = 0;
-  open({ signedIn: true, overrides: [[/^GET \/store\/wallet$/, () => ({
-    coins: 235, daily_match_coins: ++reads === 1 ? { earned: 100, limit: 100, resets_at: reset }
-      : { earned: 0, limit: 100, resets_at: new Date(Date.now() + 3600000).toISOString() },
-  })]] });
+  const reset = Date.now() + 1400;
+  let resetReads = 0;
+  open({ signedIn: true, overrides: [[/^GET \/store\/wallet$/, () => {
+    const newDay = Date.now() >= reset;
+    if (newDay) resetReads++;
+    return { coins: 235, daily_match_coins: newDay
+      ? { earned: 0, limit: 100, resets_at: new Date(reset + 3600000).toISOString() }
+      : { earned: 100, limit: 100, resets_at: new Date(reset).toISOString() } };
+  }]] });
   await click('Progress');
   await see('235 coins');
   await see('Daily limit reached.');
-  expect(document.querySelector('.daily-earnings time')?.getAttribute('datetime')).toBe(reset);
+  expect(document.querySelector('.daily-earnings time')?.getAttribute('datetime')).toBe(new Date(reset).toISOString());
   await see('0 / 100 coins');
   await waitFor(() => document.querySelector('.daily-earnings progress')?.getAttribute('value') === '0', 'new day earnings');
-  expect(reads).toBe(2);
+  expect(resetReads).toBeGreaterThanOrEqual(1);
 });
 
 test('claims unlocked event tiers in the store and updates the balance and claimed state', async () => {

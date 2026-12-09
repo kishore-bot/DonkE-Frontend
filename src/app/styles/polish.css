@@ -4,14 +4,8 @@
  * compositor without layout or repaint.
  */
 
-/* Panels inside scrolling content keep a solid material: blurring what scrolls
-   behind them repaints every frame on phones. Fixed chrome keeps its glass. */
-.app-shell :is(.clover-page .panel, .realm-campaign .season-panel, .clover-panel, .clover-stats > div,
-  .lobby-player, .realm-campaign .hero-select, .realm-campaign .chapter-map) {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: var(--glass-solid);
-}
+/* The hero's decorative effects may extend beyond its scene. */
+.realm-home { overflow-x: clip; }
 
 /* Campaign: the hero and chapter panels had no inner spacing or rounded edge. */
 .app-shell .realm-campaign :is(.hero-select, .chapter-map) {
@@ -23,8 +17,13 @@
 
 /* Home tiles: titles fit on two lines on small phones. */
 .app-shell .realm-home .realm-tile-copy strong { font-size: clamp(.9rem, 4.4cqw, 1.3rem); line-height: 1.1; text-wrap: balance; }
+.realm-home .realm-featured .realm-tile-copy strong { font-family: var(--font-display); font-weight: 400; }
 .app-shell .realm-home .realm-utilities .realm-tile-copy strong { font-size: clamp(.78rem, 3.5cqw, 1.12rem); }
 .app-shell .realm-home .realm-tile-copy small { text-wrap: pretty; }
+@container (max-width: 430px) {
+  .app-shell .realm-home .realm-featured .realm-tile > .ui-pressable-content { grid-template-columns: auto minmax(0, 1fr); }
+  .app-shell .realm-home .realm-featured .realm-arrow { display: none; }
+}
 
 /* Trick heading: the led suit read poorly against the arena railing. */
 .trick-heading > span {
@@ -65,7 +64,7 @@
 .arena-dock .ui-scroll-content:has(> .swipe-card:nth-child(7)) { gap: 0 !important; }
 .arena-dock .ui-scroll-content:has(> .swipe-card:nth-child(7)) > .swipe-card + .swipe-card { margin-inline-start: -14px; }
 .arena-dock .swipe-card:has([aria-pressed=true]), .arena-dock .swipe-card[data-dragging] { z-index: 1; }
-.arena-dock .swipe-card .face { transition: transform .18s cubic-bezier(.2, .9, .3, 1.2); }
+.arena-dock .swipe-card .face { transition: transform var(--motion-enter) var(--motion-card-spring); }
 
 /* Results: a podium for the first three out, and a stamp for the Donkey. */
 .match-placements > li { animation: placement-in .38s cubic-bezier(.2, .9, .3, 1.15) both; }
@@ -77,6 +76,14 @@
 .match-placements [data-place="1"] .placement-number { color: #ffd76a; text-shadow: 0 0 10px #ffc94a88; }
 .match-placements [data-place="2"] .placement-number { color: #e4e8f2; }
 .match-placements [data-place="3"] .placement-number { color: #e7a26a; }
+.match-placements [data-state="donkey"] { border-color: #da7f9866; }
+.match-placements [data-state="donkey"] small {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #422237;
+  color: var(--color-danger);
+  font-weight: 750;
+}
 .match-results { position: relative; }
 /* In the flow between the heading and the places: never covers the copy. */
 .donkey-stamp {
@@ -92,7 +99,7 @@
   border: 3px solid #ff6f73;
   border-radius: 10px;
   color: #ff8f8f;
-  font: 900 clamp(1.3rem, 7cqw, 2.1rem)/1 Georgia, serif;
+  font: 400 clamp(1.3rem, 7cqw, 2.1rem)/1 var(--font-display);
   letter-spacing: .12em;
   text-transform: uppercase;
   transform: rotate(-12deg);
@@ -102,7 +109,9 @@
 @keyframes stamp-in { from { opacity: 0; transform: scale(2.2); } 70% { opacity: 1; transform: scale(.94); } }
 
 /* Strike moment: a quick screen flash and shake on the table, compositor only. */
-.arena-battlefield:has(.live-trick[data-strike=true]) .arena-trick-zone { animation: strike-shake .32s cubic-bezier(.36, .07, .19, .97); }
+.arena-battlefield:has(.live-trick[data-strike=true]) .arena-trick-zone {
+  animation: strike-shake .32s cubic-bezier(.36, .07, .19, .97) var(--motion-vettu-stop);
+}
 @keyframes strike-shake {
   20% { transform: translate3d(-4px, 1px, 0); }
   40% { transform: translate3d(4px, -1px, 0); }
@@ -156,7 +165,6 @@
 @media (max-height: 700px) and (orientation: portrait) {
   .arena-dock .hand-hint { display: none; }
   .arena-dock .hand-order { margin-block: 1px; }
-  .arena-dock .hand-order button { min-height: 32px; }
   .arena-dock .ui-scroll-horizontal > * { padding-block: 6px 4px !important; }
   .arena-dock .face { --card-width: 52px; }
   .arena-trick-zone { gap: 3px; }
@@ -203,10 +211,25 @@
 .realm-app-action.ui-pressable {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: none;
   min-width: 44px; min-height: 44px; padding: 0 10px; box-sizing: border-box;
-  border: 1px solid var(--glass-edge, #ffffff26); border-radius: 999px;
-  background: var(--glass-solid, #1d1b2bf2); color: #ffe3a3; font: 650 .86rem/1 system-ui, sans-serif;
+  font: 650 .86rem/1 var(--font-ui);
 }
-.realm-app-action[aria-pressed=true] { color: #1b1426; background: #e7b45c; }
+.realm-app-action > .ui-pressable-content { flex-direction: row; align-items: center; gap: 5px; }
 .realm-app-glyph { inline-size: 20px; block-size: 20px; }
-@media (max-width: 360px) { .realm-app-action span { display: none; } }
+@media (max-width: 360px) { .realm-app-action > .ui-pressable-content > span { display: none; } }
 .realm-header-actions .realm-profile > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.realm-header-actions[data-glass] {
+  gap: 0;
+  padding: 1px 2px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+.app-shell .realm-header-actions[data-glass] :is(.realm-profile.ui-pressable, .realm-app-action.ui-pressable:not([aria-pressed=true])) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.app-shell .realm-header-actions[data-glass] .realm-app-action:not([aria-pressed=true]) { color: var(--color-text); }
+
+@media (forced-colors: active) {
+  .app-shell .realm-header-actions[data-glass] { background: Canvas; border-color: ButtonText; }
+}

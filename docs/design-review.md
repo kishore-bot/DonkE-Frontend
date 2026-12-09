@@ -88,3 +88,34 @@ Tablet and desktop table screens could not be captured on the first pass, becaus
 - On desktop, the table is a centred phone-width column.
 - The Table theme panel has an icon, but Sound & feel has none.
 - At 320 px, the replay intro text overlaps the artwork.
+
+## Local glass, store and season iteration
+
+| Priority | Finding | Change |
+| --- | --- | --- |
+| Must | Decorative mana extended the Home scroll region beyond the viewport at 390 px. | Clip the decorative overflow at the Home boundary so mode tiles stay aligned with the viewport. |
+| Must | The store sent a buy request on the first tap. | Open a confirmation sheet with the price and balance after purchase. Keep errors in the sheet and refresh the wallet and inventory after a successful purchase. |
+| Should | Blur was set on home tiles and small controls, and navigation asked for up to 12 px. | Use tinted solids for scrolling surfaces, 6 px blur for navigation and the purchase sheet, and 8 px for the HUD and table and rules dialogs. Fall back to solid fills with reduced transparency. |
+| Should | A flat list mixed coins, owned items, seasonal locks and emotes. | Add a daily selection, slots, character pages, a seat preview, and in-place emotes that use the table reaction component. The server still decides price, availability and ownership. |
+| Should | Season milestones and bonus rewards took several steps to find. | Show tiers in groups of ten, open on the next claimable or reachable range, highlight milestone rewards, and expose the season deadline and streak rewards in Rewards. |
+| Should | The result called an opponent who lost “Last player.” | Label the last seat “Donkey” and keep forfeited seats distinct. |
+
+### Component handoff
+
+| Material | Where it appears | Text contrast on the lightest fill |
+| --- | --- | --- |
+| Glass 1 | Store items, tier nodes, list panels, mode caption strips and the hand dock | 12.0:1 primary, 8.4:1 muted |
+| Glass 2 | Bottom navigation or desktop rail, and Home’s profile and app controls | 4.6:1 primary |
+| Glass 2, sheet tint | Purchase confirmation | 6.8:1 primary, 4.7:1 muted |
+| Glass 3 | Table HUD, table dialogs and rules | 6.7:1 primary, 4.6:1 muted |
+
+Ratios use the new text tokens against the combined peak of the surface highlights, composited over white for translucent materials. Art panels have separate scrims. The dock uses full-brightness labels and a sliding highlight for the selected item. Opening Rules gives the second blurred layer to the dialog. Use the 4 px spacing scale and the 44 px control size for new components. Currency and point totals use tabular figures. The dock selection, purchase receipt, card spring, and Strike effect use transform and opacity. Reduced motion shows the same state immediately.
+
+### Design decisions
+
+- **Assumption** The next pack uses *Clover Kingdom Trials* as its working name. Asta and Yami use Crimson. Yuno and Noelle use Tempest. The Store previews use the existing art and portrait renderer.
+- The season prototype follows the current economy. Each tier costs 10 more points and awards 5 plus the tier number in coins. Tiers 10, 20, 25, and 30 additionally award a card back, title, emote, and frame. The server determines available streak steps and festival windows. Packed seasons expose three bonus steps and accept claims for all three when earned. A fourth packed-season step needs server support.
+- The room roster uses a seat’s `character_id` whenever the room response includes it. The lobby schema in the backend checkout currently omits that field. Room portraits require the lobby API to include it, as the live-match API already does.
+- The daily selection is a rotating view of available server offers. Character bundles, additional SKU prices, and new festival art need a published catalogue and media pack before they can appear as purchasable offers. The frontend sends each purchase and equip to the existing SKU endpoints.
+- **Assumption** New season art, models, cutscenes, emotes, and voice will use the existing content-hashed asset key pattern. Keep WebP art, GLB rigs under 2 MB, WebM clips under 1.5 MB, and OGG voice. Effects and music already use Web Audio.
+- Confirm permission to use character names and likenesses before publishing a paid catalogue. The local prototype uses the repository's existing art.

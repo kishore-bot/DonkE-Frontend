@@ -3,7 +3,6 @@
 .voice-chat p[role=alert] { color: #ffb9a8; }
 .voice-controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .voice-controls > button { flex: 1 1 130px; }
-.voice-chat button.voice-primary { border-color: #ffd779; font-weight: 800; }
 .voice-chat .voice-members { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .voice-chat .voice-members li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: 12px; background: #2a2340; }
 .voice-members li > span { flex: 1 0 100%; min-width: 0; overflow-wrap: anywhere; }

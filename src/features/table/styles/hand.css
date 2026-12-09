@@ -1,13 +1,12 @@
 /* Swipe to play: vertical gestures belong to the card, sideways ones scroll. */
-.swipe-card { display: flex; flex: 0 0 auto; transform: translateY(calc(var(--lift, 0px) * -1)); transition: transform .22s cubic-bezier(.2, .9, .3, 1.25); }
+.swipe-card { display: flex; flex: 0 0 auto; transform: translateY(calc(var(--lift, 0px) * -1)); transition: transform var(--motion-enter) var(--motion-card-spring); }
 /* While a finger holds the card it follows exactly; on release it springs back. */
 .swipe-card[data-dragging] { transition: none; will-change: transform; }
 .swipe-card[data-swipeable=true] { touch-action: pan-x; cursor: grab; }
 .swipe-card[data-ready=true] .face { box-shadow: 0 0 0 3px #bdf0a4, 0 8px 18px #05100bcc; }
 .hand-hint { margin: 2px 0 0; text-align: center; font-size: .7rem; color: #e8d9bb; }
 .arena-dock .hand-order { margin-block: 3px; }
-.arena-dock .hand-order button { min-height: 36px; padding: 2px 4px; font-size: .72rem; }
-.arena-dock .hand-order button[aria-pressed=true] { border-color: #bde7ac; color: #d9fbc9; }
+.arena-dock .hand-order button { min-height: var(--size-touch); padding: 2px 4px; font-size: .72rem; }
 .playback-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: min(100%, 640px); }
 .playback-bar .match-caption { flex: 1; font-size: .86rem; }
 /* An opponent without artwork: a medallion with their initial. */

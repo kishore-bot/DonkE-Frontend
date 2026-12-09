@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useApiAction } from '../../../shared/hooks/useApiAction';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { CloverSegments } from '../../../shared/ui/CloverSegments';
@@ -31,14 +31,14 @@ export function Progress({ token, playerId, theme, onCampaign }: {
   const { run, busy, error } = useApiAction();
   const loginReset = useLoginRewardReset();
   const wallet = useProgressResource(token, loadWallet, loginReset);
-  const season = useProgressResource(token, loadSeason);
+  const season = useProgressResource(token, loadSeason, undefined, { retainData: true });
   const achievements = useProgressResource(token, loadAchievements);
   const catalog = usePlayerCatalog();
 
-  function refreshStore() {
+  const refreshStore = useCallback(() => {
     wallet.refresh();
     catalog.refresh();
-  }
+  }, [wallet.refresh, catalog.refresh]);
   function refreshRewards() {
     refreshStore();
     season.refresh();
@@ -65,18 +65,18 @@ export function Progress({ token, playerId, theme, onCampaign }: {
     </>}
     {section === 'Rewards' && <>
       {season.data !== undefined ? <SeasonSummary token={token} playerId={playerId} season={season.data} board={board}
-        setBoard={setBoard} busy={busy} run={run} reload={refreshRewards} /> : <ResourceStatus name="season" resource={season} />}
+        setBoard={setBoard} busy={busy || season.refreshing} run={run} reload={refreshRewards} /> : <ResourceStatus name="season" resource={season} />}
       <SeasonGiftInbox key={playerId} token={token} onClaim={refreshRewards} />
     </>}
     {section === 'Store' && <>
-      <MedalShop token={token} onPurchase={refreshStore} />
-      {season.data && <EventTrack season={season.data} token={token} busy={busy} run={run} onClaim={refreshRewards} />}
       {!wallet.data && <ResourceStatus name="wallet" resource={wallet} />}
       {!catalog.data && <ResourceStatus name="catalog" resource={catalog} />}
       {season.error && <ResourceStatus name="season" resource={season} />}
-      {wallet.data && catalog.data && <Store token={token} coins={wallet.data.coins} catalog={catalog.data}
-        seasonKnown={season.data !== undefined} packedSeason={Boolean(season.data?.season.pack_key)}
-        onCampaign={onCampaign} busy={busy} run={run} reload={refreshStore} />}
+      <Store token={token} coins={wallet.data?.coins} catalog={catalog.data} season={season.data}
+        onCampaign={onCampaign} onRewards={() => setSection('Rewards')} reload={refreshStore} />
+      <MedalShop token={token} onPurchase={refreshStore} />
+      {season.data && <EventTrack key={season.data.season.id} season={season.data} token={token}
+        busy={busy || season.refreshing} run={run} onClaim={refreshRewards} />}
     </>}
     {error && <p className="error" role="alert">{error}</p>}
   </section>;

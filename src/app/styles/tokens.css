@@ -1,0 +1,69 @@
+:root {
+  --color-world: #120f1c;
+  --color-text: #f8f1fc;
+  --color-muted: #d2c9df;
+  --color-brand: #ffdd99;
+  --color-crimson: #ff9b9c;
+  --color-tempest: #c2b1ff;
+  --color-success: #b2efcb;
+  --color-warning: #ffdd99;
+  --color-danger: #ffb2bd;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-control: 12px;
+  --radius-panel: 20px;
+  --radius-sheet: 24px;
+  --size-touch: 44px;
+  --font-display: 'New Rocker', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Stack Sans Notch', system-ui, sans-serif;
+  --motion-quick: 120ms;
+  --motion-enter: 200ms;
+  --motion-celebrate: 420ms;
+  --motion-card-spring: cubic-bezier(.2, .9, .3, 1.2);
+  --motion-ease-out: cubic-bezier(.2, .8, .3, 1);
+  --motion-vettu-stop: 80ms;
+  --glass-1-fill: #241e32;
+  --glass-1-edge: #cdb9ee3d;
+  --glass-1-highlight: linear-gradient(155deg, #f4e6ff12, transparent 52%);
+  --glass-1-shadow: inset 0 1px #f4e6ff20, 0 4px 12px #08061155;
+  --glass-2-fill: rgba(18, 13, 30, .71);
+  --glass-2-sheet-fill: rgba(18, 13, 30, .84);
+  --glass-2-solid: #241b32;
+  --glass-2-edge: #ece1ff62;
+  --glass-2-highlight:
+    radial-gradient(ellipse at 22% 0%, #d4b9ff20, transparent 58%),
+    linear-gradient(180deg, #ffffff12, transparent 43%, #1007192b);
+  --glass-2-shadow: inset 0 1px #fbf5ffaa, inset 0 -1px #b28fea55, inset 0 -5px 12px #120a2552, 0 9px 22px #08061175;
+  --glass-2-blur: 6px;
+  --glass-3-fill: rgba(16, 12, 27, .84);
+  --glass-3-solid: #241b30;
+  --glass-3-edge: #f1ddff6e;
+  --glass-3-highlight:
+    radial-gradient(ellipse at 80% 0%, #d2bbff1d, transparent 62%),
+    linear-gradient(180deg, #f3ebff19, transparent 44%, #10071924);
+  --glass-3-shadow: inset 0 1px #fbf5ff91, inset 0 -1px #d9c0ff49, 0 10px 24px #08061180;
+  --glass-3-blur: 8px;
+  --button-glass-fill: linear-gradient(165deg, #453750, #292034 78%);
+  --button-glass-edge: #e2c8f869;
+  --button-glass-shadow: inset 0 1px #faeaff74, inset 0 -1px #ae88d13d, 0 3px 9px #09051180;
+  --button-selected-fill: linear-gradient(165deg, #5a436c, #342442 78%);
+  --button-selected-edge: #ead4ffb0;
+  --button-gold-fill: linear-gradient(166deg, #fff0bc, #ecc27f 76%, #dea966);
+  --button-gold-edge: #ffe8ac;
+  --button-gold-shadow: inset 0 1px #fffbe0, inset 0 -1px #9d5f3478, 0 4px 12px #13081980;
+  --radius-button: 16px;
+  --radius-pill: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-quick: 0ms;
+    --motion-enter: 0ms;
+    --motion-celebrate: 0ms;
+    --motion-vettu-stop: 0ms;
+  }
+}

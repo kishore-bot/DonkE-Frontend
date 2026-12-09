@@ -2,9 +2,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { cue } from '../../../shared/feedback/cues';
 import { useTableCues } from '../../table/hooks/useTableCues';
 import { useSuitVoids } from '../../table/hooks/useSuitVoids';
-import { cosmeticEmoteLabel, eventReward } from '../../../domain/eventEmotes';
-import { EventShowcase } from '../../season/components/EventShowcase';
-import { MatchCharacterAvatar, matchCharacter } from '../../table/components/MatchCharacterAvatar';
+import { matchCharacter } from '../../table/components/MatchCharacterAvatar';
+import { TableReaction } from '../../table/components/TableReaction';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
@@ -81,7 +80,7 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
     </header>
     <div className="arena-tools arena-live-tools">
       <ExpressivePressable className="arena-control arena-icon-action" feedback="tap" onPress={onShowRules}><CloverIcon name="book" />Rules</ExpressivePressable>
-      <ExpressivePressable className="arena-control" feedback="tap" onPress={leave}>{finished ? 'Back to lobby' : 'Leave match'}</ExpressivePressable>
+      <ExpressivePressable className={finished ? 'arena-control' : 'arena-control clover-danger'} feedback="tap" onPress={leave}>{finished ? 'Back to lobby' : 'Leave match'}</ExpressivePressable>
       {company && <TableVoice gameId={id} token={token} />}
     </div>
     {!connected && !finished && <section className="arena-recovery">
@@ -108,15 +107,9 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
           <div className="arena-trick-zone">
             <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={seat} />
             {caption && <p className="match-caption" role="status">{matchEventLabel(caption, names, seat)}</p>}
-            {lastReaction && emoteAge >= 0 && emoteAge < 4500 && (
-              eventReward(lastReaction.value) && performer
-                ? <div className="event-reaction" key={lastReaction.id}><EventShowcase id={sender?.character_id}
-                  name={performer} sku={lastReaction.value} player={player} /></div>
-                : <p className="arena-reaction" role="status" key={lastReaction.id}>
-                  {sender?.character_id && <MatchCharacterAvatar id={sender.character_id} />}
-                  {player}{performer && ' · ' + performer} · {tableEmotes[lastReaction.value] ?? cosmeticEmoteLabel(lastReaction.value) ?? 'Emote'}
-                </p>
-            )}
+            {lastReaction && emoteAge >= 0 && emoteAge < 4500 && <TableReaction key={lastReaction.id}
+              sku={lastReaction.value} character={sender?.character_id} performer={performer} player={player}
+              label={tableEmotes[lastReaction.value]} />}
           </div>
         </div>}
       </ScrollRegion>}

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { browserInvite, roomInviteUrl } from '../src/features/online/helpers/invite';
 import { asset } from '../src/shared/helpers/asset';
 
@@ -6,6 +7,22 @@ test('resolves public files under the served base path', () => {
   expect(asset('/art/crimson.webp', '/')).toBe('/art/crimson.webp');
   expect(asset('/art/crimson.webp', '/donke/')).toBe('/donke/art/crimson.webp');
   expect(asset('sample-match.json', '/donke/')).toBe('/donke/sample-match.json');
+});
+
+test.each(['/', '/donke/'])('font preloads match their stylesheet URLs at %s', base => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replaceAll('%BASE_URL%', base);
+  const page = new URL(base + 'join/Ab3_-x9Z', 'https://play.example.com');
+  const stylesheetPath = html.match(/rel="stylesheet" href="([^"]*\/fonts\/faces-v\d+\.css)"/)?.[1];
+  expect(stylesheetPath).toBe(asset('fonts/faces-v1.css', base));
+  const stylesheet = readFileSync(new URL('../public/fonts/faces-v1.css', import.meta.url), 'utf8');
+  const fonts = [...stylesheet.matchAll(/src: url\("([^"]+)"\)/g)]
+    .map(([, path]) => new URL(path!, new URL(stylesheetPath!, page)).pathname);
+  const preloads = [...html.matchAll(/rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin/g)]
+    .map(([, path]) => new URL(path!, page).pathname);
+  expect(fonts).toHaveLength(4);
+  expect(preloads).toHaveLength(2);
+  expect(preloads).toEqual(fonts.filter(path => /-latin-v\d+\.woff2$/.test(path)));
+  expect(fonts.every(path => path.startsWith(asset('fonts/', base)))).toBe(true);
 });
 
 test('reads invite paths below a subfolder and at the root', () => {

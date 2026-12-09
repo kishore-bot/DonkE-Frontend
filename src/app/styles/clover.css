@@ -5,7 +5,6 @@
   --clover-green: #a4f5bd;
   --clover-edge: #c79b5478;
   --clover-panel: linear-gradient(155deg, #2b2941e8, #131725f5 61%, #181328fa);
-  --clover-plate: linear-gradient(165deg, #59546baa, #25273c 38%, #10131f 92%);
   --clover-cta: linear-gradient(180deg, #fff1a2, #f8ca66 42%, #be762a 90%, #ffdaa0);
 }
 
@@ -61,11 +60,6 @@
   width: 44px;
   height: 44px;
   padding: 0 0 4px;
-  border: 1px solid var(--clover-edge);
-  border-radius: 50%;
-  background: var(--clover-plate);
-  box-shadow: inset 0 1px #f7d69f4f;
-  color: var(--clover-ivory);
   font: 700 1.65rem/1 Georgia, serif;
 }
 .realm-profile.ui-pressable { min-height: 44px; }
@@ -110,7 +104,7 @@
   position: relative;
   margin: 2px 0 0;
   color: #fff1da;
-  font: 700 clamp(1.7rem, 7.3cqw, 2.55rem)/1.03 Georgia, serif;
+  font: 400 clamp(1.7rem, 7.3cqw, 2.55rem)/1.08 var(--font-display);
   text-shadow: 0 2px 3px #090712, 0 0 14px #0b0a11;
   text-wrap: balance;
 }
@@ -127,7 +121,7 @@
 .clover-feature :is(h2, h3), .clover-page :is(h2, h3) {
   margin: 0 0 .45rem;
   color: #fff0d0;
-  font: 700 1.16rem/1.2 Georgia, serif;
+  font: 700 1.16rem/1.2 var(--font-ui);
 }
 .clover-feature :is(h2, h3) .clover-icon, .clover-page :is(h2, h3) .clover-icon { margin-inline-end: .3em; }
 .clover-feature .clover-heading, .clover-page .clover-heading { margin-block-end: 1px; }
@@ -140,18 +134,6 @@
 }
 .clover-page :is(.error, .notice) { margin: 0; }
 
-.clover-button, .clover-feature button, .clover-page .panel button:not(.clover-button) {
-  min-height: 44px;
-  padding: 7px 11px;
-  border: 1px solid var(--clover-edge);
-  border-radius: 12px;
-  background: var(--clover-plate);
-  box-shadow: inset 0 1px #fff1cf4d, inset 0 -2px 4px #080814a3, 0 3px 9px #03030b70;
-  color: var(--clover-ivory);
-  font: 700 .83rem/1.18 system-ui, sans-serif;
-  touch-action: manipulation;
-  transition: filter .16s, box-shadow .16s, border-color .16s;
-}
 .clover-button > .ui-pressable-content {
   flex-direction: row;
   justify-content: center;
@@ -160,34 +142,10 @@
   text-align: center;
 }
 .clover-button:not(.ui-pressable) .clover-icon { margin-inline-end: 5px; }
-:is(.clover-button.clover-primary, .clover-feature button.primary) {
-  border-color: #ffe2a3;
-  background: var(--clover-cta);
-  color: #251505;
-  font-weight: 850;
-  box-shadow: inset 0 1px #fff9da, inset 0 -2px 6px #8c400b5c, 0 0 16px #eaa8425f;
-}
-.clover-button[aria-pressed=true] {
-  border-color: #ffde89;
-  background: linear-gradient(155deg, #79502b, #302017 86%);
-  box-shadow: inset 0 0 12px #ffc76062, 0 0 8px #e499485c;
-  color: #fff3bc;
-}
-.clover-button.clover-positive {
-  border-color: #a7f5ad;
-  background: linear-gradient(165deg, #8af29a, #238758 61%, #16532f);
-  color: #071f16;
-  box-shadow: inset 0 1px #e1ffd4, 0 0 13px #77d38f56;
-}
-.clover-button.clover-quiet { background: #161628a6; box-shadow: none; color: var(--clover-muted); }
-.clover-button:disabled { opacity: .58; }
 .clover-button:focus-visible, .clover-page :is(button, input, select):focus-visible,
 .clover-feature :is(button, input, select, summary):focus-visible {
   outline: 2px solid #ffe8a4;
   outline-offset: 2px;
-}
-@media (hover:hover) {
-  :is(.clover-button, .clover-feature button):not(:disabled):hover { filter: brightness(1.16); }
 }
 
 .clover-choice { width: 100%; }
@@ -290,15 +248,7 @@
 }
 .clover-segments .clover-button {
   padding: 5px 3px;
-  border-radius: 999px;
-  background: transparent;
-  box-shadow: none;
-  border-color: transparent;
-}
-.clover-segments .clover-button[aria-pressed=true] {
-  border-color: #eec580;
-  background: var(--clover-cta);
-  color: #26180e;
+  --button-radius: var(--radius-control);
 }
 .coach-answer-panel { margin: 0; }
 .coach-answer {
@@ -325,7 +275,7 @@
   text-align: center;
 }
 .clover-stats dt { color: var(--clover-muted); font-size: .76rem; }
-.clover-stats dd { margin: 2px 0 0; font: 700 1.25rem Georgia, serif; }
+.clover-stats dd { margin: 2px 0 0; font: 700 1.25rem var(--font-ui); font-variant-numeric: tabular-nums; }
 .store-items > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
 .store-items .clover-icon { font-size: 1.45rem; }
 .friend-identity, .account-identity {
@@ -369,7 +319,6 @@
 .replay-transport select { padding: 4px 7px; }
 .replay-history ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .replay-history button { width: 100%; text-align: start; }
-.replay-history button[aria-current=step] { border-color: #ffdc90; }
 .replay-history button span { display: inline-block; min-width: 2.2rem; color: var(--clover-gold); }
 
 .match-results .clover-heading { min-height: clamp(128px, 22dvh, 215px); }
@@ -393,7 +342,7 @@
 .match-placements [data-own=true] { border-color: #fdc26c; box-shadow: inset 0 0 9px #f6ad462a; }
 .match-placements [data-state=escaped] small { color: var(--clover-green); }
 .match-placements [data-state=out] small { color: #ffb7bf; }
-.placement-number { color: var(--clover-gold); text-align: center; font: 700 1rem Georgia, serif; }
+.placement-number { color: var(--clover-gold); text-align: center; font: 700 1rem var(--font-ui); font-variant-numeric: tabular-nums; }
 .match-result-actions { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; }
 
 :is(.app-shell[data-table-kind=practice], .arena-shell[data-screen=live_online]) .arena-hud {
@@ -477,9 +426,6 @@
   .clover-heading { min-height: 106px; }
   .practice-page .clover-heading { min-height: 103px; }
   .clover-heading[data-art=asta] { min-height: 185px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .clover-button, .clover-feature button { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .clover-panel, .clover-feature .panel, .clover-page .panel { background: #191729; }

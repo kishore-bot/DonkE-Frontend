@@ -53,7 +53,7 @@ export function TableScreen({ theme, game, tableKind, duel, showEvents, onToggle
             {tableKind === 'practice' && <CloverIcon name="book" />}Rules
           </ExpressivePressable>
           <ExpressivePressable className="arena-control" onPress={onToggleEvents} pressed={showEvents} feedback="tap">Events</ExpressivePressable>
-          <ExpressivePressable className="arena-control" onPress={onLeave} feedback="tap">Leave</ExpressivePressable>
+          <ExpressivePressable className="arena-control clover-danger" onPress={onLeave} feedback="tap">Leave</ExpressivePressable>
         </div>
       </header>
       {game.error && <Text style={{ color: '#ffb5bd', padding: 12 }}>{game.error}</Text>}

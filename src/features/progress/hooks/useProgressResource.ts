@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 type Result<T> = { token: string; version: number; revision?: string; data?: T; error?: string };
 
 /** Ignore responses superseded by a refresh or a change of player. */
-export function useProgressResource<T>(token: string | undefined, load: (token: string) => Promise<T>, revision?: string) {
+export function useProgressResource<T>(token: string | undefined, load: (token: string) => Promise<T>, revision?: string,
+  options?: { retainData?: boolean }) {
   const [version, setVersion] = useState(0);
   const [result, setResult] = useState<Result<T>>();
   useEffect(() => {
@@ -17,7 +18,10 @@ export function useProgressResource<T>(token: string | undefined, load: (token: 
     return () => { current = false; };
   }, [token, load, version, revision]);
 
-  const current = result?.token === token && result?.version === version && result.revision === revision ? result : undefined;
+  const previous = result?.token === token && result?.revision === revision ? result : undefined;
+  const current = previous?.version === version ? previous : undefined;
+  const refreshing = Boolean(token && previous && !current);
   const refresh = useCallback(() => setVersion(previous => previous + 1), []);
-  return { data: current?.data, error: current?.error, refresh };
+  const data = current ? current.data : options?.retainData ? previous?.data : undefined;
+  return { data, error: current?.error, refresh, refreshing };
 }
