@@ -316,6 +316,7 @@
 .app-shell :is(.realm-nav, .store-sheet, .realm-header-actions[data-glass]) {
   --glass-chrome-fill: var(--glass-2-fill);
   --glass-chrome-blur: var(--glass-2-blur);
+  --glass-chrome-highlight: var(--glass-2-highlight);
   background: var(--glass-2-highlight), var(--glass-2-solid);
   border-color: var(--glass-2-edge);
   box-shadow: var(--glass-2-shadow);
@@ -326,6 +327,7 @@
 .app-shell :is(.arena-match .arena-hud, .arena-dialog, .rules-dialog > .clover-rules) {
   --glass-chrome-fill: var(--glass-3-fill);
   --glass-chrome-blur: var(--glass-3-blur);
+  --glass-chrome-highlight: var(--glass-3-highlight);
   background: var(--glass-3-highlight), var(--glass-3-solid);
   border-color: var(--glass-3-edge);
   box-shadow: var(--glass-3-shadow);
@@ -337,8 +339,9 @@
     .app-shell :is(.realm-nav, .store-sheet, .arena-match .arena-hud, .arena-dialog, .rules-dialog > .clover-rules),
     .app-shell:not(:has(dialog[open])) .realm-header-actions[data-glass] {
       background-color: var(--glass-chrome-fill);
-      -webkit-backdrop-filter: blur(var(--glass-chrome-blur));
-      backdrop-filter: blur(var(--glass-chrome-blur));
+      background-image: var(--glass-specular), var(--glass-chrome-highlight, none);
+      -webkit-backdrop-filter: blur(var(--glass-chrome-blur)) saturate(var(--glass-saturate));
+      backdrop-filter: blur(var(--glass-chrome-blur)) saturate(var(--glass-saturate));
     }
   }
 }

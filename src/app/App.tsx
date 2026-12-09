@@ -48,6 +48,7 @@ import './styles/clover.css';
 import './styles/navigation.css';
 import './styles/materials.css';
 import './styles/buttons.css';
+import './styles/motion.css';
 import './styles/polish.css';
 import { styles } from './styles/styles';
 import { loadCampaign, loadProfile, prefetchLikelyScreens } from './prefetch';

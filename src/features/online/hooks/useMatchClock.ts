@@ -30,4 +30,21 @@ export function useMatchClock(clockOffset = 0, ticking = true, deadline?: number
   return Math.max(now, Date.now()) + clockOffset;
 }
 
-export const secondsLeft = (deadline: number, now: number) => Math.max(0, Math.ceil((deadline - now) / 1000));
+/**
+ * Whether the server time has reached `at`. It re-renders exactly at that
+ * moment, which a once-a-second clock can miss by up to a second when `at`
+ * falls between its ticks.
+ */
+export function useReached(at: number | null | undefined, clockOffset = 0) {
+  const [reachedAt, setReachedAt] = useState<number>();
+  useEffect(() => {
+    if (!at) return;
+    const wait = at - (Date.now() + clockOffset);
+    if (wait <= 0) return;
+    const timer = window.setTimeout(() => setReachedAt(at), wait + 5);
+    return () => window.clearTimeout(timer);
+  }, [at, clockOffset]);
+  return Boolean(at && (reachedAt === at || Date.now() + clockOffset >= at));
+}
+
+export const secondsLeft =(deadline: number, now: number) => Math.max(0, Math.ceil((deadline - now) / 1000));

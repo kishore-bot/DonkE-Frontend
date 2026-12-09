@@ -1,4 +1,4 @@
-/* First-visit tour. Uses the realm tiles' materials: plum plates, gold edges, Georgia titles. */
+/* First-visit tour. Uses the realm tiles' materials: plum plates, gold edges, display-font titles. */
 .guide-layer {
   position: absolute;
   inset: 0;
@@ -96,9 +96,9 @@
 .guide-note > p { margin: 10px 0 0; color: #edddce; font-size: .88rem; line-height: 1.42; }
 
 .guide-dots { display: flex; gap: 5px; margin: 12px 0 0; padding: 0; list-style: none; }
-.guide-dots li { width: 6px; height: 6px; border-radius: 99px; background: #ffffff2e; transition: width .25s, background .25s; }
+.guide-dots li { width: 6px; height: 6px; border-radius: 99px; background: #ffffff2e; transition: transform var(--md-spring-fast-spatial-duration) var(--md-spring-fast-spatial), background-color var(--md-spring-fast-effects-duration) var(--md-spring-fast-effects); }
 .guide-dots li[data-state=done] { background: #c79b54; }
-.guide-dots li[data-state=current] { width: 18px; background: var(--realm-gold); }
+.guide-dots li[data-state=current] { transform: scaleX(2); margin-inline: 3px; background: var(--realm-gold); }
 
 .guide-note footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .guide-note footer .clover-button { min-width: 0; }

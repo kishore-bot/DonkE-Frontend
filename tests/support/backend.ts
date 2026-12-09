@@ -103,6 +103,7 @@ const routes: Route[] = [
 export function fakeBackend(overrides: Route[] = [], preparing = false) {
   const calls: string[] = [];
   let connected: Socket | undefined;
+  const sockets: Socket[] = [];
 
   globalThis.fetch = (async (input: string, init: RequestInit = {}) => {
     const url = String(input);
@@ -131,6 +132,7 @@ export function fakeBackend(overrides: Route[] = [], preparing = false) {
     constructor(url: string | URL, protocols: string[]) {
       super();
       connected = this;
+      sockets.push(this);
       calls.push('WS ' + new URL(url).pathname + ' ' + protocols.join(','));
       setTimeout(() => this.sync(preparing), 5);
     }
@@ -176,5 +178,7 @@ export function fakeBackend(overrides: Route[] = [], preparing = false) {
     publish: (frame: object) => connected?.push(frame),
     /** The link dies without a close event, as on a phone that slept. */
     drop: () => { if (connected) connected.readyState = 3; },
+    /** The server closes an earlier socket, as it does when a newer one replaces it. */
+    closeSocket: (index: number, code: number) => { const socket = sockets[index]; if (socket) { socket.readyState = 3; socket.onclose?.({ code }); } },
   };
 }

@@ -76,8 +76,18 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
       connecting = true;
       setConnected(false);
       try {
-        connection = await openSocket(currentToken.current, id, cursor.current);
-        if (stopped) { connection.close(); return; }
+        const opened = await openSocket(currentToken.current, id, cursor.current);
+        if (stopped) { opened.close(); return; }
+        // Retire the previous socket first, without its handlers: the server
+        // closes a replaced link with 4409, which would otherwise read as
+        // another tab taking the seat and end the match here.
+        const previous = connection;
+        if (previous) {
+          previous.onmessage = null;
+          previous.onclose = null;
+          if (previous.readyState !== WebSocket.CLOSED) previous.close();
+        }
+        connection = opened;
         socket.current = connection;
         outstanding.current = [];
         lastFrame = Date.now();
@@ -249,7 +259,7 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
     socket.current.send(JSON.stringify({ action: 'leave' }));
   }
 
-  const reconnect = () => setAttempt(attempt + 1);
+  const reconnect = () => setAttempt(value => value + 1);
 
   function sendSocial(command: TableSocialCommand) {
     const connection = socket.current;

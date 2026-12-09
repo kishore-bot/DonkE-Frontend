@@ -1,0 +1,121 @@
+/*
+ * Material 3 Expressive motion on the Apple-style surfaces. Every value comes
+ * from the spring tokens in tokens.css, and only transform, opacity, colour
+ * and corner shape move. Reduced motion sets the spring durations to zero, so
+ * each change below lands at once.
+ */
+
+/* Press: the control shrinks and its corners tighten (M3 shape morph), then springs back. */
+:where(.app-shell, .app-boundary) button:where(:not(.ui-pressable, .live-hand-grid button, .guide-spot, .arena-card)) {
+  transition:
+    transform var(--md-spring-fast-spatial-duration) var(--md-spring-fast-spatial),
+    border-radius var(--md-spring-fast-spatial-duration) var(--md-spring-fast-spatial),
+    filter var(--md-spring-fast-effects-duration) var(--md-spring-fast-effects);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.app-shell, .app-boundary) button:enabled:active:where(:not(.ui-pressable, .live-hand-grid button, .guide-spot, .arena-card)) {
+    transform: scale(.96);
+    border-radius: min(var(--button-radius, var(--radius-button)), var(--shape-pressed));
+    transition-duration: 90ms;
+  }
+}
+
+.ui-pressable-content {
+  transition: transform var(--md-spring-fast-spatial-duration) var(--md-spring-fast-spatial);
+}
+.ui-pressable:active:not(:disabled) > .ui-pressable-content {
+  transition: transform 90ms var(--md-spring-fast-effects);
+}
+
+/*
+ * Dialogs and sheets open and close on springs. `display` and `overlay` are
+ * held during the closing transition, so close() animates as well.
+ */
+:where(.rules-dialog, .arena-dialog, .store-sheet) {
+  transition:
+    opacity var(--md-spring-default-effects-duration) var(--md-spring-default-effects),
+    transform var(--md-spring-default-spatial-duration) var(--md-spring-default-spatial),
+    overlay var(--md-spring-default-spatial-duration) allow-discrete,
+    display var(--md-spring-default-spatial-duration) allow-discrete;
+}
+:where(.rules-dialog, .arena-dialog, .store-sheet):not([open]) {
+  opacity: 0;
+  transition-duration: var(--md-spring-fast-effects-duration);
+  transition-timing-function: var(--md-exit-easing);
+}
+:where(.rules-dialog, .arena-dialog):not([open]) { transform: scale(.94); }
+.store-sheet:not([open]) { transform: translateY(28px); }
+@starting-style {
+  :where(.rules-dialog, .arena-dialog, .store-sheet)[open] { opacity: 0; }
+  :where(.rules-dialog, .arena-dialog)[open] { transform: scale(.94); }
+  .store-sheet[open] { transform: translateY(48px); }
+}
+
+:where(.rules-dialog, .arena-dialog, .store-sheet)::backdrop {
+  transition:
+    opacity var(--md-spring-default-effects-duration) var(--md-spring-default-effects),
+    overlay var(--md-spring-default-effects-duration) allow-discrete,
+    display var(--md-spring-default-effects-duration) allow-discrete;
+}
+:where(.rules-dialog, .arena-dialog, .store-sheet):not([open])::backdrop { opacity: 0; }
+@starting-style {
+  :where(.rules-dialog, .arena-dialog, .store-sheet)[open]::backdrop { opacity: 0; }
+}
+
+/*
+ * Screen changes: M3 shared axis X. Going deeper slides in from the right,
+ * going back from the left (useScreen sets data-nav on <html>).
+ */
+::view-transition-old(root) {
+  animation: var(--md-spring-fast-effects-duration) var(--md-exit-easing) both axis-out;
+}
+::view-transition-new(root) {
+  animation: var(--md-spring-default-spatial-duration) var(--md-spring-default-spatial) both axis-in;
+}
+@keyframes axis-out { to { opacity: 0; transform: translateX(calc(var(--axis-direction, 1) * -24px)); } }
+@keyframes axis-in { from { opacity: 0; transform: translateX(calc(var(--axis-direction, 1) * 24px)); } }
+:root[data-nav=back] { --axis-direction: -1; }
+:root[data-nav=none] { --axis-direction: 0; }
+
+/* Store item to purchase sheet: one container transform, named only while it runs. */
+::view-transition-group(store-pick) {
+  animation-duration: var(--md-spring-default-spatial-duration);
+  animation-timing-function: var(--md-spring-default-spatial);
+}
+
+/* Lists arrive one row after another, 40 ms apart, capped at the eighth row. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li {
+    animation: list-in var(--md-spring-default-spatial-duration) var(--md-spring-default-spatial) both;
+    animation-delay: calc(min(var(--list-index, 8), 8) * 40ms);
+  }
+  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(1) { --list-index: 0; }
+  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(2) { --list-index: 1; }
+  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(3) { --list-index: 2; }
+  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(4) { --list-index: 3; }
+  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(5) { --list-index: 4; }
+  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(6) { --list-index: 5; }
+  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(7) { --list-index: 6; }
+}
+@keyframes list-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+
+/* The tab bar tucks into a compact capsule while the player scrolls down (Apple tab bar). */
+.realm-nav {
+  transition:
+    transform var(--md-spring-default-spatial-duration) var(--md-spring-default-spatial),
+    opacity var(--md-spring-default-effects-duration) var(--md-spring-default-effects);
+  transform-origin: 50% 100%;
+}
+.realm-nav-label {
+  transition: opacity var(--md-spring-fast-effects-duration) var(--md-spring-fast-effects);
+}
+@media (max-width: 719px) {
+  .realm-nav[data-compact=true] { transform: translateY(6px) scale(.9); }
+  .realm-nav[data-compact=true] .realm-nav-label { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(store-pick) { animation: none; }
+}
+.store-sheet[open] { view-transition-name: store-pick; }

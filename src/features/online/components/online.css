@@ -86,7 +86,7 @@
   padding: 9px;
   text-align: center;
 }
-.ready-board > strong { color: #fff0c0; font: 700 1.2rem Georgia, serif; }
+.ready-board > strong { color: #fff0c0; font: 400 1.2rem var(--font-display); }
 .ready-board small { color: var(--clover-muted); }
 .ready-board[data-locked=true] > strong { color: var(--clover-green); }
 .ready-board .ready-clock {
@@ -102,7 +102,7 @@
   color: #ffebae;
   background: radial-gradient(circle, #493221, #151525);
   box-shadow: 0 0 19px #f7a64858, inset 0 0 18px #f8af5f66;
-  font: 700 2.25rem/1 Georgia, serif;
+  font: 400 2.25rem/1 var(--font-display);
   font-variant-numeric: tabular-nums;
 }
 .ready-clock small { margin-inline-start: 2px; font: 700 .97rem var(--font-ui); }
