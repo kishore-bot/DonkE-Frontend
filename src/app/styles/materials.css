@@ -7,19 +7,14 @@
   --surface-quiet-edge: #dfddfa1c;
   --surface-shadow: inset 0 1px #f2efff18, 0 8px 22px #080a1466;
   --control-shadow: inset 1px 1px #eee8ff36, inset -1px -1px #0e102a80, 2px 4px 7px #07091866, -2px -2px 5px #b8b7f412;
-  --glass-solid: #202231;
-  --glass-fill: linear-gradient(138deg, #6b708a66, #222438c7 48%, #22243ac9);
-  --glass-edge: #e6e6ff4a;
-  --glass-shadow: inset 1px 1px 0 #f6f4ff40, inset -1px -1px 0 #0a091a7a, 3px 6px 16px #07091365, -2px -2px 8px #aaa6ee0c;
-  --action-fill: linear-gradient(170deg, #ffe7ad, #eaba70);
-  --action-shadow: inset 0 1px #fff7d6, 0 4px 12px #0b091665;
-  --selection-fill: linear-gradient(155deg, #57506e, #343145);
+  --glass-solid: var(--glass-1-fill);
+  --glass-edge: var(--glass-1-edge);
+  --glass-shadow: var(--glass-1-shadow);
   --selection-edge: #dfcaf478;
   --focus-ring: #f7daa4;
   --clover-edge: var(--surface-edge);
   --clover-panel: var(--surface-matte);
-  --clover-plate: var(--surface-raised);
-  --clover-cta: var(--action-fill);
+  --clover-cta: var(--button-gold-fill);
 }
 
 @media (max-width: 719px) {
@@ -48,15 +43,8 @@
   background: var(--surface-matte);
 }
 
-.app-shell:not([data-primary-nav]) .realm-profile.ui-pressable,
 .app-shell .realm-header-back.ui-pressable {
-  border-color: var(--glass-edge);
-  background: var(--glass-solid);
-  box-shadow: var(--control-shadow);
-}
-
-.app-shell .realm-header-back.ui-pressable {
-  font: 650 1.65rem/1 system-ui, sans-serif;
+  font: 650 1.65rem/1 var(--font-ui);
 }
 
 .app-shell :is(.clover-page, .realm-campaign) { color: #f6f1fc; }
@@ -92,8 +80,9 @@
 .app-shell .clover-page:not(.progress-page) .clover-heading h1 {
   margin: 0;
   color: #fff5e9;
-  font: 760 clamp(1.45rem, 6.1cqw, 2.35rem)/1.08 system-ui, sans-serif;
-  letter-spacing: -.035em;
+  font: 400 clamp(1.45rem, 6.1cqw, 2.35rem)/1.12 var(--font-display);
+  letter-spacing: -.012em;
+  overflow-wrap: anywhere;
 }
 
 .app-shell .clover-page:not(.progress-page) .clover-heading > .clover-icon {
@@ -115,7 +104,7 @@
 .app-shell :is(.clover-feature, .clover-page, .realm-campaign) :is(.panel, .season-panel, .clover-panel) :is(h2, h3),
 .app-shell :is(.hero-select, .chapter-map) h2 {
   color: #f6f1fc;
-  font: 710 1.09rem/1.25 system-ui, sans-serif;
+  font: 700 1.09rem/1.25 var(--font-ui);
   letter-spacing: -.015em;
 }
 
@@ -127,62 +116,12 @@
 
 .app-shell :is(.clover-page, .realm-campaign) .player-list > li { border-color: var(--surface-quiet-edge); }
 
-.app-shell :is(.clover-button, .arena-control, .arrange-toggle),
-.app-shell :is(.clover-feature, .clover-page .panel, .season-panel, .hand-arrange) button:where(:not(.clover-button)) {
-  border-color: var(--surface-edge);
-  background: var(--surface-raised);
-  box-shadow: var(--control-shadow);
-  color: #f4edf9;
-}
-
-.app-shell :is(.clover-button.clover-primary, .clover-feature button.primary, .arena-match .arena-play:not(:disabled)) {
-  border-color: #ffe9b488;
-  background: var(--action-fill);
-  box-shadow: var(--action-shadow);
-  color: #26180e;
-}
-
-.app-shell .clover-button.clover-positive {
-  border-color: #9be9bb90;
-  background: linear-gradient(160deg, #bcf3d0, #75cfa1);
-  color: #132a20;
-}
-
-.app-shell :is(.clover-button.clover-quiet, .arena-play:disabled) {
-  border-color: var(--surface-quiet-edge);
-  background: var(--surface-inset);
-  box-shadow: none;
-  color: #ddd7ea;
-}
-
-.app-shell :is(.clover-button, .arena-control, .hand-arrange button)[aria-pressed=true] {
-  border-color: var(--selection-edge);
-  background: var(--selection-fill);
-  color: #fff1d2;
-  box-shadow: var(--control-shadow);
-}
-
 .app-shell .clover-segments {
   gap: 4px;
   border-color: var(--surface-edge);
   border-radius: 17px;
   background: var(--surface-inset);
   box-shadow: inset 0 2px 7px #0708138c;
-}
-
-.app-shell .clover-segments .clover-button {
-  border-color: transparent;
-  border-radius: 12px;
-  background: transparent;
-  box-shadow: none;
-  color: #ddd7e9;
-}
-
-.app-shell .clover-segments .clover-button[aria-pressed=true] {
-  border-color: var(--selection-edge);
-  background: var(--selection-fill);
-  box-shadow: var(--control-shadow);
-  color: #fff1d2;
 }
 
 .app-shell .realm-home .realm-tile.ui-pressable,
@@ -195,20 +134,12 @@
 .app-shell .realm-home .realm-banner::after { content: none; }
 .app-shell .realm-home .realm-tile.realm-bots { border-color: #f5d591a3; }
 .app-shell .realm-home .realm-tile > span { border-color: #f6ebff30; }
-.app-shell .practice-options legend { color: #fbefdc; font: 700 .98rem/1.25 system-ui, sans-serif; }
+.app-shell .practice-options legend { color: #fbefdc; font: 700 .98rem/1.25 var(--font-ui); }
 .app-shell .clover-footer .clover-primary { width: 100%; }
 
-.app-shell .realm-campaign .hero-card,
-.app-shell .realm-campaign .chapter-row,
 .app-shell .story-line {
   border: 1px solid var(--surface-edge);
   background: var(--surface-matte);
-  box-shadow: var(--surface-shadow);
-}
-
-.app-shell .realm-campaign .hero-card[aria-pressed=true] {
-  border-color: var(--selection-edge);
-  background: var(--selection-fill);
   box-shadow: var(--surface-shadow);
 }
 
@@ -233,7 +164,6 @@
 
 .app-shell .clover-replay .timeline { margin: 0; }
 .app-shell .clover-replay .timeline input[type=range] { min-height: 28px; accent-color: var(--focus-ring); }
-.app-shell .replay-history button[aria-current=step] { border-color: var(--selection-edge); background: var(--selection-fill); }
 
 .app-shell .arena-match :is(.arena-hud, .arena-live-tools, .arena-dock) {
   background: var(--glass-solid);
@@ -303,7 +233,6 @@
   background: #241f33;
   cursor: pointer;
   position: relative;
-  transition: background-color .2s ease, border-color .2s ease;
 }
 .feel-setting input[role=switch]::after {
   content: "";
@@ -325,7 +254,6 @@
 .feel-speed legend { padding: 0; font-weight: 700; }
 .feel-speed > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .feel-speed button { min-height: 44px; }
-.feel-speed button[aria-pressed=true] { border-color: #ffe3a3; color: #ffe7b5; box-shadow: inset 0 0 0 1px #ffe3a366; }
 .feel-speed small { color: var(--clover-muted); font-size: .8rem; }
 @media (prefers-reduced-motion: reduce) {
   .feel-setting input[role=switch], .feel-setting input[role=switch]::after { transition: none; }
@@ -375,35 +303,44 @@
 .app-shell .clover-segments {
   box-shadow: inset 2px 3px 6px #07091675, inset -1px -1px #b5afde20;
 }
-.app-shell .clover-button:not(:disabled):active,
-.app-shell .arena-control:not(:disabled):active { box-shadow: inset 2px 3px 6px #090a1c87, inset -1px -1px #e9dfff30; }
-
-/* Navigation, cards of content and floating controls share a solid default material. */
-.app-shell :is(.realm-nav,.realm-header-back.ui-pressable,.realm-story-link.ui-pressable,.realm-banner-action.ui-pressable,
-  .realm-profile.ui-pressable,.clover-page .panel,.realm-campaign .season-panel,.clover-panel,.clover-stats > div,
-  .lobby-player,.realm-campaign .hero-select,.realm-campaign .chapter-map,.arena-match .arena-hud,
-  .arena-match .arena-dock,.arena-match .arena-live-tools,.replay-transport,.arena-dialog,.rules-dialog > .clover-rules),
+/* Scrolling surfaces use an opaque tinted material. */
+.app-shell :is(.clover-page .panel,.realm-campaign .season-panel,.clover-panel,.clover-stats > div,
+  .lobby-player,.realm-campaign .hero-select,.realm-campaign .chapter-map,
+  .arena-match .arena-dock,.arena-match .arena-live-tools,.replay-transport),
 .app-shell .realm-home .realm-tile > .ui-pressable-content {
-  background: var(--glass-solid);
-  border-color: var(--glass-edge);
-  box-shadow: var(--glass-shadow);
+  background: var(--glass-1-highlight), var(--glass-1-fill);
+  border-color: var(--glass-1-edge);
+  box-shadow: var(--glass-1-shadow);
 }
+
+.app-shell :is(.realm-nav, .store-sheet, .realm-header-actions[data-glass]) {
+  --glass-chrome-fill: var(--glass-2-fill);
+  --glass-chrome-blur: var(--glass-2-blur);
+  background: var(--glass-2-highlight), var(--glass-2-solid);
+  border-color: var(--glass-2-edge);
+  box-shadow: var(--glass-2-shadow);
+}
+
+.app-shell .store-sheet { --glass-chrome-fill: var(--glass-2-sheet-fill); }
+
+.app-shell :is(.arena-match .arena-hud, .arena-dialog, .rules-dialog > .clover-rules) {
+  --glass-chrome-fill: var(--glass-3-fill);
+  --glass-chrome-blur: var(--glass-3-blur);
+  background: var(--glass-3-highlight), var(--glass-3-solid);
+  border-color: var(--glass-3-edge);
+  box-shadow: var(--glass-3-shadow);
+}
+
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  @media not (prefers-reduced-transparency: reduce) {
-    .app-shell :is(.realm-nav,.realm-header-back.ui-pressable,.realm-story-link.ui-pressable,.realm-banner-action.ui-pressable,
-      .realm-profile.ui-pressable,.clover-page .panel,.realm-campaign .season-panel,.clover-panel,.clover-stats > div,
-      .lobby-player,.realm-campaign .hero-select,.realm-campaign .chapter-map,.arena-match .arena-hud,
-      .arena-match .arena-dock,.arena-match .arena-live-tools,.replay-transport,.arena-dialog,.rules-dialog > .clover-rules),
-    .app-shell .realm-home .realm-tile > .ui-pressable-content {
-      background: var(--glass-fill);
-      -webkit-backdrop-filter: blur(8px) saturate(130%);
-      backdrop-filter: blur(8px) saturate(130%);
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+    /* Home has a dock and a header capsule. Give the second layer to the dialog when it opens. */
+    .app-shell :is(.realm-nav, .store-sheet, .arena-match .arena-hud, .arena-dialog, .rules-dialog > .clover-rules),
+    .app-shell:not(:has(dialog[open])) .realm-header-actions[data-glass] {
+      background-color: var(--glass-chrome-fill);
+      -webkit-backdrop-filter: blur(var(--glass-chrome-blur));
+      backdrop-filter: blur(var(--glass-chrome-blur));
     }
   }
 }
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .app-shell :is(.realm-nav,.realm-header,.realm-profile,.realm-arrow,.arena-dock,.arena-hud,.arena-live-tools) {
-    -webkit-backdrop-filter: none; backdrop-filter: none;
-  }
-}
+
 @media (forced-colors: active) { .hero-blade-fire { display: none; } }

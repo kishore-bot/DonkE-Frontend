@@ -30,8 +30,8 @@ export function FriendRow({ token, playerId, friend, leader, social }: {
         })}>Head-to-head</button>
         {leader && <button disabled={busy} onClick={() => mutate('/parties/invite/' + key, 'POST', 'Party invite sent')}>Invite to party</button>}
       </>}
-      <button disabled={busy} onClick={() => mutate('/friends/' + key, 'DELETE')}>{status === 'friends' ? 'Remove' : 'Dismiss'}</button>
-      <button disabled={busy} onClick={() => {
+      <button className={status === 'friends' ? 'clover-danger' : 'clover-quiet'} disabled={busy} onClick={() => mutate('/friends/' + key, 'DELETE')}>{status === 'friends' ? 'Remove' : 'Dismiss'}</button>
+      <button className="clover-danger" disabled={busy} onClick={() => {
         if (window.confirm('Block ' + player.display_name + '? This removes the friendship and pending invites.')) mutate('/blocks/' + key);
       }}>Block</button>
     </div>

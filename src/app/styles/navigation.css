@@ -33,7 +33,9 @@ body:has(.app-shell[data-primary-nav]) {
 }
 
 .app-shell[data-primary-nav][data-screen=home] .realm-header {
-  background: linear-gradient(180deg, #131321eb, #13132188 70%, #13132100);
+  background:
+    linear-gradient(180deg, #120f1c9e, transparent 96%),
+    radial-gradient(ellipse 46% 86% at 3% 18%, #120f1cb5, transparent);
   box-shadow: none;
 }
 
@@ -48,10 +50,6 @@ body:has(.app-shell[data-primary-nav]) {
 
 .app-shell[data-primary-nav] .realm-profile.ui-pressable {
   max-width: 57%;
-  color: #f9f5ff;
-  background: linear-gradient(155deg, #64607878, #252536b0 75%), var(--chrome-solid);
-  border-color: var(--chrome-edge);
-  box-shadow: inset 0 1px #fbf6ff26, 0 4px 12px #08070e63;
   padding: 4px 11px 4px 5px;
 }
 
@@ -62,42 +60,28 @@ body:has(.app-shell[data-primary-nav]) {
 }
 
 .realm-nav {
+  --nav-inset: 5px;
+  --nav-gap: 2px;
   position: absolute;
   z-index: 5;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--nav-item-count), minmax(0, 1fr));
   inset: auto var(--dock-gutter) var(--dock-offset);
   width: min(calc(100% - 2 * var(--dock-gutter)), 378px);
   margin-inline: auto;
-  gap: 2px;
-  padding: 3px;
+  gap: var(--nav-gap);
+  padding: var(--nav-inset);
   border: 1px solid var(--chrome-edge);
-  border-radius: 19px;
+  border-radius: 28px;
   background: var(--chrome-solid);
-  box-shadow: inset 0 1px #f3eaff31, inset 0 -1px #07071390, 0 12px 32px #07061180;
-}
-
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .realm-nav {
-    background:
-      radial-gradient(ellipse at 28% 0%, #d8c7f228, transparent 58%),
-      linear-gradient(168deg, #36334bf0, #171724fa 77%);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
-    backdrop-filter: blur(12px) saturate(150%);
-  }
-
-  .app-shell[data-primary-nav] .realm-profile.ui-pressable {
-    background: linear-gradient(155deg, #64607878, #252536b0 75%);
-    -webkit-backdrop-filter: blur(10px) saturate(140%);
-    backdrop-filter: blur(10px) saturate(140%);
-  }
+  box-shadow: var(--glass-2-shadow);
 }
 
 .realm-nav-item.ui-pressable {
   min-height: 44px;
   border: 1px solid transparent;
-  border-radius: 14px;
-  color: #ddd9e8;
+  border-radius: 22px;
+  color: var(--color-text);
   text-align: center;
 }
 
@@ -118,18 +102,38 @@ body:has(.app-shell[data-primary-nav]) {
 }
 
 .realm-nav-item[aria-current=page] {
-  border-color: #dfcaf450;
-  color: #fff1d5;
+  border-color: #ead5ff71;
+  color: #fff5e4;
   background:
-    radial-gradient(ellipse at 30% 0%, #ebd7ff26, transparent 68%),
-    linear-gradient(165deg, #8a7caa36, #443e5a6b 86%);
-  box-shadow: inset 0 1px #fff1fb35, 0 3px 7px #0707125c;
+    radial-gradient(ellipse at 26% 0%, #e3ccff38, transparent 75%),
+    #21172d9e;
+  box-shadow: inset 0 1px #fff1fb58, 0 3px 8px #07071267;
 }
 
 .realm-nav-item[aria-current=page] .clover-icon { opacity: 1; }
 .realm-nav-item:focus-visible, .realm-profile:focus-visible { outline: 2px solid #f4d69c; outline-offset: 2px; }
 @media (hover: hover) {
   .realm-nav-item:not([aria-current]):hover { background: var(--chrome-raised); color: #fff7e9; }
+}
+
+@media (max-width: 719px) and (forced-colors: none) {
+  .realm-nav::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: var(--nav-inset) auto var(--nav-inset) var(--nav-inset);
+    width: calc((100% - 2 * var(--nav-inset) - (var(--nav-item-count) - 1) * var(--nav-gap)) / var(--nav-item-count));
+    border: 1px solid #f5e3ff76;
+    border-radius: 23px;
+    background:
+      radial-gradient(ellipse at 30% 0%, #ddc5ff45, transparent 75%),
+      linear-gradient(180deg, #a996c418, #180e26c7);
+    box-shadow: inset 0 1px #fff4, inset 0 -1px #b393dc38, 0 3px 8px #08041158;
+    transform: translateX(calc(var(--nav-active-index) * (100% + var(--nav-gap))));
+    transition: transform var(--motion-enter) var(--motion-card-spring);
+  }
+  .realm-nav-item.ui-pressable { position: relative; }
+  .realm-nav-item[aria-current=page] { border-color: transparent; background: transparent; box-shadow: none; }
 }
 
 @media (min-width: 720px) {
@@ -139,7 +143,7 @@ body:has(.app-shell[data-primary-nav]) {
     margin-block: 16px;
     border: 1px solid #dedbff1c;
     border-radius: 27px;
-    box-shadow: 0 24px 80px #08070e7a;
+    box-shadow: 0 12px 24px #08070e7a;
     --dock-clearance: 24px;
   }
 
@@ -147,6 +151,11 @@ body:has(.app-shell[data-primary-nav]) {
     display: grid;
     grid-template-columns: clamp(158px, 20vw, 222px) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .app-shell[data-screen=home] > .ui-block {
+    background: linear-gradient(90deg, #120f1c5c, var(--color-world) 44%),
+      var(--clover-cover) left top / clamp(440px, 53vw, 760px) auto no-repeat, var(--color-world);
   }
 
   .app-shell[data-primary-nav] .realm-header,
@@ -189,11 +198,6 @@ body:has(.app-shell[data-primary-nav]) {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .realm-nav, .app-shell[data-primary-nav] .realm-profile.ui-pressable {
-    background: var(--chrome-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
   .app-shell[data-primary-nav][data-screen=home] .realm-header { background: #191926; }
 }
 

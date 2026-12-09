@@ -16,6 +16,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="DonKE">
+  <link rel="preload" href="%BASE_URL%fonts/new-rocker-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="%BASE_URL%fonts/stack-sans-notch-latin-v5.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="%BASE_URL%fonts/faces-v1.css" vite-ignore>
   <!-- The home hero art, fetched alongside the code instead of after it. -->
   <link rel="preload" as="image" href="%BASE_URL%art/clover-home.webp" type="image/webp" fetchpriority="high">
   <!-- The splash is plain HTML and CSS, so it shows on the first frame while the code loads. -->
@@ -24,19 +27,19 @@
     #boot{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;justify-items:center;gap:10px;
       padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
       background:radial-gradient(120% 80% at 50% 34%,#2d2148 0%,#1a1429 52%,#120f1c 100%);
-      font-family:Georgia,'Times New Roman',serif;text-align:center;transition:opacity .38s ease,visibility .38s}
+      font-family:"Stack Sans Notch",system-ui,sans-serif;text-align:center;transition:opacity .38s ease,visibility .38s}
     #boot[data-done=true]{opacity:0;visibility:hidden}
     #boot svg{inline-size:min(34vw,148px);block-size:auto;filter:drop-shadow(0 0 26px #e7b45c55);animation:boot-rise .7s cubic-bezier(.2,.9,.3,1.15) both}
     #boot .ring{transform-origin:50% 50%;animation:boot-spin 9s linear infinite}
-    #boot h1{margin:8px 0 0;font-size:clamp(2rem,10vw,2.9rem);font-weight:800;letter-spacing:.08em;
+    #boot h1{margin:8px 0 0;font:400 clamp(2rem,10vw,2.9rem)/1.1 "New Rocker",Georgia,serif;letter-spacing:.025em;
       background:linear-gradient(180deg,#fff3cf,#e7b45c 70%,#b07a32);-webkit-background-clip:text;background-clip:text;color:transparent;
       animation:boot-fade .6s .12s ease both}
-    #boot p{margin:0;color:#cfc6dc;font:italic .98rem Georgia,serif;letter-spacing:.03em;animation:boot-fade .6s .22s ease both}
+    #boot p{margin:0;color:#cfc6dc;font-size:.98rem;letter-spacing:.02em;animation:boot-fade .6s .22s ease both}
     #boot i{display:block;margin-top:18px;inline-size:120px;block-size:3px;border-radius:3px;overflow:hidden;background:#ffffff14;position:relative}
     #boot i::after{content:"";position:absolute;inset:0;inline-size:40%;border-radius:inherit;background:linear-gradient(90deg,transparent,#e7b45c,transparent);animation:boot-bar 1.15s ease-in-out infinite}
-    #boot .slow{display:none;margin-top:14px;font:400 .9rem system-ui,sans-serif;color:#cfc6dc}
+    #boot .slow{display:none;margin-top:14px;font-size:.9rem;color:#cfc6dc}
     #boot[data-slow=true] .slow{display:grid;gap:10px;justify-items:center}
-    #boot button{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid #e7b45c88;background:#2a2140;color:#ffe3a3;font:600 1rem system-ui,sans-serif}
+    #boot button{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid #e2c8f869;background:linear-gradient(165deg,#453750,#292034 78%);color:#f8f1fc;box-shadow:inset 0 1px #faeaff74;font:inherit;font-weight:700}
     @keyframes boot-rise{from{opacity:0;transform:translateY(10px) scale(.92)}}
     @keyframes boot-fade{from{opacity:0;transform:translateY(6px)}}
     @keyframes boot-spin{to{transform:rotate(360deg)}}

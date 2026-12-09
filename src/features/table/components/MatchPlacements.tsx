@@ -19,9 +19,10 @@ export function MatchPlacements({ view, seats, playerSeat, playerPortrait }: {
       const place = escaped.get(index);
       const own = index === playerSeat;
       const count = view.card_counts[index] ?? 0;
-      const state = seat.forfeited ? 'Forfeited' : place ? 'Escaped' : index === last ? 'Last player' : count + ' cards left';
+      const donkey = index === last && !seat.forfeited && !place;
+      const state = seat.forfeited ? 'Forfeited' : place ? 'Escaped' : donkey ? 'Donkey' : count + ' cards left';
       const relativeSeat = (index - playerSeat + seats.length) % seats.length;
-      return <li key={index} data-place={place} data-state={seat.forfeited ? 'out' : place ? 'escaped' : index === last ? 'out' : 'holding'} data-own={own}>
+      return <li key={index} data-place={place} data-state={seat.forfeited ? 'out' : place ? 'escaped' : donkey ? 'donkey' : 'holding'} data-own={own}>
         <span className="placement-number">{place ?? (index === last ? '−' : '·')}</span>
         {seat.characterId ? <MatchCharacterAvatar id={seat.characterId} />
           : <CloverAvatar name={seat.name} player={own} src={seat.bot ? portraitAsset(seatPortrait(relativeSeat, playerPortrait)) : undefined} />}

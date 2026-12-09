@@ -1,6 +1,7 @@
 // Style sheets load in this order: base, then each feature's own, then the shell overrides.
 import { DailyLoginProvider } from '../features/progress/components/DailyLogin';
 import { PlayerEquipment } from '../features/progress/components/PlayerEquipment';
+import './styles/tokens.css';
 import './styles/base.css';
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react';
 import { browserInvite } from '../features/online/helpers/invite';
@@ -46,6 +47,7 @@ import './styles/portrait.css';
 import './styles/clover.css';
 import './styles/navigation.css';
 import './styles/materials.css';
+import './styles/buttons.css';
 import './styles/polish.css';
 import { styles } from './styles/styles';
 import { loadCampaign, loadProfile, prefetchLikelyScreens } from './prefetch';
@@ -149,7 +151,7 @@ export default function App() {
       } as CSSProperties}>
       <Block style={[styles.safeRoot, !realm && { backgroundColor: theme.bgPrimary }]}>
         {screen !== 'table' && !(screen === 'live_online' && matchActive) && <AppHeader showBack={!isTab(screen)}
-          playerName={session?.player.display_name} onHome={goHome} onProfile={() => setScreen('profile')} />}
+          glassActions={screen === 'home'} playerName={session?.player.display_name} onHome={goHome} onProfile={() => setScreen('profile')} />}
 
         {atTable && <div className="rotate-hint" role="status"><span aria-hidden="true">⟳</span><strong>Turn your phone upright</strong><small>The table is laid out for portrait play.</small></div>}
         {primaryNav && <BottomTabs screen={screen === 'campaign' ? 'home' : screen} onSelect={setScreen} />}

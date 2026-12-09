@@ -36,8 +36,8 @@
 .clover-page.progress-page > .clover-heading h1 {
   margin: 0;
   color: #fff7ec;
-  font: 750 clamp(1.75rem, 6.8cqw, 2.65rem)/1.08 system-ui, sans-serif;
-  letter-spacing: -.04em;
+  font: 400 clamp(1.75rem, 6.8cqw, 2.65rem)/1.12 var(--font-display);
+  letter-spacing: -.012em;
   text-shadow: 0 2px 7px #080711ad;
 }
 
@@ -52,17 +52,7 @@
 }
 
 .progress-page .clover-segments .clover-button {
-  min-height: 44px;
-  border-radius: 12px;
-  color: #d8d2e5;
-  font: 650 .85rem/1.2 system-ui, sans-serif;
-}
-
-.progress-page .clover-segments .clover-button[aria-pressed=true] {
-  border-color: #e5d3ff49;
-  background: linear-gradient(156deg, #514762, #332c42 89%);
-  box-shadow: inset 0 1px #fbf1ff25, 0 3px 7px #070610b8;
-  color: #fff3d5;
+  font: 650 .85rem/1.2 var(--font-ui);
 }
 
 .progress-page .clover-segments .clover-button:focus-visible { outline: 2px solid var(--progress-gold); outline-offset: -3px; }
@@ -85,7 +75,7 @@
   align-items: center;
   gap: 6px;
   color: var(--progress-muted);
-  font: 540 .78rem/1.25 system-ui, sans-serif;
+  font: 540 .78rem/1.25 var(--font-ui);
 }
 
 .progress-page .clover-stats .clover-icon {
@@ -97,7 +87,7 @@
 .progress-page .clover-stats dd {
   margin: 6px 0 0;
   color: #fff1d8;
-  font: 750 clamp(1.25rem, 5.1cqw, 1.85rem)/1.12 system-ui, sans-serif;
+  font: 700 clamp(1.25rem, 5.1cqw, 1.85rem)/1.12 var(--font-ui);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.035em;
   overflow-wrap: anywhere;
@@ -113,7 +103,7 @@
 
 .progress-page .player-feature :is(h2, h3) {
   color: #f6f1fc;
-  font: 700 1.1rem/1.28 system-ui, sans-serif;
+  font: 700 1.1rem/1.28 var(--font-ui);
   letter-spacing: -.02em;
 }
 
@@ -159,7 +149,7 @@
   gap: 5px;
   color: #dad3e6;
   white-space: nowrap;
-  font: 600 .78rem/1.2 system-ui, sans-serif;
+  font: 600 .78rem/1.2 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 
@@ -195,4 +185,40 @@
 .event-track { display: grid; gap: 8px; }
 .event-track progress { width: 100%; height: 10px; accent-color: #edc36d; }
 .event-track summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 650; }
+.season-track-heading { display: flex; align-items: start; justify-content: space-between; gap: var(--space-2); }
+.season-track-heading h2, .season-track-heading p, .season-track-progress { margin: 0; }
+.season-track-heading p { margin-top: var(--space-1); color: var(--color-muted); }
+.season-track-heading > strong { flex: none; color: var(--color-brand); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.season-track-progress { color: var(--color-brand); font-size: .85rem; }
+.season-deadline { display: flex; gap: var(--space-1) var(--space-2); flex-wrap: wrap; align-items: center; color: var(--color-muted); font-size: .82rem; }
+.season-deadline strong { color: var(--color-text); }
+.season-tier-ranges { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block-end: var(--space-1); }
+.season-tier-ranges button { flex: 1; min-width: var(--size-touch); min-height: var(--size-touch); padding: 4px 8px; font-size: .8rem; }
+.season-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.season-tier-grid > li {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--glass-1-edge);
+  border-radius: var(--radius-control);
+  background: var(--glass-1-highlight), var(--glass-1-fill);
+}
+.season-tier-grid > li[data-milestone=true] {
+  border-color: #ffdd9988;
+  background: linear-gradient(155deg, #594133, #2b2439 75%);
+}
+.season-tier-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); color: var(--color-brand); }
+.season-tier-grid small { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.season-tier-grid button { min-width: var(--size-touch); min-height: var(--size-touch); padding: 4px 8px; font-size: .8rem; }
+.season-tier-grid > li[data-state=claimed] button:disabled { --button-text: var(--color-success); }
+@container (min-width: 580px) { .season-tier-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .medal-hero { display: flex; align-items: center; gap: 8px; } .medal-hero .match-character-avatar { width: 40px; height: 40px; }

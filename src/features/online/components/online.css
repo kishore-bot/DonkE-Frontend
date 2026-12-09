@@ -3,9 +3,9 @@
 .online-auth > p { margin: 4px 0; color: var(--clover-muted); }
 .online-auth .google-sign-in { display: grid; justify-content: center; margin: 4px 0; }
 .online-auth > .clover-button { width: 100%; }
-.lobby-mode-classic.clover-button { background: linear-gradient(160deg, #365646, #14282e 78%); border-color: #8ed5a27a; }
-.lobby-mode-ranked.clover-button { background: linear-gradient(160deg, #5d4135, #2a1c33 78%); border-color: #ffc77c9c; }
-.lobby-mode-private.clover-button { background: linear-gradient(160deg, #4b3a66, #21203a 78%); border-color: #b899f499; }
+:where(.lobby-mode-classic):enabled { --button-fill: linear-gradient(165deg, #365646, #1b302f 78%); --button-edge: #8ed5a280; }
+:where(.lobby-mode-ranked):enabled { --button-fill: linear-gradient(165deg, #5d4135, #322236 78%); --button-edge: #ffc77c9c; }
+:where(.lobby-mode-private):enabled { --button-fill: linear-gradient(165deg, #4b3a66, #2a2442 78%); --button-edge: #b899f499; }
 .lobby-modes .clover-button { min-height: 60px; }
 .lobby-player, .online-setup { display: grid; min-width: 0; gap: 10px; }
 .lobby-player { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
@@ -105,7 +105,7 @@
   font: 700 2.25rem/1 Georgia, serif;
   font-variant-numeric: tabular-nums;
 }
-.ready-clock small { margin-inline-start: 2px; font: 700 .97rem system-ui, sans-serif; }
+.ready-clock small { margin-inline-start: 2px; font: 700 .97rem var(--font-ui); }
 .room-roster { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .room-roster li {
   display: grid;
@@ -121,7 +121,7 @@
 .room-roster li strong { overflow-wrap: anywhere; }
 .room-roster li > span:last-of-type { color: var(--clover-muted); font-size: .72rem; }
 .room-roster [data-ready=true] > span:last-of-type { color: var(--clover-green); }
-.room-roster [data-ready=true] .clover-avatar { border-color: #9fe8a3; box-shadow: 0 0 7px #6fba6f6b; }
+.room-roster [data-ready=true] :is(.clover-avatar, .match-character-avatar) { border-color: #9fe8a3; box-shadow: 0 0 7px #6fba6f6b; }
 .room-roster li > button { grid-column: 2 / -1; justify-self: start; }
 
 .arena-match[data-preparing=true] { overflow-y: auto; background: radial-gradient(ellipse at 50% 60%, #213b37, #101123 76%); }

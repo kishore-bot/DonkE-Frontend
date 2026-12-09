@@ -41,7 +41,7 @@ export function TableVoice({ gameId, token }: { gameId: string; token: string })
           <ExpressivePressable className="arena-control" feedback="tap" onPress={() => setOpen(false)}>Close</ExpressivePressable>
         </header>
         <VoiceChat voice={voice} hint="Talk with the other players at this table." actions={member => <>
-          <button disabled={busy} onClick={() => {
+          <button className="clover-danger" disabled={busy} onClick={() => {
             if (window.confirm('Block ' + member.name + '? You will no longer hear or read each other.')) void run(async () => {
               await socialCommand(token, '/blocks/' + encodeURIComponent(member.id), 'POST');
               setNotice('Blocked ' + member.name + '.');

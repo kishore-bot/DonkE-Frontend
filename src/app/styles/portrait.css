@@ -1,5 +1,5 @@
 /* Portrait defaults for game screens. Primary navigation adapts in navigation.css. */
-:root, body, body:has(.realm-shell) { background: #000; }
+:root, body, body:has(.realm-shell) { background: var(--color-world); }
 .app-shell, .app-shell.realm-shell, .app-shell.arena-shell {
   width: min(100%, 56.25dvh);
   height: 100dvh;
@@ -15,14 +15,9 @@
   padding: calc(10px + env(safe-area-inset-top)) 5cqw 7px;
 }
 .realm-brand { font-size: clamp(1.3rem, 5.9cqw, 2rem); text-shadow: 0 2px 5px #000; }
-.realm-brand > span {
+.realm-brand > .clover-icon {
   color: #ffe49f;
   text-shadow: 0 0 12px #f9b53d, 0 0 3px #000;
-}
-.realm-profile.ui-pressable {
-  border-color: #f2ce8cab;
-  background: linear-gradient(135deg, #354758b5, #111926d9);
-  box-shadow: inset 0 1px #ffebbf70, inset 0 -2px #0a0c1b9c, 0 3px 18px #04040e80;
 }
 .realm-profile-glyph { object-fit: cover; object-position: center 23%; border-color: #ffdc94; }
 
@@ -57,8 +52,8 @@
 .realm-hero-copy { padding: 64px 2.3cqw 0; }
 .realm-hero h1 {
   margin: 4px 0 0;
-  font: 700 clamp(1.92rem, 8.6cqw, 3.25rem)/.96 Georgia, serif;
-  letter-spacing: -.047em;
+  font: 400 clamp(1.92rem, 8.6cqw, 3.25rem)/1.04 var(--font-display);
+  letter-spacing: -.018em;
   text-wrap: initial;
   color: #fff8eb;
   text-shadow: 0 2px 2px #000, 0 3px 12px #000;
@@ -69,7 +64,6 @@
   color: #ffdc86;
   font-size: .50em;
   font-style: normal;
-  font-weight: 700;
   letter-spacing: .005em;
 }
 .realm-home .realm-hero-copy > p:not(.realm-eyebrow) {
@@ -85,11 +79,6 @@
 .realm-story-link.ui-pressable {
   min-height: 44px;
   padding: 4px 11px;
-  border: 1px solid #f4c973bf;
-  border-radius: 999px;
-  background: linear-gradient(155deg, #6b4a35cf, #211827e6 68%);
-  color: #ffe7ae;
-  box-shadow: inset 0 1px #fff1b970, 0 0 14px #ec973f60;
   font-size: clamp(.68rem, 3.2cqw, 1rem);
   font-weight: 800;
 }
@@ -209,7 +198,7 @@
   border-radius: inherit;
   pointer-events: none;
 }
-.realm-home .realm-banner h2 { margin: 2px 0; font: 700 clamp(1.1rem, 5.4cqw, 2rem)/.94 Georgia, serif; letter-spacing: -.028em; }
+.realm-home .realm-banner h2 { margin: 2px 0; font: 400 clamp(1.1rem, 5.4cqw, 2rem)/1 var(--font-display); letter-spacing: -.012em; }
 .realm-home .realm-banner p { max-width: 46cqw; font-size: clamp(.61rem, 2.65cqw, .88rem); line-height: 1.15; }
 .realm-home .realm-banner .realm-eyebrow { margin: 0; color: #ffdc88; font-size: clamp(.56rem, 2.4cqw, .78rem); letter-spacing: .08em; }
 .realm-banner-action.ui-pressable {
@@ -217,11 +206,7 @@
   place-items: center;
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid #f6cd9e;
-  border-radius: 50%;
-  color: #ffe8c8;
-  background: linear-gradient(135deg, #826381a6, #3f254deb);
-  box-shadow: inset 0 1px #fef0d77c, 0 0 9px #aa69e06b;
+  padding: 0;
   font-size: 1.6rem;
 }
 /* Match art spans the same phone canvas, with live controls layered above it. */
@@ -242,7 +227,7 @@
 .arena-hall-title {
   display: block;
   color: #fff9df;
-  font: italic 700 clamp(1.16rem, 6.1cqw, 2.35rem)/1 Georgia, serif;
+  font: 400 clamp(1.16rem, 6.1cqw, 2.35rem)/1.07 var(--font-display);
   text-shadow: 0 2px 2px #080910, 0 0 8px #ffbf6694;
 }
 .arena-kicker { letter-spacing: .05em; font-size: clamp(.53rem, 2.28cqw, .76rem); }
@@ -265,12 +250,7 @@
 .arena-hud .arena-tools { flex-wrap: nowrap; }
 .arena-live-tools { background: #0d172c8c; border-color: #f6c67c5e; }
 .arena-control, .hand-arrange button, .arrange-toggle {
-  border-color: #dfd6c1a1;
-  border-radius: 999px;
   padding-inline: clamp(6px, 2.45cqw, 14px);
-  background: linear-gradient(155deg, #5b657ebf, #171d2aef 71%);
-  box-shadow: inset 0 1px 2px #ffffff74, inset 0 -3px 7px #080a1499, 0 3px 9px #03030d85;
-  color: #fff7eb;
 }
 .arena-seats { gap: 5px; }
 .arena-seats li { max-width: none; }
@@ -310,21 +290,8 @@
   background: linear-gradient(0deg, #0a1616f0, #12251d86 62%, transparent);
   box-shadow: none;
 }
-.arena-identity summary {
-  background: linear-gradient(145deg, #2d3b45ec, #0d1923f2 70%);
-  border-color: #fdd889a6;
-}
-.arena-identity[data-active=true] summary { color: #fff3bd; background: #25382bf2; border-color: #ffe090; box-shadow: inset 0 0 9px #ffb54966, 0 0 9px #ffc86482; }
+.arena-identity[data-active=true] summary { --button-edge: var(--button-gold-edge); }
 .arena-identity summary img { object-position: center 24%; }
-.arena-play {
-  border-color: #ffeb98;
-  border-radius: 999px;
-  background: radial-gradient(ellipse at 50% 10%, #4c6833, #173224 58%, #142419);
-  color: #fff6d4;
-  text-shadow: 0 1px 2px #231301;
-  box-shadow: inset 0 0 13px #ffe78eaf, inset 0 0 4px #ffba4fa6, 0 0 14px #ffcf71;
-}
-.arena-play:disabled { background: #283730eb; }
 @container (max-width: 340px) {
   .realm-home .realm-hero { min-height: clamp(245px, 35dvh, 410px); }
   .arena-hud .arena-tools { flex-wrap: wrap; justify-content: flex-end; }
@@ -332,5 +299,5 @@
   .realm-home .realm-featured .realm-tile > span { grid-template-columns: minmax(0,1fr) auto; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .realm-profile, .arena-hud, .arena-live-tools, .arena-dock { background: #17202a; }
+  .arena-hud, .arena-live-tools, .arena-dock { background: #17202a; }
 }

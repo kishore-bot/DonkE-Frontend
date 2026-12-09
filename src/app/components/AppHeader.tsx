@@ -14,17 +14,17 @@ const Glyph = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="tr
   <path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 </svg>;
 
-export function AppHeader({ showBack, playerName, onHome, onProfile }: {
-  showBack: boolean; playerName?: string; onHome: () => void; onProfile: () => void;
+export function AppHeader({ showBack, glassActions, playerName, onHome, onProfile }: {
+  showBack: boolean; glassActions: boolean; playerName?: string; onHome: () => void; onProfile: () => void;
 }) {
   const frame = usePlayerFrame();
   const shell = useAppShell();
   return <header className="realm-header" data-player-frame={frame}>
     <div className="realm-brand-group">
       {showBack && <ExpressivePressable className="realm-header-back" label="Home" feedback="tap" onPress={onHome}>‹</ExpressivePressable>}
-      <span className="realm-brand"><CloverIcon name="spade" /> DonKE</span>
+      <span className="realm-brand"><CloverIcon name="spade" /><span className="realm-wordmark">DonKE</span></span>
     </div>
-    <div className="realm-header-actions">
+    <div className="realm-header-actions" data-glass={glassActions || undefined}>
       {shell.canInstall && <ExpressivePressable className="realm-app-action" label="Install the DonKE app" feedback="tap" onPress={() => void install()}>
         <Glyph d={glyph.install} /><span>Install</span>
       </ExpressivePressable>}

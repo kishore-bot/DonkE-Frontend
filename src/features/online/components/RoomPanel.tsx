@@ -2,6 +2,7 @@ import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import type { Session } from '../../auth/types';
+import { MatchCharacterAvatar } from '../../table/components/MatchCharacterAvatar';
 import { roomChatPath } from '../api/chat';
 import { invite, inviteFriend, kick, leaveRoom, ready } from '../api/rooms';
 import { roomInviteUrl } from '../helpers/invite';
@@ -45,11 +46,12 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
       {deadline && locked && <small>Hand preparation begins at zero.</small>}
     </div>
     <ul className="room-roster" aria-label="Seats">{room.seats.map((seat, index) => <li key={seat.player_id ?? index} data-ready={seat.ready || seat.bot}>
-      <CloverAvatar name={seat.display_name} player={seat.player_id === session.player.id} />
+      {seat.character_id ? <MatchCharacterAvatar id={seat.character_id} />
+        : <CloverAvatar name={seat.display_name} player={seat.player_id === session.player.id} />}
       <strong>{seat.player_id === session.player.id ? 'You' : seat.display_name}</strong>
       <span>{seat.bot ? 'Bot' : seat.ready ? 'Ready' : 'Waiting'}</span>
       {!room.mode && room.status === 'waiting' && room.host_id === session.player.id && seat.player_id && seat.player_id !== session.player.id &&
-        <button disabled={busy} onClick={() => void act(async () => {
+        <button className="clover-danger" disabled={busy} onClick={() => void act(async () => {
           setRoom(await kick(token, room.id, seat.player_id!));
         })}>Remove {seat.display_name}</button>}
     </li>)}</ul>
@@ -78,7 +80,7 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
     </>}
     <button className="clover-button" aria-expanded={chatOpen} onClick={() => setChatOpen(open => !open)}><CloverIcon name="chat" />{chatOpen ? 'Hide room chat' : 'Open room chat'}</button>
     {chatOpen && <ChatPanel key={room.id} path={roomChatPath(room.id)} title="Room chat" token={token} playerId={session.player.id} />}
-    {!playing && <button className="clover-button clover-quiet" disabled={busy || locked || acceptanceClosed} onClick={() => void act(async () => {
+    {!playing && <button className="clover-button clover-danger" disabled={busy || locked || acceptanceClosed} onClick={() => void act(async () => {
       await leaveRoom(token, room.id);
       setRoom(undefined);
       setShare('');

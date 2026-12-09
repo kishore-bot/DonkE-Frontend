@@ -3,9 +3,8 @@
   width: min(100%, 1060px);
   --realm-gold: #f6d392;
   --realm-muted: #e0cdbb;
-  --realm-display: Georgia, 'Times New Roman', serif;
 }
-.app-shell { --realm-gold: #f6d392; --realm-display: Georgia, 'Times New Roman', serif; }
+.app-shell { --realm-gold: #f6d392; --realm-display: var(--font-display); }
 body:has(.realm-shell) {
   background: radial-gradient(ellipse at 65% 10%, #381d42, transparent 52%), #0e0b14;
 }
@@ -28,20 +27,35 @@ body:has(.realm-shell) {
   gap: 8px;
   align-items: center;
   color: #fff7eb;
-  font: 700 clamp(1.35rem, 3vw, 1.85rem)/1 var(--realm-display);
+  font: 400 clamp(1.35rem, 3vw, 1.85rem)/1 var(--realm-display);
   white-space: nowrap;
 }
-.realm-brand > span { color: var(--realm-gold); font-size: 1.3em; text-shadow: 0 0 14px #eeb96977; }
-.realm-header-back.ui-pressable { padding: 0 8px; color: #eedbbf; white-space: nowrap; font-size: .82rem; }
+.realm-brand > .clover-icon { color: var(--realm-gold); font-size: 1.3em; text-shadow: 0 0 14px #eeb96977; }
+@supports (background-clip: text) {
+  .realm-wordmark {
+    background: linear-gradient(110deg, #fff2d7, #f5bf71 56%, #dcb7ff);
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+  }
+}
+@media (forced-colors: active) {
+  .realm-wordmark { background: none; color: CanvasText; }
+}
+.realm-header-back.ui-pressable {
+  display: grid;
+  place-items: center;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  padding: 0 8px;
+  white-space: nowrap;
+  font-size: .82rem;
+}
 .realm-profile.ui-pressable {
   min-width: 0;
+  min-height: var(--size-touch);
   max-width: 47%;
   padding: 4px 12px 4px 4px;
-  border: 1px solid #e8bd824c;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #7e4c4e65, #2e253f8c);
-  box-shadow: inset 0 1px #ffffff20, 0 4px 12px #09060b80;
-  backdrop-filter: blur(10px) saturate(145%);
 }
 .realm-profile > span { flex-direction: row; align-items: center; gap: 8px; font-size: .8rem; font-weight: 750; }
 .realm-profile > span > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -73,7 +87,7 @@ body:has(.realm-shell) {
   border: 1px solid #d9a27658;
   border-radius: 25px;
   background: #1e102a;
-  box-shadow: 0 10px 34px #0b080f7f, inset 1px 1px #fff4c41a;
+  box-shadow: 0 10px 24px #0b080f7f, inset 1px 1px #fff4c41a;
 }
 .realm-hero::before, .realm-hero::after {
   content: '';
@@ -101,12 +115,12 @@ body:has(.realm-shell) {
 .realm-hero h1, .realm-campaign h1, .realm-banner h2 {
   margin: 0 0 12px;
   color: #fff4e4;
-  font: 700 clamp(3.1rem, 7.1vw, 6rem)/.88 var(--realm-display);
-  letter-spacing: -.065em;
+  font: 400 clamp(3.1rem, 7.1vw, 6rem)/1.02 var(--realm-display);
+  letter-spacing: -.02em;
   text-wrap: balance;
   text-shadow: 0 5px 18px #0e0715a1;
 }
-.realm-hero h1 em { color: var(--realm-gold); font-size: .82em; font-weight: 500; }
+.realm-hero h1 em { color: var(--realm-gold); font: 650 .82em/1.15 var(--font-ui); }
 .realm-hero-copy > p:not(.realm-eyebrow) {
   color: #f3e2d3;
   max-width: 33ch;
@@ -173,7 +187,6 @@ body:has(.realm-shell) {
   border: 1px solid #ffffff40;
   border-radius: 50%;
   background: #cfa7bb2b;
-  backdrop-filter: blur(10px);
   font-size: 1.24rem;
 }
 .realm-banner {
@@ -209,7 +222,7 @@ body:has(.realm-shell) {
   background: linear-gradient(135deg, #34243e, #211828);
   box-shadow: inset 0 1px #ffd89d29;
 }
-.realm-campaign .season-panel h2 { font: 700 clamp(1.55rem, 3.2vw, 2.25rem)/1.09 var(--realm-display); }
+.realm-campaign .season-panel h2 { font: 400 clamp(1.55rem, 3.2vw, 2.25rem)/1.09 var(--realm-display); }
 .realm-campaign .season-cast button {
   background: linear-gradient(145deg, #57374b, #2c233e);
   border-color: #bb8b749f;
@@ -222,7 +235,7 @@ body:has(.realm-shell) {
   border-color: #ffd694;
 }
 @media (hover:hover) {
-  .realm-tile:hover, .realm-profile:hover { filter: brightness(1.13); }
+  .realm-tile:hover { filter: brightness(1.13); }
 }
 @media (max-width: 630px) {
   .realm-hero { margin-top: 7px; min-height: clamp(365px, 51svh, 450px); }
@@ -240,9 +253,6 @@ body:has(.realm-shell) {
   .realm-arrow { width: 24px; }
   .realm-banner { align-items: start; flex-direction: column; }
   .realm-banner::before { opacity: .66; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .realm-profile { background: #291d32; backdrop-filter: none; }
 }
 @media (forced-colors: active) {
   .realm-hero::after { background: Canvas; opacity: .83; }
