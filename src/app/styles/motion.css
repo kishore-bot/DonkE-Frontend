@@ -64,39 +64,46 @@
 }
 
 /*
- * Screen changes: M3 shared axis X. Going deeper slides in from the right,
- * going back from the left (useScreen sets data-nav on <html>).
+ * Screen changes: M3 shared axis X, drawn by the arriving screen alone. A
+ * screen's scroll region is new each time the screen opens, so its entrance
+ * runs on mount with no snapshot of the old page (a full-page view transition
+ * cost 50-150 ms frames on phones). Going deeper slides in from the right,
+ * going back from the left (useScreen sets data-nav on <html>). Its sections
+ * then follow one another, as Apple staggers related content.
  */
-::view-transition-old(root) {
-  animation: var(--md-spring-fast-effects-duration) var(--md-exit-easing) both axis-out;
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell > .ui-scroll > .ui-scroll-content {
+    animation: axis-in var(--md-spring-default-spatial-duration) var(--md-spring-default-spatial) backwards;
+  }
+  :where(.app-shell > .ui-scroll > .ui-scroll-content > :is(main, section) > *) {
+    animation: rise-in var(--md-spring-default-spatial-duration) var(--md-spring-default-spatial) backwards;
+    animation-delay: calc(var(--rise-index, 6) * var(--md-stagger));
+  }
+  :where(.app-shell > .ui-scroll > .ui-scroll-content > :is(main, section) > :nth-child(1)) { --rise-index: 0; }
+  :where(.app-shell > .ui-scroll > .ui-scroll-content > :is(main, section) > :nth-child(2)) { --rise-index: 1; }
+  :where(.app-shell > .ui-scroll > .ui-scroll-content > :is(main, section) > :nth-child(3)) { --rise-index: 2; }
+  :where(.app-shell > .ui-scroll > .ui-scroll-content > :is(main, section) > :nth-child(4)) { --rise-index: 3; }
+  :where(.app-shell > .ui-scroll > .ui-scroll-content > :is(main, section) > :nth-child(5)) { --rise-index: 4; }
+  :where(.app-shell > .ui-scroll > .ui-scroll-content > :is(main, section) > :nth-child(6)) { --rise-index: 5; }
 }
-::view-transition-new(root) {
-  animation: var(--md-spring-default-spatial-duration) var(--md-spring-default-spatial) both axis-in;
-}
-@keyframes axis-out { to { opacity: 0; transform: translateX(calc(var(--axis-direction, 1) * -24px)); } }
 @keyframes axis-in { from { opacity: 0; transform: translateX(calc(var(--axis-direction, 1) * 24px)); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
 :root[data-nav=back] { --axis-direction: -1; }
 :root[data-nav=none] { --axis-direction: 0; }
 
-/* Store item to purchase sheet: one container transform, named only while it runs. */
-::view-transition-group(store-pick) {
-  animation-duration: var(--md-spring-default-spatial-duration);
-  animation-timing-function: var(--md-spring-default-spatial);
-}
-
 /* Lists arrive one row after another, 40 ms apart, capped at the eighth row. */
 @media (prefers-reduced-motion: no-preference) {
-  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li {
+  :is(.store-grid, .season-star-lane, .room-roster, .store-character-grid) > li {
     animation: list-in var(--md-spring-default-spatial-duration) var(--md-spring-default-spatial) both;
     animation-delay: calc(min(var(--list-index, 8), 8) * 40ms);
   }
-  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(1) { --list-index: 0; }
-  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(2) { --list-index: 1; }
-  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(3) { --list-index: 2; }
-  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(4) { --list-index: 3; }
-  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(5) { --list-index: 4; }
-  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(6) { --list-index: 5; }
-  :is(.store-grid, .season-tier-grid, .room-roster, .store-character-grid) > li:nth-child(7) { --list-index: 6; }
+  :is(.store-grid, .season-star-lane, .room-roster, .store-character-grid) > li:nth-child(1) { --list-index: 0; }
+  :is(.store-grid, .season-star-lane, .room-roster, .store-character-grid) > li:nth-child(2) { --list-index: 1; }
+  :is(.store-grid, .season-star-lane, .room-roster, .store-character-grid) > li:nth-child(3) { --list-index: 2; }
+  :is(.store-grid, .season-star-lane, .room-roster, .store-character-grid) > li:nth-child(4) { --list-index: 3; }
+  :is(.store-grid, .season-star-lane, .room-roster, .store-character-grid) > li:nth-child(5) { --list-index: 4; }
+  :is(.store-grid, .season-star-lane, .room-roster, .store-character-grid) > li:nth-child(6) { --list-index: 5; }
+  :is(.store-grid, .season-star-lane, .room-roster, .store-character-grid) > li:nth-child(7) { --list-index: 6; }
 }
 @keyframes list-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 
@@ -115,7 +122,3 @@
   .realm-nav[data-compact=true] .realm-nav-label { opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(store-pick) { animation: none; }
-}
-.store-sheet[open] { view-transition-name: store-pick; }

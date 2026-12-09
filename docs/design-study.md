@@ -19,14 +19,16 @@ M3 Expressive replaces fixed easing curves with **springs**, described by stiffn
 
 Each family has three speeds. **Fast** is for small components such as buttons and switches. **Default** is for medium surfaces such as sheets and cards. **Slow** is for full-screen changes.
 
-**How we implement it.** CSS cannot run a spring directly, so `src/app/styles/tokens.css` samples each spring into a `linear()` easing. Each easing is paired with its settle time:
+**How we implement it, with Apple's timing.** CSS cannot run a spring directly, so `src/app/styles/tokens.css` samples each spring into a `linear()` easing. The springs use Apple's two-number model from the WWDC23 session [Animate with springs](https://developer.apple.com/videos/play/wwdc2023/10158/): a perceived **duration** and a **bounce**, where stiffness = (2π / duration)² and the damping ratio is 1 − bounce. Apple's defaults sit around half a second, and its `.snappy` preset adds a small bounce. The first round used M3's faster springs (350–570 ms with more overshoot); on a phone they read as abrupt, so December 2026 moved to Apple's slower, calmer settle:
 
-| Token | Stiffness / damping | Settles in |
+| Token | Duration / bounce | Settles in |
 | --- | --- | --- |
-| `--md-spring-fast-spatial` | 800 / 0.6 | 350 ms |
-| `--md-spring-default-spatial` | 380 / 0.8 | 410 ms |
-| `--md-spring-slow-spatial` | 200 / 0.8 | 570 ms |
-| `--md-spring-*-effects` | 3800, 1600, 800 / 1.0 | 140, 210, 300 ms |
+| `--md-spring-fast-spatial` (presses, small parts) | 0.35 s / 0.15 | 400 ms |
+| `--md-spring-default-spatial` (screens, sheets, cards) | 0.5 s / 0.15 | 570 ms |
+| `--md-spring-slow-spatial` (celebrations: the daily reward) | 0.65 s / 0.25 | 760 ms |
+| `--md-spring-*-effects` (opacity, colour) | 0.25, 0.35, 0.5 s / 0 | 300, 430, 610 ms |
+
+**Delay, as Apple staggers content.** Parts of a screen that arrive together follow one another by `--md-stagger` (45 ms): the sections of a newly opened screen, the rows of a list, and the coin, amount, balance and button of the daily reward popup.
 
 An exit never overshoots and is faster than the entrance (`--md-exit-easing`). Reduced motion sets every `*-duration` token to 0 ms, so each change lands at once.
 
@@ -36,8 +38,8 @@ M3 Expressive uses a 35-shape library, and components change shape as their stat
 
 ### 1.3 Transitions with a direction
 
-- **Shared axis X:** moving between screens slides along the horizontal axis. Going deeper (into a task, or a tab further right) slides in from the right; going back slides in from the left. `navDirection()` in `src/app/hooks/useScreen.ts` picks the direction and writes `data-nav` on `<html>` for the view transition.
-- **Container transform:** a tapped element grows into the surface it opens. A store item card turns into its purchase sheet through a shared `view-transition-name` (`store-pick`).
+- **Shared axis X:** moving between screens slides along the horizontal axis. Going deeper (into a task, or a tab further right) slides in from the right; going back slides in from the left. `navDirection()` in `src/app/hooks/useScreen.ts` picks the direction and writes `data-nav` on `<html>`; the arriving screen's own CSS entrance reads it (no view transition, which was too costly on phones).
+- **Sheets and popups rise on springs:** the store purchase sheet rises from the bottom and the daily reward popup springs in with its parts staggered, both through `@starting-style`. A container transform (a view transition from the tapped card) was tried and removed: its full-page snapshot was too costly on phones.
 - **Stagger:** rows of a list arrive one after another, 40 ms apart, capped at the eighth row so long lists don't wait.
 
 Source: [M3 motion](https://m3.material.io/styles/motion).
@@ -75,7 +77,7 @@ Two fixes in this round came from these rules:
 
 | Layer | Version in use | What we use from it |
 | --- | --- | --- |
-| React | 19.3 (lockfile) | `useEffectEvent` for socket callbacks, `useSyncExternalStore` for the app shell, `flushSync` inside view transitions. `<Activity>` is a candidate for the kept-alive lobby. |
+| React | 19.3 (lockfile) | `useEffectEvent` for socket callbacks, `useSyncExternalStore` for the app shell, `flushSync` where a dialog must open in the same frame. `<Activity>` is a candidate for the kept-alive lobby. |
 | TypeScript | 7 (native compiler) | Faster `tsc -b`. Strict settings stay on. |
 | Vite | 8 (Rolldown) | Code splitting per screen. The three.js chunk is still above 500 kB and is a candidate for a further split. |
 | Python | 3.14 | `asyncio.to_thread` for CPU work. Free-threading is not enabled. |

@@ -72,7 +72,7 @@ const routes: Route[] = [
   [/\/share$/, { code: 'abc' }],
   [/\/attempts\/\w+\/coach/, { answer: 'Because it was safe.', citation: 'strike', evidence: null }],
   [/^POST \/coach\/ask$/, { answer: 'A Strike sends the pile.', citation: 'strike' }],
-  [/^POST \/store\/daily-login$/, { reward_coins: 10, credited: true, balance: 100,
+  [/^POST \/store\/daily-login$/, { reward_coins: 10, credited: false, balance: 100,
     server_time: '2026-12-07T12:00:00Z', resets_at: '2026-12-08T00:00:00Z' }],
   [/^GET \/store\/wallet$/, { coins: 100 }],
   [/^GET \/store\/catalog$/, [{ sku: 'back', label: 'Card back', slot: 'card_back', price: 60, owned: false, equipped: false, available: true }]],

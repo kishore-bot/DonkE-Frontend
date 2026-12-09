@@ -7,10 +7,11 @@ import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
 import { ManaAtmosphere } from '../../shared/ui/ManaAtmosphere';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
 
-import { useSceneVisibility } from '../../shared/scene/useSceneVisibility';
+import { useSceneVisibility, useSettled } from '../../shared/scene/useSceneVisibility';
 import { SceneBoundary } from '../../shared/scene/SceneBoundary';
 
 import { lightNetwork } from '../../shared/helpers/network';
+import { richGraphics } from '../../shared/helpers/device';
 
 const SwordBackdrop = lazy(() => import('../../features/home/components/SwordBackdrop'));
 
@@ -32,6 +33,7 @@ export function HomeScreen({ notice, seats, session, onSetup, onReplay, onCampai
   onShowRules: () => void; onOpenLobby: () => void;
 }) {
   const { target, visible } = useSceneVisibility();
+  const settled = useSettled();
   return <ScrollRegion>
     <main className="realm-home" style={{
       '--realm-cover': 'url(' + asset('/art/clover-home.webp') + ')',
@@ -44,7 +46,7 @@ export function HomeScreen({ notice, seats, session, onSetup, onReplay, onCampai
     } as CSSProperties}>
       <section className="realm-hero" aria-labelledby="realm-title">
         <div ref={target} className="hero-blade-fire" aria-hidden="true">
-          {visible && !lightNetwork() && <SceneBoundary fallback={null}><Suspense fallback={null}><SwordBackdrop /></Suspense></SceneBoundary>}
+          {visible && settled && !lightNetwork() && richGraphics() && <SceneBoundary fallback={null}><Suspense fallback={null}><SwordBackdrop /></Suspense></SceneBoundary>}
         </div>
         <ManaAtmosphere character="yuno" />
         <div className="realm-hero-copy">
@@ -56,7 +58,7 @@ export function HomeScreen({ notice, seats, session, onSetup, onReplay, onCampai
         </div>
       </section>
 
-      <DailyLoginStatus />
+      <DailyLoginStatus failuresOnly />
       {notice && <p className="realm-notice" role="status">{notice}</p>}
 
       <section className="realm-actions" aria-label="Play DonKE">

@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { flushSync } from 'react-dom';
 import { asset } from '../../../shared/helpers/asset';
 import { useApiAction } from '../../../shared/hooks/useApiAction';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
@@ -7,13 +6,14 @@ import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { characterArt, MatchCharacterAvatar } from '../../table/components/MatchCharacterAvatar';
 import { TableReaction } from '../../table/components/TableReaction';
 import { updateItem } from '../api/progress';
-import { dailyOffers, shopCategories, shopCharacter, shopCharacters, shopSlot, type ShopCategory } from '../helpers/store';
+import { dailyOffers, shopCategories, shopCharacter, shopCharacters, shopSlot, untilRotation, type ShopCategory } from '../helpers/store';
 import type { Item, Season } from '../types';
 import './store.css';
 
 const coinsText = new Intl.NumberFormat().format;
 const coinLabel = (coins: number) => coinsText(coins) + ' coins';
 const emptyCatalog: Item[] = [];
+const DAY = 86_400_000;
 
 function ItemArt({ item }: { item: Item }) {
   const [, icon] = shopSlot(item.slot);
@@ -26,7 +26,7 @@ function ItemArt({ item }: { item: Item }) {
 
 function StoreItem({ item, coins, busy, storyEmotes, seasonKnown, onBuy, onEquip, onCampaign }: {
   item: Item; coins?: number; busy: boolean; storyEmotes: boolean; seasonKnown: boolean;
-  onBuy: (card: HTMLElement | null) => void; onEquip: () => void; onCampaign: () => void;
+  onBuy: () => void; onEquip: () => void; onCampaign: () => void;
 }) {
   const [preview, setPreview] = useState(0);
   const previewButton = useRef<HTMLButtonElement>(null);
@@ -37,23 +37,22 @@ function StoreItem({ item, coins, busy, storyEmotes, seasonKnown, onBuy, onEquip
   const status = item.equipped ? 'Equipped' : item.owned ? 'Owned'
     : !item.available ? (item.festival ? 'Returns for ' + item.festival : 'Unavailable')
     : shortfall ? 'Need ' + coinsText(shortfall) + ' more coins' : undefined;
-  return <li className="store-item">
+  return <li className="store-item" data-slot={item.slot} data-owned={item.owned}>
+    <span className="store-item-tag">{slot}</span>
     <ItemArt item={item} />
     <div className="store-item-copy">
-      <p className="store-item-slot">{slot}</p>
       <strong>{item.label}</strong>
-      {!item.owned && <span className="store-item-price"><CloverIcon name="coin" />{coinLabel(item.price)}</span>}
       {status && <small data-owned={item.owned}>{status}</small>}
     </div>
     <div className="store-item-controls">
-      {item.slot === 'emote' && <button ref={previewButton} type="button" aria-label={'Preview ' + item.label} aria-expanded={preview > 0}
-        onClick={() => setPreview(value => value + 1)}>Preview</button>}
+      {item.slot === 'emote' && <button ref={previewButton} type="button" className="store-preview-button" aria-label={'Preview ' + item.label}
+        aria-expanded={preview > 0} onClick={() => setPreview(value => value + 1)}><CloverIcon name="emote" /></button>}
       {!item.equipped && (storyEquip
         ? <button type="button" onClick={onCampaign}>Story loadout</button>
         : item.owned
           ? <button type="button" disabled={busy || (item.slot === 'emote' && !seasonKnown)} onClick={onEquip}>Equip</button>
-          : item.available && <button type="button" className="primary" aria-label={'Buy ' + item.label}
-            disabled={busy || shortfall !== 0} onClick={event => onBuy(event.currentTarget.closest('li'))}>Buy</button>)}
+          : item.available && <button type="button" className="store-price" aria-label={'Buy ' + item.label}
+            disabled={busy || shortfall !== 0} onClick={onBuy}><CloverIcon name="coin" />{coinsText(item.price)}</button>)}
     </div>
     {preview > 0 && <div className="store-preview" aria-label="Table reaction preview">
       <TableReaction key={preview} sku={item.sku} label={item.label} player="You"
@@ -71,7 +70,6 @@ function PurchaseSheet({ token, item, coins, onDismiss, onPurchase }: {
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { run, busy, error } = useApiAction();
-  // Opened during the commit, so a container transform captures the open sheet.
   useLayoutEffect(() => {
     const node = dialog.current!;
     if (!node.open) node.showModal();
@@ -96,8 +94,9 @@ function PurchaseSheet({ token, item, coins, onDismiss, onPurchase }: {
 
   return <dialog ref={dialog} className="store-sheet" aria-label={'Buy ' + item.label}
     onCancel={event => { event.preventDefault(); if (!busy) dismiss(); }}>
+    <span className="store-sheet-grabber" aria-hidden="true" />
     <header className="store-sheet-title"><ItemArt item={item} /><div>
-      <h2>Buy {item.label}?</h2><p>{shopSlot(item.slot)[0]}</p>
+      <p>{shopSlot(item.slot)[0]}</p><h2>Buy {item.label}?</h2>
     </div></header>
     <dl className="store-sheet-price">
       <div><dt>Price</dt><dd>{coinLabel(item.price)}</dd></div>
@@ -114,6 +113,16 @@ function PurchaseSheet({ token, item, coins, onDismiss, onPurchase }: {
   </dialog>;
 }
 
+/** "New deals in 5h 12m", refreshed each minute. */
+function RotationCountdown({ rotation }: { rotation: number }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return <small className="store-refresh"><CloverIcon name="clock" />New deals in {untilRotation(Math.max(now, rotation))}</small>;
+}
+
 export function Store({ token, coins, catalog: inventory, season, onCampaign, onRewards, reload }: {
   token: string; coins?: number; catalog?: Item[]; season?: Season | null;
   onCampaign: () => void; onRewards: () => void; reload: () => void;
@@ -126,33 +135,22 @@ export function Store({ token, coins, catalog: inventory, season, onCampaign, on
   const [rotationTime, setRotationTime] = useState(Date.now);
   const { run, busy, error } = useApiAction();
   useEffect(() => {
-    const dayLength = 86_400_000;
     const timer = window.setTimeout(() => {
       setRotationTime(Date.now());
       reload();
-    }, dayLength - Date.now() % dayLength);
+    }, DAY - Date.now() % DAY);
     return () => window.clearTimeout(timer);
   }, [reload, rotationTime]);
-  /** The tapped card grows into the purchase sheet (an M3 container transform). */
-  function openSheet(item: Item, card: HTMLElement | null) {
-    const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (!card || !doc.startViewTransition || still) { setSelection(item); return; }
-    card.style.viewTransitionName = 'store-pick';
-    doc.startViewTransition(() => {
-      card.style.viewTransitionName = '';
-      flushSync(() => setSelection(item));
-    });
-  }
   const rotation = dailyOffers(catalog, rotationTime);
   const collection = catalog.filter(item => item.owned && !rotation.includes(item));
   const visible = category === 'featured' ? rotation : category === 'characters'
     ? catalog.filter(item => character && shopCharacter(item.sku)?.id === character.id)
     : catalog.filter(item => item.slot === category);
   const upcoming = season?.tiers.filter(tier => !tier.claimed && tier.reward === category) ?? [];
+  const readyTiers = season?.tiers.filter(tier => !tier.claimed && tier.points <= season.points).length ?? 0;
   const itemCards = (items: Item[]) => <ul className="store-grid">{items.map(item => <StoreItem key={item.sku}
     item={item} coins={coins} busy={busy} storyEmotes={Boolean(season?.season.pack_key)} seasonKnown={season !== undefined}
-    onBuy={card => { setReceipt(''); openSheet(item, card); }} onCampaign={onCampaign}
+    onBuy={() => { setReceipt(''); setSelection(item); }} onCampaign={onCampaign}
     onEquip={() => void run(async () => { await updateItem(token, item.sku, true); reload(); })} />)}</ul>;
 
   return <section className="realm-store" aria-labelledby="store-heading">
@@ -164,23 +162,24 @@ export function Store({ token, coins, catalog: inventory, season, onCampaign, on
     </header>
     {receipt && <p className="store-receipt" role="status"><CloverIcon name="crest" />{receipt}</p>}
     {error && <p className="error" role="alert">{error}</p>}
-    {category === 'featured' && <div className="store-hero" style={{
-      '--shop-cover': 'url(' + asset('/art/clover-challenge.webp') + ')',
-    } as CSSProperties}>
-      <div>
-        {season && <p>{season.season.theme}</p>}
-        <h3>Character collections</h3>
-      </div>
-      <button type="button" onClick={() => { setCharacter(undefined); setCategory('characters'); }}>View characters</button>
-    </div>}
     <div className="store-categories" role="group" aria-label="Store categories">
       {shopCategories.map(([id, label]) => <ExpressivePressable key={id} className="clover-button" feedback="tap"
         pressed={id === category} onPress={() => { setCharacter(undefined); setCategory(id); }}>{label}</ExpressivePressable>)}
     </div>
 
-    {category === 'featured' && <div className="store-section-heading">
-      <h3>Daily rotation</h3><small>Refreshes at 00:00 UTC</small>
-    </div>}
+    {category === 'featured' && <>
+      <div className="store-hero" style={{ '--shop-cover': 'url(' + asset('/art/clover-challenge.webp') + ')' } as CSSProperties}>
+        <div>
+          {season && <p>{season.season.theme}</p>}
+          <h3>Character collections</h3>
+          <small>Emotes, frames and card backs for each Magic Knight.</small>
+        </div>
+        <button type="button" className="store-hero-action" onClick={() => { setCharacter(undefined); setCategory('characters'); }}>View characters</button>
+      </div>
+      <div className="store-section-heading">
+        <h3>Daily deals</h3><RotationCountdown rotation={rotationTime} />
+      </div>
+    </>}
     {category === 'characters' && (character
       ? <>
         <button type="button" className="store-back" onClick={() => setCharacter(undefined)}>‹ All characters</button>
@@ -201,13 +200,20 @@ export function Store({ token, coins, catalog: inventory, season, onCampaign, on
     {visible.length ? itemCards(visible) : inventory && (category !== 'characters' || character) &&
       <p className="store-empty">{category === 'featured' ? 'No offers in today’s rotation.'
         : character ? 'No items in this character’s collection yet.' : 'No items in this category yet.'}</p>}
+    {category === 'featured' && season && <button type="button" className="store-road-link" onClick={onRewards}>
+      <span className="store-road-chest" aria-hidden="true"><CloverIcon name="crown" /></span>
+      <span><strong>Season road</strong>
+        <small>{readyTiers ? (readyTiers === 1 ? '1 reward ready to claim' : readyTiers + ' rewards ready to claim')
+          : season.points + ' season points · free rewards every tier'}</small></span>
+      <span className="store-road-arrow" aria-hidden="true">›</span>
+    </button>}
     {category === 'featured' && collection.length > 0 && <>
       <div className="store-section-heading"><h3>Your collection</h3></div>{itemCards(collection)}
     </>}
     {upcoming.length > 0 && <ul className="store-rewards">{upcoming.map(tier => <li key={tier.tier}>
       <CloverIcon name={shopSlot(category)[1]} />
       <span><strong>Season {shopSlot(category)[0].toLowerCase()}</strong><small>Unlock at tier {tier.tier}</small></span>
-      <button type="button" onClick={onRewards}>View track</button>
+      <button type="button" onClick={onRewards}>View road</button>
     </li>)}</ul>}
     <p className="store-earn">Earn up to 100 match coins a day in online play.</p>
     {selection && <PurchaseSheet token={token} item={catalog.find(item => item.sku === selection.sku) ?? selection}

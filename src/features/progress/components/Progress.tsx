@@ -14,7 +14,6 @@ import { usePlayerCatalog } from './PlayerEquipment';
 import { SeasonGiftInbox } from './SeasonGiftInbox';
 import { SeasonSummary } from './SeasonSummary';
 import { MedalShop } from './MedalShop';
-import { EventTrack } from './EventTrack';
 import { Store } from './Store';
 import './progress.css';
 
@@ -75,8 +74,6 @@ export function Progress({ token, playerId, theme, onCampaign }: {
       <Store token={token} coins={wallet.data?.coins} catalog={catalog.data} season={season.data}
         onCampaign={onCampaign} onRewards={() => setSection('Rewards')} reload={refreshStore} />
       <MedalShop token={token} onPurchase={refreshStore} />
-      {season.data && <EventTrack key={season.data.season.id} season={season.data} token={token}
-        busy={busy || season.refreshing} run={run} onClaim={refreshRewards} />}
     </>}
     {error && <p className="error" role="alert">{error}</p>}
   </section>;
