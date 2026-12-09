@@ -1,8 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { TABS, type Screen } from '../navigation';
 
-type Transitioning = Document & { startViewTransition?: (update: () => void) => unknown };
 export type NavDirection = 'forward' | 'back' | 'none';
 
 const tabOrder = new Map<Screen, number>(TABS.map((tab, index) => [tab.id, index]));
@@ -23,23 +21,19 @@ export function navDirection(from: Screen, to: Screen): NavDirection {
 }
 
 /**
- * The current screen. Changing it slides the screens along a shared axis with
- * the View Transitions API where the browser has it, so a tap never shows a
- * blank frame between screens. Elsewhere, and with reduced motion, it switches at once.
+ * The current screen. Changing it records the direction on <html> as
+ * data-nav; the arriving screen's own CSS entrance (motion.css) slides it in
+ * from that side. No view transition is used: snapshotting the whole page cost
+ * 50-150 ms frames per tab change on phones, and the entrance alone is
+ * transform and opacity on the compositor.
  */
 export function useScreen(initial: () => Screen) {
   const [screen, setScreen] = useState(initial);
   const current = useRef(screen);
   current.current = screen;
   const go = useCallback((next: Screen) => {
-    const doc = document as Transitioning;
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (!doc.startViewTransition || still || document.hidden) {
-      setScreen(next);
-      return;
-    }
     document.documentElement.dataset.nav = navDirection(current.current, next);
-    doc.startViewTransition(() => flushSync(() => setScreen(next)));
+    setScreen(next);
   }, []);
   return [screen, go] as const;
 }

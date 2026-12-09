@@ -3,6 +3,8 @@ export type Achievement = { key: string; title: string; description: string; pro
 export type Season = {
   season: { id: string; theme: string; ends_at?: string; pack_key: string | null };
   points: number;
+  /** Coins saved this season, paid out when it closes. */
+  bank?: number;
   stars: number;
   tiers: { tier: number; points: number; coins: number; reward?: string | null; claimed: boolean }[];
   perks?: { key: string; title: string; tier: number; active: boolean }[];

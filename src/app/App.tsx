@@ -1,5 +1,5 @@
 // Style sheets load in this order: base, then each feature's own, then the shell overrides.
-import { DailyLoginProvider } from '../features/progress/components/DailyLogin';
+import { DailyLoginProvider, DailyRewardPopup } from '../features/progress/components/DailyLogin';
 import { PlayerEquipment } from '../features/progress/components/PlayerEquipment';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -198,6 +198,7 @@ export default function App() {
       </Block>
       {guideOpen && screen === 'home' && <GuideTour steps={HOME_GUIDE} onClose={closeGuide}
         onPlay={() => setScreen('practice_setup')} />}
+      <DailyRewardPopup paused={atTable || screen === 'result' || (guideOpen && screen === 'home')} />
     </div>
     </PlayerEquipment>
     </DailyLoginProvider>

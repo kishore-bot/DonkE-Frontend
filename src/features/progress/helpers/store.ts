@@ -36,3 +36,10 @@ export function dailyOffers(catalog: Item[], now = Date.now()) {
   const first = Math.floor(now / 86_400_000) % offers.length;
   return [...offers.slice(first), ...offers.slice(0, first)].slice(0, 4);
 }
+
+/** Time left until the offers rotate at the next UTC midnight, as "5h 12m" (or "12m" in the last hour). */
+export function untilRotation(now = Date.now()) {
+  const minutes = Math.max(1, Math.ceil((86_400_000 - now % 86_400_000) / 60_000));
+  const hours = Math.floor(minutes / 60);
+  return hours ? hours + 'h ' + (minutes % 60) + 'm' : minutes + 'm';
+}

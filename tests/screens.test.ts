@@ -64,12 +64,27 @@ test('restored account collects once and can retry a temporarily unavailable rew
   }]] });
   await see('Daily login coins could not be confirmed');
   await click('Retry daily login');
-  await see('10 coins collected today');
+  await waitFor(() => attempts === 2 && !document.body.textContent?.includes('could not be confirmed'), 'retried claim');
+  // Already credited today: no popup, and the home screen stays quiet.
+  expect(document.querySelector('dialog.daily-reward')).toBeNull();
   window.dispatchEvent(new window.Event('focus'));
   await click('Progress');
   await see('10 coins collected today');
   await see('100 coins');
   expect(backend.calls.filter(call => call === 'POST /store/daily-login')).toHaveLength(2);
+});
+
+test('the first claim of the day opens the reward popup once, and Collect closes it', async () => {
+  const backend = open({ signedIn: true, overrides: [[/^POST \/store\/daily-login$/, { reward_coins: 25, credited: true,
+    balance: 125, server_time: '2026-12-07T18:30:00Z', resets_at: '2026-12-08T00:00:00Z' }]] });
+  await see('+25 coins');
+  expect(document.querySelector('dialog.daily-reward')?.textContent).toContain('Balance 125 coins');
+  await see('Next reward in 5h 30m');
+  await click('Collect');
+  await waitFor(() => !document.querySelector('dialog.daily-reward'), 'popup closed');
+  window.dispatchEvent(new window.Event('focus'));
+  expect(document.querySelector('dialog.daily-reward')).toBeNull();
+  expect(backend.calls.filter(call => call === 'POST /store/daily-login')).toHaveLength(1);
 });
 
 describe('guest', () => {
@@ -1033,23 +1048,29 @@ test('daily match coins use the separate wallet summary and refresh after the re
   expect(resetReads).toBeGreaterThanOrEqual(1);
 });
 
-test('claims unlocked event tiers in the store and updates the balance and claimed state', async () => {
+test('the store links to the season road, which claims unlocked tiers and updates the balance', async () => {
   let claimed = false;
   open({ signedIn: true, overrides: [
     [/^GET \/seasons\/current$/, () => ({ season: { id: 'season', theme: 'Grimoire', pack_key: 'pack' },
-      points: 10, stars: 0, weekly: [], bonus: [], perks: [{ key: 'boost', tier: 5, title: 'Coin boost', active: false }],
+      points: 10, stars: 0, weekly: [], bonus: [], perks: [{ key: 'boost', tier: 2, title: 'Coin boost', active: false }],
       tiers: [{ tier: 1, points: 10, coins: 6, claimed }, { tier: 2, points: 20, coins: 7, claimed: false }] })],
     [/^GET \/store\/wallet$/, () => ({ coins: claimed ? 26 : 20 })],
     [/^POST \/seasons\/season\/tiers\/1\/claim$/, () => { claimed = true; return { credited: true }; }],
   ] });
   await click('Progress');
   await click('Store');
-  await click('Tier rewards');
+  await see('1 reward ready to claim');
+  await click('Season road');
   await see('10 to tier 2');
+  expect(document.querySelector('.season-road-badge')?.getAttribute('aria-label')).toBe('Tier 1 reached');
+  expect(document.querySelector('.season-road-perk')?.textContent).toBe('Coin boost');
+  expect(document.querySelector('[data-tier="2"]')?.hasAttribute('data-current')).toBe(true);
   expect(document.querySelector<HTMLButtonElement>('[aria-label="Claim tier 2"]')?.disabled).toBe(true);
   await click('Claim tier 1');
-  await see('Balance: 26 coins');
+  await see('Tier 1 reward claimed.');
   expect(document.querySelector<HTMLButtonElement>('[aria-label="Claim tier 1"]')?.disabled).toBe(true);
+  await click('Store');
+  await see('Balance: 26 coins');
 });
 
 test('redeems a medal shop offer and refreshes the server balance', async () => {

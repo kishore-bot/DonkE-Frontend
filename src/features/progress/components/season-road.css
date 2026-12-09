@@ -1,0 +1,316 @@
+/*
+ * Season road. One column per tier along a road that scrolls sideways: the
+ * reward on top, the tier stop on the road, the claim button under it and any
+ * perk below. Milestone tiers stand out as gold chests. The filled part of the
+ * road is one scaled layer, so it costs nothing to draw while scrolling.
+ */
+.season-road {
+  --road-stop: 104px;
+  --road-card: 128px;
+  --road-gap: 10px;
+  --road-node: 36px;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.season-road-hero {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  overflow: hidden;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border: 1px solid #ffdd9966;
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, #120c1e1f, #140d22d9 58%, #140d22),
+    var(--road-art) center 40% / cover no-repeat, var(--color-world);
+  box-shadow: var(--glass-2-shadow);
+}
+.season-road-kicker { margin: 0; color: var(--color-brand); font: var(--type-caption); letter-spacing: .14em; text-transform: uppercase; }
+.progress-page .season-road .season-road-hero h2 {
+  margin: 0;
+  color: #fff3d6;
+  font: 400 clamp(1.7rem, 7cqw, 2.4rem)/1.05 var(--font-display);
+  text-shadow: 0 2px 0 #2b1a0a;
+}
+.season-road-hero .season-deadline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: 5px var(--space-3);
+  border: 1px solid #ffffff2b;
+  border-radius: var(--radius-pill);
+  background: #0d0816b3;
+  font-size: .8rem;
+}
+.season-road-hero .season-deadline time { color: var(--color-muted); font-size: .74rem; }
+.season-road-level { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); margin-top: var(--space-1); }
+.season-road-badge {
+  display: grid;
+  width: 64px;
+  height: 70px;
+  place-content: center;
+  justify-items: center;
+  clip-path: polygon(50% 0, 100% 22%, 100% 74%, 50% 100%, 0 74%, 0 22%);
+  background: linear-gradient(180deg, #ffe7ad, #e0a347 55%, #9b6420);
+  color: #3a2408;
+  text-align: center;
+}
+.season-road-badge small { font: var(--type-caption); text-transform: uppercase; }
+.season-road-badge strong { font: 400 1.7rem/1 var(--font-display); }
+.season-road-meter { display: grid; gap: 4px; min-width: 0; }
+.season-road-meter .season-track-progress { margin: 0; font-weight: 700; }
+.season-road-meter small { color: var(--color-muted); font-size: .76rem; }
+.season-road-meter progress {
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid #ffdd9959;
+  border-radius: var(--radius-pill);
+  background: #0c0714;
+  appearance: none;
+}
+.season-road-meter progress::-webkit-progress-bar { background: #0c0714; }
+.season-road-meter progress::-webkit-progress-value { border-radius: var(--radius-pill); background: linear-gradient(90deg, #e0a347, #ffe7ad); }
+.season-road-meter progress::-moz-progress-bar { border-radius: var(--radius-pill); background: linear-gradient(90deg, #e0a347, #ffe7ad); }
+
+.season-road-ready {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 6px var(--space-3);
+  border: 1px solid #ffdd998c;
+  border-radius: var(--radius-pill);
+  background: #3a2810;
+  color: #ffe7ad;
+  font-weight: 700;
+  font-size: .85rem;
+}
+
+.season-road-scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+}
+.season-road-scroller::-webkit-scrollbar { display: none; }
+.season-road-scroller:focus-visible { outline: 2px solid var(--color-brand); outline-offset: -2px; }
+.season-road-track {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--road-stop);
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The road, then its filled part: one layer scaled to the player's progress. */
+.season-road-track::before, .season-road-track::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(var(--road-card) + var(--road-gap) + var(--road-node) / 2 - 5px);
+  width: calc(var(--road-count) * var(--road-stop));
+  height: 10px;
+  border-radius: var(--radius-pill);
+}
+.season-road-track::before { background: #0c0714; box-shadow: inset 0 1px 3px #000c, 0 1px #ffffff14; }
+.season-road-track::after {
+  background: linear-gradient(90deg, #b8792a, #ffd98a 60%, #fff0c4);
+  box-shadow: 0 0 12px #ffcf7a66;
+  transform-origin: 0 50%;
+  transform: scaleX(calc(var(--road-progress) / var(--road-count)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .season-road-track::after { animation: road-fill var(--md-spring-slow-spatial-duration) var(--md-spring-default-effects) calc(3 * var(--md-stagger)) backwards; }
+}
+@keyframes road-fill { from { transform: scaleX(0); } }
+
+.season-road-track > li {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: var(--road-card) var(--road-node) auto auto;
+  justify-items: center;
+  row-gap: var(--road-gap);
+  padding-inline: 5px;
+  scroll-snap-align: center;
+}
+.season-road-reward {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  justify-items: center;
+  align-self: end;
+  gap: 2px;
+  width: 100%;
+  height: 112px;
+  padding: var(--space-2) 4px;
+  border: 1px solid var(--glass-1-edge);
+  border-radius: 18px;
+  background: var(--glass-1-highlight), var(--glass-1-fill);
+  box-shadow: var(--glass-1-shadow);
+  text-align: center;
+}
+.season-road-reward strong { font-size: .78rem; line-height: 1.15; }
+.season-road-reward small { color: var(--color-brand); font-size: .7rem; }
+.season-road-chest {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 30%, #6f5a92, #2a2140);
+  font-size: 1.45rem;
+}
+.season-road-track > li[data-milestone=true] .season-road-reward {
+  height: var(--road-card);
+  border-color: #ffdd99a6;
+  background: radial-gradient(ellipse at 50% 0%, #ffcf7a40, transparent 70%), var(--glass-1-fill);
+  box-shadow: var(--glass-1-shadow), 0 0 18px #ffcf7a33;
+}
+.season-road-track > li[data-milestone=true] .season-road-chest {
+  width: 60px;
+  height: 60px;
+  border: 1px solid #fff0c4;
+  background: radial-gradient(circle at 40% 30%, #fff1c9, #e7a94b 50%, #8d5a1b);
+  color: #3a2408;
+  font-size: 1.8rem;
+}
+.season-road-node {
+  display: grid;
+  width: var(--road-node);
+  height: var(--road-node);
+  place-items: center;
+  border: 2px solid #4a3d62;
+  border-radius: 50%;
+  background: #1c1529;
+  color: var(--color-muted);
+  font: 700 .82rem/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.season-road-track > li:is([data-state=ready], [data-state=claimed]) .season-road-node {
+  border-color: #fff0c4;
+  background: linear-gradient(180deg, #ffe7ad, #d39a43);
+  color: #3a2408;
+}
+.season-road-track > li[data-current] .season-road-node { border-color: var(--color-brand); box-shadow: 0 0 0 4px #ffdd9933; color: var(--color-text); }
+.season-road-track > li[data-current]::before {
+  content: 'You';
+  position: absolute;
+  top: calc(var(--road-card) - 12px);
+  z-index: 2;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: #3a2408;
+  font: 700 .7rem/1.4 var(--font-ui);
+  box-shadow: 0 3px 8px #0008;
+}
+.season-road-track > li[data-state=locked] .season-road-reward { opacity: .6; }
+.season-road-track > li[data-state=claimed] .season-road-reward { opacity: .55; }
+.season-road-track > li[data-state=ready] .season-road-reward {
+  border-color: #ffe7ad;
+  box-shadow: var(--glass-1-shadow), 0 0 0 2px #ffcf7a59, 0 0 22px #ffcf7a4d;
+}
+.app-shell .season-road-claim {
+  min-width: 84px;
+  min-height: var(--size-touch);
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  font-size: .76rem;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .season-road-track > li[data-state=ready] .season-road-claim {
+  border-color: #fff0c4;
+  background: linear-gradient(180deg, #ffe7ad, #e0a347);
+  color: #3a2408;
+  font-weight: 750;
+}
+.season-road-perk {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  color: var(--color-muted);
+  font-size: .66rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.season-road-perk[data-active=true] { color: var(--color-success); }
+
+.season-road-bank {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid #ffdd9959;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #3a2810, #21172f 70%);
+}
+.season-road-vault {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  background: radial-gradient(circle at 40% 30%, #fff1c9, #e7a94b 50%, #8d5a1b);
+  font-size: 1.5rem;
+}
+.season-road-bank div { display: grid; gap: 2px; }
+.season-road-bank small { color: var(--color-muted); font-size: .76rem; }
+
+/* Bonus stars: a short lane of star chests under the road. */
+.season-bonus .season-star-lane {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.season-star-lane li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--glass-1-edge);
+  border-radius: 18px;
+  background: var(--glass-1-highlight), var(--glass-1-fill);
+  text-align: center;
+}
+.season-star-lane li[data-state=ready] { border-color: #ffe7ad; box-shadow: 0 0 18px #ffcf7a40; }
+.season-star-lane li:is([data-state=locked], [data-state=claimed]) { opacity: .62; }
+.season-star-lane .season-road-chest { width: 44px; height: 44px; }
+.season-star-lane small { color: var(--color-brand); font-size: .74rem; }
+
+/* Season tasks: a progress bar per task. */
+.season-tasks { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.season-tasks li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--glass-1-edge);
+  border-radius: 16px;
+  background: var(--glass-1-fill);
+}
+.season-tasks progress { grid-column: 1 / -1; width: 100%; height: 8px; }
+.season-tasks small { color: var(--color-muted); }
+
+@container (min-width: 692px) {
+  .season-road { --road-stop: 120px; }
+}
+@container (min-width: 520px) {
+  .season-bonus .season-star-lane { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
