@@ -32,10 +32,11 @@
 .arena-trick-zone:has(.event-reaction) { position: relative; }
 @media (prefers-reduced-motion: no-preference) {
   .event-showcase .event-spell { animation: spell-rise 1.5s ease-out 2 alternate; }
-  .event-showcase .event-clasp { animation: event-shine 1.4s ease-out 2; }
+  .event-showcase .event-clasp::after { animation: event-shine 1.4s ease-out 2; }
 }
 @keyframes spell-rise { from { transform: translate(-28% ,20%) rotate(-48deg) scale(.65); opacity: .12; } to { transform: rotate(-18deg) scale(1.1); opacity: .6; } }
-@keyframes event-shine { 55% { box-shadow: 0 0 13px 3px var(--spell); } }
+@keyframes event-shine { 55% { opacity: 1; } }
+.event-showcase .event-clasp::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; box-shadow: 0 0 13px 3px var(--spell); opacity: 0; pointer-events: none; }
 .event-showcase[data-element=ember] .event-spell::after,
 .event-showcase[data-element=storm] .event-spell::after {
   content: ''; position: absolute; inset: 14% 16% 9%; background: linear-gradient(135deg,var(--spell),var(--cloth) 45%,#0b0a15 60%);

@@ -77,11 +77,18 @@ export function useLobby(session: Session | undefined, active: boolean) {
       }
       return true;
     }
+    let polling = false;
     async function poll() {
+      if (polling) return;
+      polling = true;
+      window.clearTimeout(timer);
       try {
         if (roomId) {
           const next = await readRoom(roomId);
-          if (stopped || operating.current) return;
+          // A room read is applied even while an action runs: the revision
+          // check in rememberRoom drops it if the action's reply is newer, and
+          // skipping it left other players' ready flags stale.
+          if (stopped) return;
           if (next) {
             applyRoom(next);
             return;
@@ -109,11 +116,25 @@ export function useLobby(session: Session | undefined, active: boolean) {
           setError(failure instanceof Error ? failure.message : 'Could not refresh the lobby.');
         }
       } finally {
+        polling = false;
         if (!stopped) timer = window.setTimeout(() => void poll(), 1800);
       }
     }
+    // Background tabs throttle the timer: refresh as soon as the player looks again.
+    function wake() {
+      if (!document.hidden) void poll();
+    }
     void poll();
-    return () => { stopped = true; window.clearTimeout(timer); };
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('focus', wake);
+    window.addEventListener('online', wake);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('focus', wake);
+      window.removeEventListener('online', wake);
+    };
   }, [active, exitedGame, game, room?.id, session]);
 
   function exitGame() {

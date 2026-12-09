@@ -57,6 +57,55 @@
   --button-gold-shadow: inset 0 1px #fffbe0, inset 0 -1px #9d5f3478, 0 4px 12px #13081980;
   --radius-button: 16px;
   --radius-pill: 999px;
+
+  /*
+   * Material 3 Expressive motion: springs instead of fixed curves. Each curve is
+   * a damped spring sampled into linear(), paired with the time it takes to
+   * settle. Spatial springs (position, size, shape) overshoot a little; effects
+   * springs (opacity, colour) never do. Stiffness and damping follow the M3
+   * expressive motion scheme:
+   *   fast 800 / 0.6, default 380 / 0.8, slow 200 / 0.8; effects 3800, 1600, 800 / 1.
+   */
+  --md-spring-fast-spatial: linear(0, .071, .235, .435, .631, .8, .929, 1.017, 1.069, 1.092, 1.094, 1.083, 1.065, 1.046, 1.028, 1.014, 1.003, .996, .992, .991, .991, .993, .995, .996, 1);
+  --md-spring-fast-spatial-duration: 350ms;
+  --md-spring-default-spatial: linear(0, .047, .155, .291, .432, .563, .677, .771, .846, .903, .945, .974, .994, 1.005, 1.012, 1.015, 1.015, 1.014, 1.012, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
+  --md-spring-default-spatial-duration: 410ms;
+  --md-spring-slow-spatial: var(--md-spring-default-spatial);
+  --md-spring-slow-spatial-duration: 570ms;
+  --md-spring-fast-effects: linear(0, .081, .242, .411, .56, .68, .771, .839, .889, .923, .948, .965, .976, .984, .989, .993, .995, .997, 1);
+  --md-spring-fast-effects-duration: 140ms;
+  --md-spring-default-effects: var(--md-spring-fast-effects);
+  --md-spring-default-effects-duration: 210ms;
+  --md-spring-slow-effects: var(--md-spring-fast-effects);
+  --md-spring-slow-effects-duration: 300ms;
+  /* Leaving the screen is quicker than arriving, and never overshoots. */
+  --md-exit-easing: cubic-bezier(.3, 0, .8, .15);
+
+  /* M3 shape scale. A pressed control morphs to the next smaller corner. */
+  --shape-xs: 4px;
+  --shape-sm: 8px;
+  --shape-md: 12px;
+  --shape-lg: 16px;
+  --shape-xl: 28px;
+  --shape-full: 999px;
+  --shape-pressed: 10px;
+
+  /* Type ramp in the Apple hierarchy: titles in the display face, the rest in the interface face. */
+  --type-large-title: 400 clamp(1.9rem, 7.5vw, 2.6rem)/1.1 var(--font-display);
+  --type-title-1: 400 clamp(1.5rem, 6vw, 2rem)/1.15 var(--font-display);
+  --type-title-2: 400 1.35rem/1.2 var(--font-display);
+  --type-title-3: 700 1.15rem/1.25 var(--font-ui);
+  --type-headline: 700 1rem/1.3 var(--font-ui);
+  --type-body: 400 1rem/1.45 var(--font-ui);
+  --type-callout: 500 .92rem/1.4 var(--font-ui);
+  --type-footnote: 500 .82rem/1.35 var(--font-ui);
+  --type-caption: 600 .72rem/1.3 var(--font-ui);
+
+  /* Liquid-glass light on floating chrome: a bright top rim and a soft lower bounce. */
+  --glass-specular:
+    linear-gradient(180deg, #ffffff2e 0, #ffffff0a 1.5px, transparent 30%),
+    radial-gradient(120% 60% at 50% 120%, #c9a8ff1f, transparent 70%);
+  --glass-saturate: 1.6;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -65,5 +114,11 @@
     --motion-enter: 0ms;
     --motion-celebrate: 0ms;
     --motion-vettu-stop: 0ms;
+    --md-spring-fast-spatial-duration: 0ms;
+    --md-spring-default-spatial-duration: 0ms;
+    --md-spring-slow-spatial-duration: 0ms;
+    --md-spring-fast-effects-duration: 0ms;
+    --md-spring-default-effects-duration: 0ms;
+    --md-spring-slow-effects-duration: 0ms;
   }
 }

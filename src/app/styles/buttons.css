@@ -84,11 +84,6 @@ button:disabled {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :where(.app-shell, .app-boundary) button:enabled:active:where(:not(.ui-pressable, .live-hand-grid button, .guide-spot)) {
-    transform: scale(.98);
-  }
-}
 
 @media (forced-colors: active) {
   :where(.app-shell, .app-boundary) button:enabled:where([aria-pressed=true], [aria-expanded=true], [aria-current=step]) {

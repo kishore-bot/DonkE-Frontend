@@ -1,7 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { claimDailyLogin } from '../api/progress';
 
-type Receipt = Awaited<ReturnType<typeof claimDailyLogin>>;
+/** The soonest the next claim is attempted after a successful one. */
+export const MIN_RECLAIM_MS = 60_000;
+
+type Receipt =Awaited<ReturnType<typeof claimDailyLogin>>;
 type Result = { token: string; receipt?: Receipt; failed?: boolean };
 const DailyLogin = createContext<{ result?: Result; retry: () => void }>({ retry() {} });
 
@@ -23,7 +26,9 @@ export function DailyLoginProvider({ token, children }: { token?: string; childr
         const receipt = await claimDailyLogin(accountToken);
         if (!current) return;
         setResult({ token: accountToken, receipt });
-        const delay = Date.parse(receipt.resets_at) - Date.parse(receipt.server_time);
+        // A reset at or before the server time (clock skew, a stale receipt)
+        // must not fire at once and claim again in a tight loop.
+        const delay = Math.max(MIN_RECLAIM_MS, Date.parse(receipt.resets_at) - Date.parse(receipt.server_time));
         due = Date.now() + delay;
         window.clearTimeout(timer);
         timer = window.setTimeout(collect, delay);

@@ -60,7 +60,7 @@
   width: 44px;
   height: 44px;
   padding: 0 0 4px;
-  font: 700 1.65rem/1 Georgia, serif;
+  font: 400 1.65rem/1 var(--font-display);
 }
 .realm-profile.ui-pressable { min-height: 44px; }
 
@@ -162,7 +162,7 @@
 
 .practice-options fieldset { min-width: 0; display: grid; gap: 7px; margin: 0; padding: 0; border: 0; }
 .practice-options fieldset + fieldset { margin-block-start: 12px; }
-.practice-options legend { margin-block-end: 7px; padding: 0; color: #ffe3a0; font: 700 1rem Georgia, serif; }
+.practice-options legend { margin-block-end: 7px; padding: 0; color: #ffe3a0; font: 400 1rem var(--font-display); }
 .practice-seats, .hand-order { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .practice-seats .clover-button { padding: 0; font-size: 1.07rem; }
 .app-shell[data-screen=practice_setup] > .ui-block > .ui-scroll > .ui-scroll-content { min-height: 100%; }
@@ -186,7 +186,7 @@
   background: radial-gradient(circle at 30% 15%, #665179, #191427 72%);
   box-shadow: inset 0 0 0 2px #fff1c41c;
   color: #ffe5a1;
-  font: 700 1.1rem Georgia, serif;
+  font: 400 1.1rem var(--font-display);
 }
 .clover-avatar img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: center 24%; }
 .lobby-identity { display: flex; align-items: center; gap: 9px; min-width: 0; margin: 0; }
@@ -402,7 +402,7 @@
   align-items: center;
   gap: 3px;
   padding: 3px 10px;
-  font: italic 700 1rem Georgia, serif;
+  font: italic 400 1rem var(--font-display);
   animation: strike-plate .32s cubic-bezier(.2, .85, .25, 1.12) both;
 }
 @keyframes strike-plate {

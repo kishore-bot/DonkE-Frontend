@@ -1,0 +1,106 @@
+# Design and stack study: Material 3 Expressive motion, Apple Liquid Glass, and the 2026 stack
+
+This study records what DonkE takes from Material 3 Expressive and from Apple's Liquid Glass design. It also notes what the current React, TypeScript, Python, FastAPI and Rust releases change for this codebase. Read it before changing motion, materials or the shared tokens.
+
+**The rule in one line:** DonkE looks like Apple (glass chrome, type hierarchy, depth) and moves like Material 3 Expressive (springs, shape morphing, container transforms). Neither may break the performance budget below.
+
+## 1. Material 3 Expressive
+
+Google's 2025 update to Material 3 has three ideas that matter here.
+
+### 1.1 Motion physics instead of durations
+
+M3 Expressive replaces fixed easing curves with **springs**, described by stiffness and a damping ratio. There are two families:
+
+| Family | Moves | Damping | Feel |
+| --- | --- | --- | --- |
+| Spatial | position, size, rotation, corner shape | 0.6–0.8 in the expressive scheme | a small overshoot, then a settle |
+| Effects | opacity, colour | 1.0 | no overshoot |
+
+Each family has three speeds. **Fast** is for small components such as buttons and switches. **Default** is for medium surfaces such as sheets and cards. **Slow** is for full-screen changes.
+
+**How we implement it.** CSS cannot run a spring directly, so `src/app/styles/tokens.css` samples each spring into a `linear()` easing. Each easing is paired with its settle time:
+
+| Token | Stiffness / damping | Settles in |
+| --- | --- | --- |
+| `--md-spring-fast-spatial` | 800 / 0.6 | 350 ms |
+| `--md-spring-default-spatial` | 380 / 0.8 | 410 ms |
+| `--md-spring-slow-spatial` | 200 / 0.8 | 570 ms |
+| `--md-spring-*-effects` | 3800, 1600, 800 / 1.0 | 140, 210, 300 ms |
+
+An exit never overshoots and is faster than the entrance (`--md-exit-easing`). Reduced motion sets every `*-duration` token to 0 ms, so each change lands at once.
+
+### 1.2 Shape morphing
+
+M3 Expressive uses a 35-shape library, and components change shape as their state changes. DonkE uses the smallest useful part of this: **a pressed button tightens its corners** from its resting radius to `--shape-pressed` (10 px) while it scales to 0.96, then springs back. The shape scale is `--shape-xs` (4 px) to `--shape-xl` (28 px), plus `--shape-full`.
+
+### 1.3 Transitions with a direction
+
+- **Shared axis X:** moving between screens slides along the horizontal axis. Going deeper (into a task, or a tab further right) slides in from the right; going back slides in from the left. `navDirection()` in `src/app/hooks/useScreen.ts` picks the direction and writes `data-nav` on `<html>` for the view transition.
+- **Container transform:** a tapped element grows into the surface it opens. A store item card turns into its purchase sheet through a shared `view-transition-name` (`store-pick`).
+- **Stagger:** rows of a list arrive one after another, 40 ms apart, capped at the eighth row so long lists don't wait.
+
+Source: [M3 motion](https://m3.material.io/styles/motion).
+
+## 2. Apple Liquid Glass (iOS 26, macOS Tahoe 26)
+
+Apple introduced Liquid Glass in June 2025 and calls it its broadest software design update. As of December 2026 I found no separate 2026 update to the Human Interface Guidelines, so Liquid Glass is the current language. What we take from it:
+
+1. **Glass is only for controls that float above content:** tab bars, toolbars, sheets and popovers. Content never sits on glass. In DonkE that means the bottom dock, the home header actions, the purchase sheet, the table HUD and the table dialogs. Lists and cards use the tinted solid `--glass-1`.
+2. **Light behaves like light:**
+   - Glass bends and saturates what is behind it: `backdrop-filter: blur() saturate(1.6)`.
+   - A bright specular rim sits on the top edge, with a soft bounce of colour at the bottom: `--glass-specular`.
+3. **Concentric shapes:** inner corners follow the radius of the container, which is why the dock indicator, the dock and the sheet share a family of radii.
+4. **Chrome steps back while you read:** the tab bar shrinks into a compact capsule when the player scrolls down and returns on scroll up. This is `data-compact` on `.realm-nav`, set by `useScrollingDown` in `BottomTabs.tsx`.
+5. **A clear type hierarchy:** large title, titles 1–3, headline, body, callout, footnote and caption. These are the `--type-*` tokens. Titles use the display face, New Rocker; everything else uses Stack Sans Notch.
+6. **Accessibility settings win:**
+   - Reduce Transparency swaps every glass surface for its solid fill (`prefers-reduced-transparency`).
+   - Increased Contrast and forced colours use system colours.
+   - Reduce Motion removes all movement.
+
+Sources: [Liquid Glass overview](https://developer.apple.com/documentation/technologyoverviews/liquid-glass.md), [WWDC25: Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/356/), [the Apple newsroom announcement](https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/).
+
+## 3. The performance budget (mid-range Android first)
+
+- Blur is at most 8 px, and only on chrome. There are at most two blurred layers; the dialog takes the second one when it opens.
+- Animate only `transform`, `opacity` and colour. The one exception is `border-radius` on a pressed button, which is a single small element.
+- Dialogs animate `display` and `overlay` with `transition-behavior: allow-discrete`, so closing animates without JavaScript timers.
+- Never put `will-change` on something that isn't moving.
+
+Two fixes in this round came from these rules:
+- The guide progress dots grew by animating `width`; they now use `transform: scaleX`.
+- The event clasp glow animated `box-shadow`; it now fades the opacity of a glow drawn once.
+
+## 4. The stack in December 2026
+
+| Layer | Version in use | What we use from it |
+| --- | --- | --- |
+| React | 19.3 (lockfile) | `useEffectEvent` for socket callbacks, `useSyncExternalStore` for the app shell, `flushSync` inside view transitions. `<Activity>` is a candidate for the kept-alive lobby. |
+| TypeScript | 7 (native compiler) | Faster `tsc -b`. Strict settings stay on. |
+| Vite | 8 (Rolldown) | Code splitting per screen. The three.js chunk is still above 500 kB and is a candidate for a further split. |
+| Python | 3.14 | `asyncio.to_thread` for CPU work. Free-threading is not enabled. |
+| FastAPI | 0.165 | Lifespan startup, `Annotated` dependencies, Pydantic 2.13 models. |
+| Rust | edition 2024, pyo3 0.29 | `py.detach` releases the GIL around engine work. |
+
+## 5. Code review fixes in this round
+
+- **Live match socket:**
+  - A reconnect now retires the old socket and removes its handlers before the new one starts.
+  - The server closes a replaced socket with code 4409. Before this fix, that close could read as "another device took the seat" and end the match on the player's own phone.
+- **Request timeout:** any API call that hears nothing for 30 s fails with a clear message. Before, a stalled purchase locked its sheet.
+- **Daily login:** the next claim waits at least a minute. A reset time at or before the server's own time used to retry in a tight loop.
+- **Lobby ready check:**
+  - Room reads apply even while the player's own action runs; a revision check drops stale ones.
+  - The lobby refreshes as soon as the tab is visible, focused or back online.
+  - This is the "no one is ready" report: the data was stale, not miscounted.
+- **Ready lock:** the room locks at the server's exact cutoff (`useReached`), not up to a second later.
+- **Backend:**
+  - Fair-play scoring runs off the event loop, so the lease heartbeat keeps running.
+  - A cancelled media upload still removes its stored object.
+  - An `assert` used as a runtime guard is now an explicit 409.
+  - `taskiq` and `taskiq-redis` have upper bounds.
+
+**Recommended, not done yet:**
+- **Refresh token:** it is kept in `localStorage`. Move it to an `HttpOnly`, `SameSite=Strict` cookie, which needs backend and frontend changes together.
+- **Engine restore:** a corrupted Redis snapshot can make the Rust engine panic, which surfaces as a 500. Add an invariant check after deserialising in `engine/py/src/online.rs`.
+- **Haptics:** feedback fires on click. Moving it to press-down would make it fire on scroll gestures too, so it stays on click.

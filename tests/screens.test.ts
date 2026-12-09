@@ -407,6 +407,17 @@ describe('signed-in player', () => {
     await waitFor(() => connections() === 2, 'reconnected on wake');
   });
 
+  test('a reconnect retires the old socket, so the server closing it does not end the match', async () => {
+    const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
+    await click('Play Online: enter lobby');
+    await waitFor(() => backend.called('WS /api/v1/games/g9/ws'), 'first connection');
+    backend.drop();
+    document.dispatchEvent(new window.Event('visibilitychange'));
+    await waitFor(() => backend.calls.filter(call => call.startsWith('WS /api/v1/games/g9/ws')).length === 2, 'reconnected');
+    backend.closeSocket(0, 4409);
+    await new Promise(resolve => setTimeout(resolve, 30));
+    expect(document.body.textContent).not.toContain('The live connection ended');
+  });
   test('a move sent just before the tab was discarded is resent with the same request id', async () => {
     const move = { card: { suit: 'Spades', rank: 'Ace' }, request_id: 'req-locked', expected_version: 1 };
     const backend = open({ signedIn: true, tab: { 'donke.live-move:g9': JSON.stringify(move) },

@@ -1,4 +1,4 @@
-.hero-select h2, .chapter-map h2 { margin: 6px 0 10px; font: 700 1.15rem Georgia, serif; color: #ffe6ac; }
+.hero-select h2, .chapter-map h2 { margin: 6px 0 10px; font: 400 1.15rem var(--font-display); color: #ffe6ac; }
 .hero-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .hero-cards .hero-card { border-radius: var(--radius-panel); padding: var(--space-2); }
 .hero-card .ui-pressable-content { display: grid; justify-items: center; gap: 2px; }
@@ -25,7 +25,7 @@
 .story-line .speaker-portrait { flex: none; width: 66px; height: 66px; border-radius: 50%; }
 .speaker-portrait { display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle, #5a3a68, #1d1632); }
 .speaker-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.speaker-portrait b { font: 700 1.8rem Georgia, serif; color: #ffe6ac; }
+.speaker-portrait b { font: 400 1.8rem var(--font-display); color: #ffe6ac; }
 .story-count { justify-self: center; color: #bcae98; }
 .story-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .story-actions .clover-primary { flex: 1 1 140px; }

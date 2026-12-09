@@ -7,7 +7,7 @@ import { roomChatPath } from '../api/chat';
 import { invite, inviteFriend, kick, leaveRoom, ready } from '../api/rooms';
 import { roomInviteUrl } from '../helpers/invite';
 import type { Lobby } from '../hooks/useLobby';
-import { secondsLeft, useMatchClock } from '../hooks/useMatchClock';
+import { secondsLeft, useMatchClock, useReached } from '../hooks/useMatchClock';
 import type { Room } from '../types';
 import { ChatPanel } from './ChatPanel';
 
@@ -18,7 +18,8 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
   const deadline = room.status === 'ready' ? room.start_at_ms : null;
   const acceptUntil = room.status === 'waiting' ? room.accept_until_ms : null;
   const now = useMatchClock(lobby.clockOffset, Boolean(deadline || acceptUntil), deadline ?? acceptUntil);
-  const locked = Boolean(deadline && now >= (room.ready_locks_at_ms ?? deadline));
+  const lockReached = useReached(deadline ? room.ready_locks_at_ms ?? deadline : null, lobby.clockOffset);
+  const locked = Boolean(deadline && (lockReached || now >= (room.ready_locks_at_ms ?? deadline)));
   const acceptanceClosed = Boolean(acceptUntil && now >= acceptUntil);
   const playing = room.status === 'playing';
   const humanSeats = room.seats.filter(seat => !seat.bot);

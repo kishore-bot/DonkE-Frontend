@@ -130,7 +130,7 @@ body:has(.app-shell[data-primary-nav]) {
       linear-gradient(180deg, #a996c418, #180e26c7);
     box-shadow: inset 0 1px #fff4, inset 0 -1px #b393dc38, 0 3px 8px #08041158;
     transform: translateX(calc(var(--nav-active-index) * (100% + var(--nav-gap))));
-    transition: transform var(--motion-enter) var(--motion-card-spring);
+    transition: transform var(--md-spring-fast-spatial-duration) var(--md-spring-fast-spatial);
   }
   .realm-nav-item.ui-pressable { position: relative; }
   .realm-nav-item[aria-current=page] { border-color: transparent; background: transparent; box-shadow: none; }

@@ -72,12 +72,9 @@
 .ui-pressable-content {
   display: flex;
   flex-direction: column;
-  transition: transform 260ms cubic-bezier(.22, 1.22, .36, 1);
-  transition-timing-function: linear(0, .27 12%, .66 27%, .96 44%, 1.045 58%, 1.02 76%, 1);
 }
 
 .ui-pressable:active:not(:disabled) > .ui-pressable-content {
-  transition: transform 115ms cubic-bezier(.2, .7, .35, 1);
   transform: scale(var(--press-scale, .96));
 }
 

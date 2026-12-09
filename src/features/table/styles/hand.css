@@ -13,6 +13,6 @@
 .arena-seat-art > .arena-seat-initial {
   display: grid; place-items: center; align-self: center; justify-self: center; margin: auto;
   width: auto; height: min(100%, 104px); aspect-ratio: 1; border: 3px solid #e8c375; border-radius: 50%;
-  font: 700 2.2rem Georgia, serif; color: #ffe6ac; background: radial-gradient(circle at 40% 30%, #6a3f73, #1b1530);
+  font: 400 2.2rem var(--font-display); color: #ffe6ac; background: radial-gradient(circle at 40% 30%, #6a3f73, #1b1530);
   box-shadow: 0 0 18px #9b5fc7aa;
 }

@@ -55,7 +55,7 @@
   display: inline-grid; place-items: center;
   min-inline-size: 18px; block-size: 18px; padding-inline: 3px;
   border-radius: 6px; background: #f7f1e8; color: #1b2033;
-  font: 700 .72rem/1 Georgia, serif; text-decoration: line-through; text-decoration-color: #c2304a;
+  font: 400 .72rem/1 var(--font-display); text-decoration: line-through; text-decoration-color: #c2304a;
 }
 .arena-seat-voids span[data-red=true] { color: #a21e40; }
 
@@ -141,11 +141,6 @@
 }
 @keyframes skeleton-sweep { to { transform: translateX(100%); } }
 
-/* Screen changes cross-fade with a slight rise (View Transitions). */
-::view-transition-old(root) { animation: 140ms ease-in both screen-out; }
-::view-transition-new(root) { animation: 200ms cubic-bezier(.2, .8, .3, 1) both screen-in; }
-@keyframes screen-out { to { opacity: 0; } }
-@keyframes screen-in { from { opacity: 0; transform: translateY(8px); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-iteration-count: 1 !important; }

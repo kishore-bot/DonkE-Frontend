@@ -10,11 +10,27 @@ let renewer: Renewer | undefined;
 /** Lets `request` replace an expired access token once and retry. See shared/session. */
 export function setTokenRenewer(next?: Renewer) { renewer = next; }
 
-function send(path: string, token: string | undefined, body: object | undefined, method: string) {
+/**
+ * A request that hears nothing for this long fails instead of leaving its
+ * screen busy forever. It is longer than the slowest call (AI coaching and
+ * the 9 s voice long-poll).
+ */
+export const REQUEST_TIMEOUT_MS = 30_000;
+
+async function send(path: string, token: string | undefined, body: object | undefined, method: string) {
   const headers = new Headers();
   if (token) headers.set('Authorization', 'Bearer ' + token);
   if (body) headers.set('Content-Type', 'application/json');
-  return fetch('/api/v1' + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  try {
+    return await fetch('/api/v1' + path, {
+      method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (failure) {
+    if (failure instanceof DOMException && failure.name === 'TimeoutError') {
+      throw new ApiError('The server took too long to answer. Check your connection and try again.', 0, 'timeout');
+    }
+    throw failure;
+  }
 }
 
 async function requestResponse(path: string, token?: string, body?: object, method = body ? "POST" : "GET"): Promise<Response> {
