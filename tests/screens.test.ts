@@ -88,6 +88,32 @@ test('the first claim of the day opens the reward popup once, and Collect closes
 });
 
 describe('guest', () => {
+  test('opens a published Royal Knights trial with its fixed route', async () => {
+    const backend = open({ overrides: [
+      [/^GET \/seasons\/active\/manifest$/, {
+        season_id: 'season', pack_key: 'royal-trials-v1',
+        starts_at: '2020-01-01T00:00:00Z', ends_at: '2999-01-01T00:00:00Z',
+        pack: { anime_id: 'royal-knights-trials', title: 'Royal Knights Trials', description: 'A trial of trust.',
+          cast: [character], routes: ['storm', 'reef', 'seal'] },
+      }],
+      [/\/story\/chapters$/, [
+        { chapter_id: 'trial', act: 1, title: 'Room at the Table', opens_at: '2020-01-01T00:00:00Z',
+          requires: null, coins: 20, points: 40, status: 'ready' },
+        { chapter_id: 'rival', act: 2, title: 'Half a Step Apart', opens_at: '2999-01-01T00:00:00Z',
+          requires: 'trial', coins: 20, points: 35, status: 'scheduled' },
+      ]],
+    ] });
+    await click('Enter story mode');
+    await click('Season challenges and rewards');
+    await see('Trials scorecard');
+    expect(document.querySelector('.trials-scorecard')?.textContent).toContain('Opens');
+    await click('Open Room at the Table');
+    await see('A clerk sets out two chairs.');
+    expect(backend.called('POST /story/attempts')).toBe(false);
+    await click('Skip story');
+    await waitFor(() => backend.called('"chapter_id":"trial","route":"storm"'), 'trial route sent');
+  });
+
   test('plays a practice match from setup to result', async () => {
     const backend = open();
     await see('Welcome notice');
@@ -285,6 +311,18 @@ describe('guest', () => {
 });
 
 describe('signed-in player', () => {
+  test('shows an owned equipped card skin in the player hand with the same card labels', async () => {
+    open({ signedIn: true, overrides: [[/^GET \/store\/catalog$/, [
+      { sku: 'asta_cinder_cut_skin', label: 'Cinder Cut', slot: 'card_skin', price: 120,
+        owned: true, equipped: true, available: true },
+    ]]] });
+    await click('Play vs bots');
+    await click('Start practice');
+    await waitFor(() => !!document.querySelector('.arena-dock .face[data-skin="asta_cinder_cut_skin"]'), 'equipped skin');
+    expect(document.querySelector('.arena-dock button[aria-label="Ace of Spades"] .face')?.getAttribute('aria-label')).toBe('Ace of Spades');
+    expect(document.querySelector('.arena-dock button[aria-label="Two of Hearts"]')?.hasAttribute('disabled')).toBe(true);
+  });
+
   test('requires both a username and a character for a new online account', async () => {
     let setup = { display_name: 'Player 123', display_name_required: true, character_id: null as string | null,
       season_id: 'season', season_title: 'Season One', season_cast: [character] };

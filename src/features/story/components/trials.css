@@ -1,0 +1,81 @@
+.trials-scorecard {
+  --trials-brass: #f2ce91;
+  display: grid;
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+.trials-scorecard h3, .trials-scorecard h4 {
+  margin: 0;
+  color: var(--trials-brass);
+  font: 400 1.2rem/1.18 var(--font-display);
+}
+
+.trials-scorecard ol { list-style: none; display: grid; gap: .55rem; margin: 0; padding: 0; }
+.trials-scorecard li {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  gap: .45rem .65rem;
+  align-items: start;
+  padding: .75rem;
+  border: 1px solid #86694f;
+  border-radius: 14px;
+  background: #2c2034;
+}
+
+.trials-seal {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px solid var(--trials-brass);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  color: var(--trials-brass);
+  font-weight: 800;
+}
+
+.trials-scorecard li :is(button, small) { grid-column: 2; }
+.trials-scorecard button { min-block-size: 44px; }
+.trials-scorecard p { margin: .28rem 0 0; color: #fff6e9; }
+.trials-scorecard .trials-place, .trials-scorecard .trials-status { color: #d8c9da; font-size: .82rem; }
+.trials-scorecard li[data-status="cleared"] .trials-status { color: #c4ecbc; }
+
+.trials-preview { scroll-margin-block: 1rem; }
+.trials-preview-cover {
+  padding: 1.15rem;
+  overflow: hidden;
+  border-radius: 16px;
+  min-block-size: 15rem;
+  display: grid;
+  align-content: end;
+  background: linear-gradient(0deg, #170f20 0%, #170f20c9 34%, transparent 78%),
+    var(--trials-cover) center 28% / cover, #292035;
+  color: #fff5df;
+}
+
+.app-shell .realm-campaign .trials-preview .trials-preview-cover h2 {
+  font: 400 clamp(1.75rem, 7vw, 2.6rem)/1.02 var(--font-display);
+  color: #fff0cb;
+}
+.trials-preview-cover p { max-inline-size: 27rem; }
+.trials-preview-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: .75rem;
+  margin-block-start: .75rem;
+}
+.trials-preview-columns > section { min-inline-size: 0; padding: .75rem; border: 1px solid #755a4d; border-radius: 14px; background: #261c2d; }
+.trials-preview-columns h3 { margin: 0 0 .5rem; color: #f2ce91; }
+.trials-preview-columns label { display: grid; gap: .3rem; margin-block: .4rem; }
+.trials-preview-columns :is(button, select) { min-block-size: 44px; }
+.trials-preview-columns select { inline-size: 100%; min-inline-size: 0; }
+.trials-preview .stage { block-size: 15rem; margin-block: .65rem; border-radius: .6rem; overflow: hidden; }
+.trials-preview-media { width: 100%; max-height: 23rem; margin-block: .6rem; object-fit: contain; background: #140e1c; border-radius: .6rem; }
+.trials-preview-set { block-size: 15rem; margin-block: .6rem; border-radius: .6rem; overflow: hidden; background: #1a1423; }
+.trials-portraits { display: grid; grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); gap: .45rem; list-style: none; padding: 0; text-align: center; }
+.trials-portraits img { display: block; inline-size: 100%; border-radius: .6rem; aspect-ratio: 1; }
+.trials-cosmetics img { display: block; width: min(100%, 14rem); max-height: 13rem; margin: .65rem auto; object-fit: contain; }
+
+@media (forced-colors: active) {
+  .trials-seal, .trials-scorecard li, .trials-preview-columns > section { border-color: CanvasText; }
+}

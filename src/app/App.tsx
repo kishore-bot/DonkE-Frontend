@@ -13,6 +13,7 @@ import { GuideTour } from '../features/guide/components/GuideTour';
 import { guideSeen, markGuideSeen } from '../features/guide/helpers/guideSeen';
 import { HOME_GUIDE } from '../features/guide/steps';
 import { StoryChallenge } from '../features/story/components/StoryChallenge';
+import { isRoyalTrialsPreview } from '../features/story/content/royalTrials';
 import { beginDuel, findDuel } from '../features/story/helpers/campaignProgress';
 import type { CampaignDuel, StoryEntry } from '../features/story/types';
 import { preloadAnnouncer } from '../shared/audio/announcer';
@@ -61,10 +62,12 @@ const Replay = lazy(() => import('../features/replay/components/Replay').then(mo
 export default function App() {
   const [session, setSession] = usePlayerSession();
   const [challengeCode] = useState(() => new URLSearchParams(location.search).get('challenge'));
+  const [seasonPreview] = useState(isRoyalTrialsPreview);
   // A table saved before the tab was discarded (a locked phone) reopens first.
-  const [resuming] = useState(() => challengeCode || browserInvite(location) ? undefined : savedTable());
+  const [resuming] = useState(() => challengeCode || seasonPreview || browserInvite(location) ? undefined : savedTable());
   const [screen, setScreen] = useScreen((): Screen => {
     if (challengeCode) return 'challenge';
+    if (seasonPreview) return 'campaign';
     if (resuming) return 'table';
     return browserInvite(location) || shouldResumeMatch(session?.player.id) ? 'live_online' : 'home';
   });
@@ -73,7 +76,7 @@ export default function App() {
   const primaryNav = isTab(screen) || screen === 'campaign';
   const [onlineOpened, setOnlineOpened] = useState(screen === 'live_online');
   const [matchActive, setMatchActive] = useState(false);
-  const notice = useNotice();
+  const notice = useNotice(!seasonPreview);
   const [showRules, setShowRules] = useState(false);
   // First visit: tour the home screen once; How to Play can start it again.
   const [guideOpen, setGuideOpen] = useState(() => screen === 'home' && !guideSeen());

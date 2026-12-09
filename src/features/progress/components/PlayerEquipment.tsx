@@ -42,3 +42,8 @@ export function PlayerLoadout({ compact = false }: { compact?: boolean }) {
 export function usePlayerFrame() {
   return equipped(usePlayerCatalog().data, 'frame')?.sku;
 }
+
+export function usePlayerCardSkin() {
+  const { data } = usePlayerCatalog();
+  return data?.find(item => item.slot === 'card_skin' && item.owned && item.equipped)?.sku;
+}

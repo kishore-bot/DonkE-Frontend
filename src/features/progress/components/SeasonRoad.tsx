@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { asset } from '../../../shared/helpers/asset';
+import { ROYAL_TRIALS_PACK, royalTrialRewards } from '../../story/content/royalTrials';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { claim } from '../api/progress';
 import { roadPosition } from '../helpers/road';
@@ -88,13 +89,14 @@ export function SeasonRoad({ season, token, busy, run, onClaim }: {
           const claimed = claimedTier(tier);
           const locked = tier.points > season.points;
           const reward = tier.reward ? shopSlot(tier.reward) : undefined;
+          const royalReward = reward && season.season.pack_key === ROYAL_TRIALS_PACK ? royalTrialRewards.get(tier.tier) : undefined;
           const perk = perks.get(tier.tier);
           return <li key={tier.tier} data-tier={tier.tier} data-milestone={Boolean(reward)}
             data-state={claimed ? 'claimed' : locked ? 'locked' : 'ready'} data-current={index === position.next || undefined}>
             <div className="season-road-reward">
               <span className="season-road-chest" aria-hidden="true"><CloverIcon name={reward?.[1] ?? 'coin'} /></span>
-              <strong>{reward?.[0] ?? tier.coins + ' coins'}</strong>
-              {reward && <small>+{tier.coins} coins</small>}
+              <strong>{royalReward ?? reward?.[0] ?? tier.coins + ' coins'}</strong>
+              {reward && <small>{royalReward && reward[0] + ' · '}+{tier.coins} coins</small>}
             </div>
             <span className="season-road-node" aria-hidden="true">{tier.tier}</span>
             <button type="button" className="season-road-claim" aria-label={'Claim tier ' + tier.tier}

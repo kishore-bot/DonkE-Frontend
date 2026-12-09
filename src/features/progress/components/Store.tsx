@@ -4,6 +4,7 @@ import { useApiAction } from '../../../shared/hooks/useApiAction';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { characterArt, MatchCharacterAvatar } from '../../table/components/MatchCharacterAvatar';
+import { CardFace } from '../../table/components/CardFace';
 import { TableReaction } from '../../table/components/TableReaction';
 import { updateItem } from '../api/progress';
 import { dailyOffers, shopCategories, shopCharacter, shopCharacters, shopSlot, untilRotation, type ShopCategory } from '../helpers/store';
@@ -19,6 +20,7 @@ function ItemArt({ item }: { item: Item }) {
   const [, icon] = shopSlot(item.slot);
   return <span className="store-item-art" data-slot={item.slot} aria-hidden="true">
     {item.slot === 'card_back' ? <span className="player-card-back" data-sku={item.sku} />
+      : item.slot === 'card_skin' ? <CardFace card={{ rank: 'Ace', suit: 'Spades' }} skin={item.sku} />
       : item.slot === 'frame' ? <span className="store-frame-swatch" data-player-frame={item.sku}><CloverIcon name={icon} /></span>
       : <CloverIcon name={icon} />}
   </span>;

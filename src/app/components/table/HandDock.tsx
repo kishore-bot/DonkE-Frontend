@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cardKey } from '../../../domain/cards';
 import type { View } from '../../../domain/match';
 import type { usePractice } from '../../../features/practice/hooks/usePractice';
+import { usePlayerCardSkin } from '../../../features/progress/components/PlayerEquipment';
 import { PlayerPortrait, type ArenaPortrait } from '../../../features/table/components/ArenaSeats';
 import { HandSort } from '../../../features/table/components/HandSort';
 import { PlayingCard } from '../../../features/table/components/PlayingCard';
@@ -21,6 +22,7 @@ export function HandDock({ view, game, portrait, name, playing, practice, onView
   practice: boolean; onViewResult: () => void;
 }) {
   const [order, setOrder] = useState<SortOrder>(readSortOrder);
+  const skin = usePlayerCardSkin();
   const storyAttempt = asStoryAttempt(game.session);
   const events = game.session?.events ?? [];
   const legalCards = new Set(view.legal_moves.map(cardKey));
@@ -57,7 +59,7 @@ export function HandDock({ view, game, portrait, name, playing, practice, onView
             const key = cardKey(card);
             const ready = legalCards.has(key) && !locked;
             return <SwipeCard key={key} onSwipe={ready ? () => void game.submit(card) : undefined}>
-              <PlayingCard label={key} card={card}
+              <PlayingCard label={key} card={card} skin={skin}
                 playable={legalCards.has(key)} selected={game.selected && cardKey(game.selected) === cardKey(card)}
                 onPress={ready ? () => game.setSelected(card) : undefined} />
             </SwipeCard>;

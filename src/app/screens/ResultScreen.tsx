@@ -7,6 +7,7 @@ import { StandoutStrike } from '../../features/story/components/StandoutStrike';
 import { StoryCoach } from '../../features/story/components/StoryCoach';
 import { StoryReceipt } from '../../features/story/components/StoryReceipt';
 import { StoryScene } from '../../features/story/components/StoryScene';
+import { ROYAL_TRIALS_PACK, royalTrial } from '../../features/story/content/royalTrials';
 import { portraitName, seatPortrait } from '../../features/table/components/ArenaSeats';
 import { MatchPlacements } from '../../features/table/components/MatchPlacements';
 import type { CampaignDuel, StoryEntry } from '../../features/story/types';
@@ -23,6 +24,10 @@ export function ResultScreen({ game, session, duel, practice, onDuel, onNextChap
 }) {
   const view = game.session?.view;
   const storyAttempt = asStoryAttempt(game.session);
+  const trial = storyAttempt?.pack_key === ROYAL_TRIALS_PACK ? royalTrial(storyAttempt.chapter_id) : undefined;
+  const trialEscaped = Boolean(view?.escape_order.includes(0));
+  const trialCleared = trialEscaped && storyAttempt?.objective?.met === true;
+  const trialLines = trial && (!trialEscaped ? trial.lose : trialCleared ? trial.win : undefined);
   const story = game.story;
   const comparison = story && 'comparison' in story ? story.comparison : undefined;
   const title = view?.outcome?.reason === 'all_safe' ? 'Everyone escaped'
@@ -57,6 +62,9 @@ export function ResultScreen({ game, session, duel, practice, onDuel, onNextChap
         </div>}
         {storyAttempt && <StoryReceipt attempt={storyAttempt} token={session?.access_token} challenge={Boolean(comparison)} archived={Boolean(story && 'archive' in story)} />}
       </section>
+      {trialLines && <section className="clover-panel story-result-summary" aria-label={trialCleared ? 'Trial clear dialogue' : 'Trial loss dialogue'}>
+        {trialLines.map(line => <p key={line.text}><strong>{line.who === 'Narrator' ? '' : line.who + ' · '}</strong>{line.text}</p>)}
+      </section>}
       {storyAttempt && view && comparison && <section className="season-panel">
         <h2>Challenge comparison</h2>
         <p>Shared result · {comparison.escaped ? 'Escaped' : 'Caught'} · {comparison.plays} card plays</p>

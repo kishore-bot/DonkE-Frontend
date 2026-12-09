@@ -4,6 +4,7 @@ import type { Session } from '../../auth/types';
 import { StoryChapters } from '../../story/components/StoryChapters';
 import { StoryProgress } from '../../story/components/StoryProgress';
 import { StoryScene } from '../../story/components/StoryScene';
+import { ROYAL_TRIALS_PACK } from '../../story/content/royalTrials';
 import type { StoryEntry } from '../../story/types';
 import { characterSelection } from '../api/season';
 import type { Character } from '../types';
@@ -54,6 +55,7 @@ export function Roster({ cast, seasonId, packKey, routes, session, onStory }: {
 
   const chosen = cast.find(item => item.id === selected);
   const lead = chosen ?? cast[0];
+  const royal = packKey === ROYAL_TRIALS_PACK;
   return <>
     <div className="season-cast" role="group" aria-label="Season characters">
       {cast.map(item => <button key={item.id} type="button" aria-pressed={preview?.id === item.id} onClick={() => {
@@ -74,18 +76,18 @@ export function Roster({ cast, seasonId, packKey, routes, session, onStory }: {
         <button type="button" onClick={() => setPreview(undefined)}>Close preview</button>
       </div>
     </div>}
-    {routes.length > 1 ? <label>Story route <select value={route}
+    {!royal && (routes.length > 1 ? <label>Story route <select value={route}
       onChange={event => setRoute(routes.find(candidate => candidate === event.target.value) ?? routes[0])}>
       {routes.map(candidate => <option key={candidate} value={candidate}>{storyRouteLabels[candidate]}</option>)}
-    </select></label> : route && <p>{storyRouteLabels[route]}</p>}
-    <div className="season-actions story-progress">
+    </select></label> : route && <p>{storyRouteLabels[route]}</p>)}
+    {!royal && <div className="season-actions story-progress">
       <button type="button" disabled={loading || saving} onClick={() => onStory({ seasonId, character: lead, token, adaptive, route })}>
         Play story duel
       </button>
-    </div>
+    </div>}
     <label><input type="checkbox" checked={adaptive} onChange={event => setAdaptive(event.target.checked)} /> Adaptive rival</label>
-    <StoryChapters seasonId={seasonId} token={token} disabled={loading || saving}
-      play={chapterId => onStory({ seasonId, chapterId, character: lead, token, adaptive, route })} />
+    <StoryChapters seasonId={seasonId} packKey={packKey} routes={routes} token={token} disabled={loading || saving}
+      play={(chapterId, chapterRoute) => onStory({ seasonId, chapterId, character: lead, token, adaptive, route: chapterRoute ?? route })} />
     {token && <EmoteLoadout key={seasonId + token} seasonId={seasonId} token={token} packKey={packKey} character={loading ? undefined : chosen} />}
     {token && <StoryProgress seasonId={seasonId} token={token} characterId={selected} scene={{ pack_key: packKey, character: lead }} />}
     {error && <p role="alert">{error}</p>}

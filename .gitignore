@@ -5,3 +5,6 @@ dist/
 .env.*
 !.env.example
 !.env.podman.example
+
+# Season preview art: licence check first, then the season media bucket (docs/royal-knights-trials.md)
+season-assets/
