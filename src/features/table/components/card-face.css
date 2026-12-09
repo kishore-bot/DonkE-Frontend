@@ -43,6 +43,10 @@
   --card-edge: #8c6d35;
   --card-pattern: linear-gradient(90deg,#f8efd9 46%,#e6cfa0 49%,#f8efd9 54%);
 }
+/* The skin's card stock art from the season bucket sits on top; its CSS pattern shows while it loads. */
+.face[data-skin-art] {
+  background: var(--donke-card-stock) center/100% 100%, var(--card-pattern, #fffaf0), #fffaf0;
+}
 .face::before {
   content: '';
   position: absolute;

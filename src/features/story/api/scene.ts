@@ -1,8 +1,10 @@
 import { ApiError, isRecord, request } from '../../../shared/api/http';
+import { isPackAsset } from '../../season/helpers/packAsset';
 import type { Cue, CueMoment, SceneIdentity } from '../types';
 
+/** An approved upload, or a season file from the media bucket. */
 const isMediaUrl = (value: unknown): value is string =>
-  typeof value === 'string' && /^\/api\/v1\/story\/media\/[a-f0-9-]{36}$/i.test(value);
+  typeof value === 'string' && (/^\/api\/v1\/story\/media\/[a-f0-9-]{36}$/i.test(value) || isPackAsset(value));
 
 export async function loadCue(attempt: SceneIdentity, moment: CueMoment): Promise<Cue | null> {
   const path = '/story/cues/' + encodeURIComponent(attempt.pack_key) + '/' + encodeURIComponent(attempt.character.id) + '/' + moment;

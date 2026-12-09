@@ -79,3 +79,14 @@
 @media (forced-colors: active) {
   .trials-seal, .trials-scorecard li, .trials-preview-columns > section { border-color: CanvasText; }
 }
+
+/* Key art crops to a banner on the faces and the seal (kept in the middle of the artwork). */
+.trials-key-art {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(9rem, 38vw, 14rem);
+  object-fit: cover;
+  object-position: center 42%;
+  border-radius: 14px;
+  background: #292035;
+}

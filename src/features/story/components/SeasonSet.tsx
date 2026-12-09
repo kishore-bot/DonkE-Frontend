@@ -8,7 +8,7 @@ function SetModel({ url }: { url: string }) {
   return <primitive object={scene} />;
 }
 
-export default function RoyalSetPreview({ url }: { url: string }) {
+export default function SeasonSet({ url }: { url: string }) {
   const fallback = <p role="status">3D stage is unavailable on this device.</p>;
   return <div className="trials-preview-set">
     <SceneBoundary fallback={fallback}>

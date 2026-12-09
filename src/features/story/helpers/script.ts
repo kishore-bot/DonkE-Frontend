@@ -4,7 +4,17 @@
 // before the duel, after a win and after a loss. `who` is the speaker's name;
 // "Narrator" has no portrait. The dialogue below was written for DonKE and
 // follows the order of the early story arcs.
-import type { Campaign } from '../types';
+import { packAsset } from '../../season/helpers/packAsset';
+import { ROYAL_TRIALS_PACK } from '../content/royalTrials';
+import type { Campaign, FightVideo } from '../types';
+
+// Yuno's sets and motion comics are kept in the season media bucket.
+const yunoSet = (chapter: string) => packAsset(ROYAL_TRIALS_PACK, 'yuno_' + chapter + '_stage');
+const yunoClip = (chapter: string, title: string): FightVideo => ({
+  title,
+  src: packAsset(ROYAL_TRIALS_PACK, 'yuno_' + chapter + '_fight'),
+  poster: packAsset(ROYAL_TRIALS_PACK, 'yuno_' + chapter + '_still'),
+});
 
 export const campaign: Campaign = [
   {
@@ -103,6 +113,7 @@ export const campaign: Campaign = [
       {
         id: 'night', title: 'The Night in Hage', place: 'Hage village', level: 'easy', stage: 'hage',
         rivals: ['Revchi'],
+        set: yunoSet('night'), fight: yunoClip('night', 'Yuno vs Revchi'),
         before: [
           { who: 'Narrator', text: 'Grimoire night, from Yuno’s side. Chains close around him before he can open the book.' },
           { who: 'Revchi', text: 'A four-leaf grimoire, wasted on an orphan.', attack: true },
@@ -122,6 +133,7 @@ export const campaign: Campaign = [
       {
         id: 'candidate', title: 'The Golden Candidate', place: 'Royal capital', level: 'easy',
         rivals: ['Salim'],
+        set: yunoSet('candidate'), fight: yunoClip('candidate', 'Yuno vs Salim'),
         before: [
           { who: 'Narrator', text: 'The entrance exam. Every captain wants a look at the four-leaf grimoire.' },
           { who: 'Salim', text: 'A peasant with four leaves? Let me show them what noble magic looks like.' },
@@ -139,6 +151,7 @@ export const campaign: Campaign = [
       {
         id: 'place', title: 'Earn Your Place', place: 'Golden Dawn headquarters', level: 'medium',
         rivals: ['Klaus', 'Senior Knight'],
+        set: yunoSet('place'), fight: yunoClip('place', 'Yuno vs Klaus'),
         before: [
           { who: 'Klaus', text: 'A commoner in the Golden Dawn must prove he belongs.' },
           { who: 'Mimosa', text: 'Klaus, please be kind to him.' },
@@ -156,6 +169,7 @@ export const campaign: Campaign = [
       {
         id: 'dungeon', title: 'The Dungeon', place: 'Border dungeon', level: 'hard',
         rivals: ['Mars', 'Lotus'],
+        set: yunoSet('dungeon'), fight: yunoClip('dungeon', 'Yuno vs Mars and Lotus'),
         before: [
           { who: 'Narrator', text: 'The Golden Dawn enters the border dungeon. The Diamond Kingdom is already inside.' },
           { who: 'Mars', text: 'My orders are clear. Leave or be removed.' },

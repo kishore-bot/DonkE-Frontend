@@ -1,4 +1,5 @@
 import type { StoryRoute } from '../../../domain/story';
+import { packAsset } from '../../season/helpers/packAsset';
 import type { StoryChapter } from '../types';
 
 export const ROYAL_TRIALS_PACK = 'royal-trials-v1';
@@ -86,4 +87,21 @@ export const royalTrials: readonly RoyalTrial[] = [
 
 export function royalTrial(chapterId: string) {
   return royalTrials.find(chapter => chapter.id === chapterId);
+}
+
+/** Card skins whose card stock art is in this pack's bucket folder. */
+const royalCardSkins = new Set([
+  'asta_cinder_cut_skin', 'yuno_windfold_skin', 'noelle_tideglass_skin',
+  'yami_after_hours_skin', 'black_bulls_workshop_skin', 'golden_dawn_daybreak_skin',
+]);
+
+export function cardSkinArt(sku: string | undefined) {
+  return sku && royalCardSkins.has(sku) ? packAsset(ROYAL_TRIALS_PACK, sku) : undefined;
+}
+
+/** Rivals with a bucket portrait, keyed by the name used in chapter scripts. */
+const royalPortraits = new Set(['Revchi', 'Heath', 'Mars', 'Lotus', 'Salim']);
+
+export function rivalPortrait(name: string) {
+  return royalPortraits.has(name) ? packAsset(ROYAL_TRIALS_PACK, name.toLowerCase() + '_portrait') : undefined;
 }

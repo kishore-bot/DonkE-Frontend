@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { StoryRoute } from '../../../domain/story';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
-import { royalTrials, type RoyalTrial } from '../content/royalTrials';
+import { packAsset } from '../../season/helpers/packAsset';
+import { ROYAL_TRIALS_PACK, royalTrials, type RoyalTrial } from '../content/royalTrials';
 import type { Chapter } from '../types';
 import { DialogueScene } from './DialogueScene';
 import './trials.css';
@@ -35,6 +36,8 @@ export function TrialsScorecard({ chapters, routes = [], disabled, play }: {
     }} />;
 
   return <section className="trials-scorecard" aria-label="Trials scorecard">
+    {!preview && <img className="trials-key-art" src={packAsset(ROYAL_TRIALS_PACK, 'royal_trials_key_art')} alt=""
+      width="768" height="1152" loading="lazy" decoding="async" />}
     <h3>Trials scorecard</h3>
     <ol>{royalTrials.map((trial, index) => {
       const row = chapters?.find(item => item.chapter_id === trial.id);
