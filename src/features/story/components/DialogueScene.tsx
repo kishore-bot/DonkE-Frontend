@@ -6,8 +6,8 @@ import { CampaignStageView } from './CampaignStageView';
 import { SpeakerPortrait } from './SpeakerPortrait';
 
 /** The story told one line at a time. The player sets the pace and can skip. */
-export function DialogueScene({ chapter, lines, doneLabel, onDone, onBack }: {
-  chapter: StoryChapter; lines: readonly Line[]; doneLabel: string; onDone: () => void; onBack?: () => void;
+export function DialogueScene({ chapter, lines, doneLabel, disabled, onDone, onBack }: {
+  chapter: StoryChapter; lines: readonly Line[]; doneLabel: string; disabled?: boolean; onDone: () => void; onBack?: () => void;
 }) {
   const [index, setIndex] = useState(0);
   const line = lines[Math.min(index, lines.length - 1)]!;
@@ -28,9 +28,9 @@ export function DialogueScene({ chapter, lines, doneLabel, onDone, onBack }: {
     <small className="story-count">{index + 1} / {lines.length}</small>
     <div className="story-actions">
       {onBack && <ExpressivePressable className="clover-button clover-quiet" feedback="tap" onPress={onBack}>Chapters</ExpressivePressable>}
-      {!last && <ExpressivePressable className="clover-button clover-quiet" feedback="tap" onPress={onDone}>Skip story</ExpressivePressable>}
+      {!last && <ExpressivePressable className="clover-button clover-quiet" feedback="tap" disabled={disabled} onPress={onDone}>Skip story</ExpressivePressable>}
       <ExpressivePressable className="clover-button clover-primary" feedback="confirm"
-        onPress={() => last ? onDone() : setIndex(index + 1)}>{last ? doneLabel : 'Next'}</ExpressivePressable>
+        disabled={last && disabled} onPress={() => last ? onDone() : setIndex(index + 1)}>{last ? doneLabel : 'Next'}</ExpressivePressable>
     </div>
   </section>;
 }

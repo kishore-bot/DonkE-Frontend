@@ -3,6 +3,7 @@ import { cardKey } from '../../../domain/cards';
 import type { Card, View } from '../../../domain/match';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
+import { usePlayerCardSkin } from '../../progress/components/PlayerEquipment';
 import { PlayerPortrait, type ArenaPortrait } from '../../table/components/ArenaSeats';
 import { CardFace } from '../../table/components/CardFace';
 import { HandSort } from '../../table/components/HandSort';
@@ -20,6 +21,7 @@ export function HandControls({ playerId, gameId, view, preparing, playable, pend
   onSelect: (card: Card) => void; onPlay: (swiped?: Card) => void;
 }) {
   const [preferences, setPreferences] = useState(() => readHandPreferences(playerId, gameId));
+  const skin = usePlayerCardSkin();
   const { order, custom } = preferences;
   const [arranging, setArranging] = useState(false);
   const [picked, setPicked] = useState<string>();
@@ -76,7 +78,7 @@ export function HandControls({ playerId, gameId, view, preparing, playable, pend
         onDragEnd={() => { drag.current = undefined; }}
         onDragOver={event => { if (sorting) event.preventDefault(); }}
         onDrop={event => { event.preventDefault(); if (sorting && drag.current) move(drag.current, index); }}
-        onClick={() => sorting ? setPicked(key) : onSelect(card)}><CardFace card={card} /></button></SwipeCard>;
+        onClick={() => sorting ? setPicked(key) : onSelect(card)}><CardFace card={card} skin={skin} /></button></SwipeCard>;
     })}</div>
     {preparing ? <p className="hand-prep-note"><CloverIcon name="clock" />Play begins automatically when the timer ends.</p> : <>
       <p className="hand-hint">Swipe a card up to play it</p>

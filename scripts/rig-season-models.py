@@ -23,7 +23,7 @@ def rotation(x=0, y=0, z=0):
     )
 
 
-def rig(source: Path, destination: Path) -> None:
+def rig(source: Path, destination: Path, *, extra_joints: dict[str, int] | None = None) -> None:
     raw = source.read_bytes()
     json_size = struct.unpack_from("<I", raw, 12)[0]
     model = json.loads(raw[20 : 20 + json_size])
@@ -90,9 +90,13 @@ def rig(source: Path, destination: Path) -> None:
             "inverseBindMatrices": accessor(inverse, SCALAR, "MAT4", 5),
         }
     ]
-    for node_index, bone in enumerate((1, 2, 3, 4), start=2):
-        nodes[node_index]["skin"] = 0
-        mesh = model["meshes"][nodes[node_index]["mesh"]]
+    mesh_joints = {"Torso": 1, "Head": 2, "Card": 3, "Prop": 4, **(extra_joints or {})}
+    for node in nodes[:root]:
+        bone = mesh_joints.get(node["name"])
+        if bone is None:
+            continue
+        node["skin"] = 0
+        mesh = model["meshes"][node["mesh"]]
         for primitive in mesh["primitives"]:
             attributes = primitive["attributes"]
             count = model["accessors"][attributes["POSITION"]]["count"]

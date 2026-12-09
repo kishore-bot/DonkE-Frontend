@@ -162,6 +162,7 @@
 .store-item-art[data-slot=emote] { --item-light: #a65fb0d9; --item-ink: #f5c6f9; }
 .store-item-art[data-slot=card_back] { --item-light: #4d8aa3d9; --item-dark: #161d31; }
 .store-item-art[data-slot=card_skin] { --item-light: #4fa38ad9; --item-dark: #13241f; --item-ink: #c8f5e4; }
+.store-item-art[data-slot=card_skin] .face { --card-width: 32px; border-radius: 4px; }
 .store-item-art[data-slot=frame] { --item-light: #a8649ad9; --item-ink: #fad6ee; }
 .store-item-art[data-slot=title] { --item-light: #b08a4ccc; --item-ink: var(--color-brand); }
 .store-item-art .player-card-back { width: 44px; height: 62px; transform: rotate(-10deg); box-shadow: 0 6px 12px #0008; }

@@ -9,15 +9,40 @@
   inline-size: var(--card-width);
   aspect-ratio: 5 / 7;
   overflow: hidden;
-  border: 1px solid #b3a793;
+  border: 1px solid var(--card-edge, #b3a793);
   border-radius: 8px;
   color: var(--ink);
-  background: linear-gradient(145deg,#fffefaef,#f6f1e7e8), #fffaf0 var(--donke-card-stock) center/100% 100%;
+  background: var(--card-pattern, linear-gradient(145deg,#fffefaef,#f6f1e7e8)),
+    #fffaf0 var(--donke-card-stock) center/100% 100%;
   box-shadow: inset 0 0 0 1px #fff, 0 2px #ae9f89, 0 4px 8px #08081266;
   font: 750 1rem/1 system-ui,sans-serif;
   text-shadow: none;
 }
 .face.red { --ink: #a21e40; }
+.face[data-skin="asta_cinder_cut_skin"] {
+  --card-edge: #9c514a;
+  --card-pattern: linear-gradient(145deg,#faeee4 42%,#efc5b4 43%,#faeee4 46%,#ebd9d1 100%);
+}
+.face[data-skin="yuno_windfold_skin"] {
+  --card-edge: #50776f;
+  --card-pattern: linear-gradient(25deg,#edf6ef 28%,#d0e7d9 29%,#edf6ef 52%,#c7e4d6 53%,#e7f2e8 64%);
+}
+.face[data-skin="noelle_tideglass_skin"] {
+  --card-edge: #4b7c91;
+  --card-pattern: radial-gradient(80% 90% at 95% 105%,#e9f7f5,#c8e3e8 62%,#eef4f4 67%);
+}
+.face[data-skin="yami_after_hours_skin"] {
+  --card-edge: #79583e;
+  --card-pattern: linear-gradient(155deg,#f5ede6 46%,#e3d5e5 52%,#f5ede6 59%,#e6d5c8 100%);
+}
+.face[data-skin="black_bulls_workshop_skin"] {
+  --card-edge: #7f4f48;
+  --card-pattern: repeating-linear-gradient(40deg,#f5edd6 0 14px,#eee3c9 15px 16px);
+}
+.face[data-skin="golden_dawn_daybreak_skin"] {
+  --card-edge: #8c6d35;
+  --card-pattern: linear-gradient(90deg,#f8efd9 46%,#e6cfa0 49%,#f8efd9 54%);
+}
 .face::before {
   content: '';
   position: absolute;
