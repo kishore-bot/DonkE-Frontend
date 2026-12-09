@@ -2,15 +2,29 @@ import type { CSSProperties } from 'react';
 import { cardKey, isRedSuit, rankLabel, suits } from '../../../domain/cards';
 import type { Card } from '../../../domain/match';
 import { asset } from '../../../shared/helpers/asset';
+import { cardSkinArt } from '../../story/content/royalTrials';
 import './card-face.css';
 
-const cardStock = { '--donke-card-stock': 'url(' + asset('/art/grimoire-card-stock.webp') + ')' } as CSSProperties;
+const stock = (url: string) => ({ '--donke-card-stock': 'url(' + url + ')' }) as CSSProperties;
+const cardStock = stock(asset('/art/grimoire-card-stock.webp'));
+/** One style object per skin, so a hand of skinned cards shares it. */
+const skinStock = new Map<string, CSSProperties>();
+
+function stockFor(skin: string | undefined) {
+  const art = cardSkinArt(skin);
+  if (!skin || !art) return cardStock;
+  let style = skinStock.get(skin);
+  if (!style) skinStock.set(skin, style = stock(art));
+  return style;
+}
 
 export function CardFace({ card, skin }: { card: Card; skin?: string }) {
   const rank = rankLabel(card.rank);
-  const pip = suits[card.suit] + '\uFE0E';
-  return <span className={'face ' + (isRedSuit(card.suit) ? 'red' : '')} style={cardStock}
-    role="img" aria-label={cardKey(card)} data-rank={card.rank} data-skin={skin}>
+  const pip = suits[card.suit] + '︎';
+  const style = stockFor(skin);
+  return <span className={'face ' + (isRedSuit(card.suit) ? 'red' : '')} style={style}
+    role="img" aria-label={cardKey(card)} data-rank={card.rank} data-skin={skin}
+    data-skin-art={style === cardStock ? undefined : ''}>
     <span className="card-index" aria-hidden="true">{rank}</span>
     <span className="card-suit-index" aria-hidden="true">{pip}</span>
     <strong className="card-pip" aria-hidden="true">{pip}</strong>

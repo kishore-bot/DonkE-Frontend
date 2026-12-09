@@ -319,6 +319,9 @@ describe('signed-in player', () => {
     await click('Play vs bots');
     await click('Start practice');
     await waitFor(() => !!document.querySelector('.arena-dock .face[data-skin="asta_cinder_cut_skin"]'), 'equipped skin');
+    const skinned = document.querySelector<HTMLElement>('.arena-dock .face[data-skin="asta_cinder_cut_skin"]')!;
+    expect(skinned.hasAttribute('data-skin-art')).toBe(true);
+    expect(skinned.style.getPropertyValue('--donke-card-stock')).toContain('/story/packs/royal-trials-v1/assets/asta_cinder_cut_skin');
     expect(document.querySelector('.arena-dock button[aria-label="Ace of Spades"] .face')?.getAttribute('aria-label')).toBe('Ace of Spades');
     expect(document.querySelector('.arena-dock button[aria-label="Two of Hearts"]')?.hasAttribute('disabled')).toBe(true);
   });

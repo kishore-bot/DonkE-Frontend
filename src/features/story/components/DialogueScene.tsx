@@ -17,8 +17,8 @@ export function DialogueScene({ chapter, lines, doneLabel, disabled, onDone, onB
 
   return <section className="story-scene clover-panel" aria-label={chapter.title}>
     <header><small>{chapter.place}</small><h2>{chapter.title}</h2></header>
-    {chapter.stage && <CampaignStageView stage={chapter.stage} place={chapter.place} fight={chapter.fight}
-      astaEmotes={!!chapter.fight} beat={index} cue={actor ? { actor, rivalIndex, sequence: index + 1 } : undefined} />}
+    {(chapter.stage || chapter.set) && <CampaignStageView stage={chapter.stage} set={chapter.set} place={chapter.place}
+      fight={chapter.fight} astaEmotes={!!chapter.fight && !chapter.set} beat={index} cue={actor ? { actor, rivalIndex, sequence: index + 1 } : undefined} />}
     <div className="story-line" data-narrator={line.who === 'Narrator'} key={index} aria-live="polite">
       {line.who !== 'Narrator' && <SpeakerPortrait name={line.who} />}
       <div>{line.who !== 'Narrator' && <strong>{line.who}</strong>}<p>{line.text}</p>

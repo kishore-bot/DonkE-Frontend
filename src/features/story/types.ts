@@ -7,9 +7,12 @@ import type { Character } from '../season/types';
 /** One line of dialogue. `attack` plays the speaker's 3D move where there is one. */
 export type Line = { who: string; text: string; attack?: boolean; voice?: string };
 export type CampaignStage = 'hage' | 'exam' | 'saussy' | 'dungeon';
-export type FightVideo = { title: string; file: string };
+/** A bundled clip in /videos by file name, or a bucket clip by URL with its still. */
+export type FightVideo = { title: string; file: string } | { title: string; src: string; poster: string };
 export type StoryChapter = {
   id: string; title: string; place: string; level: Difficulty; stage?: CampaignStage; fight?: FightVideo;
+  /** A prebuilt 3D set (GLB URL) shown instead of the procedural stage. */
+  set?: string;
   /** Opponent names in seat order, after the player. */
   rivals: string[];
   before: Line[]; win: Line[]; lose: Line[];

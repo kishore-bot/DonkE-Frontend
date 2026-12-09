@@ -465,6 +465,18 @@ export const borrowedSeats = [
 
 ## D. Production asset manifest
 
+**Bucket delivery (December 2026).** All 52 files in `season-assets/royal-trials-v1/` are in the season media bucket under `seasons/royal-trials-v1/{character_or_category}/{asset_id}-{sha256}.{ext}`. The backend lists each production ID against its object key in [pack_assets.py](../../DonkE-Backend/app/modules/story/helpers/pack_assets.py) and serves it at `/api/v1/story/packs/royal-trials-v1/assets/{asset_id}`, a redirect to a five-minute signed URL that browsers may reuse for four minutes. To replace a file, upload it under its new hash and change its key in that table. The local folder is ignored by git until the licence check clears the artwork for the public repository.
+
+Wired in the client:
+
+- **Season cast.** The six rigs are the `royal-trials-v1` cast models. The scene endpoint returns the bucket rig until an admin upload is approved for that character.
+- **Chapters.** The server runs `trial`, `rival` and `finale` with fixed routes `storm`, `reef` and `seal`, and rejects any other route.
+- **Store.** The six card skins are catalog items at the prices above. The equipped skin's card stock art replaces the face stock in the hand; its CSS pattern shows while the art loads.
+- **Scorecard.** The key art heads the live Trials scorecard.
+- **Campaign.** Yuno's four chapters show their 3D set and play their motion comic with its still as the poster. Revchi, Heath, Mars, Lotus and Salim speak with their portraits.
+
+Still to connect: Asta's three stage sets (her chapters keep the procedural arena and its animated rivals), the bundle card backs and frames, the festival and tier-reward art, and the medal charms. Each needs catalog or reward entries before it has a place to show.
+
 **Assumption:** Keep new assets off the first-screen path. The existing public assets supply the generic rig fallbacks. The 20 store emotes, six medal signatures and tier emote use the described motion and effects in code. Titles use text, and bundles reuse the four item previews. These treatments require no separate media files.
 
 - **Admin bucket** uses the approved season-media workflow for character rigs and seasonal voice. The API assigns a UUID on upload. For example, `royal_asta_rig` is the production ID, while its object key is `seasons/royal-trials-v1/asta/{uuid}-{sha256}.glb`. Record the UUID against the production ID after approval. Voice uses mono 24 kHz, 16-bit PCM WAV as the working export. The upload cap is 4 MiB and 30 seconds. Approve captions first, then upload and publish the two recordings against their locale slots.
@@ -571,7 +583,7 @@ export const borrowedSeats = [
 
 ### Local media and preview
 
-Open [the development preview](http://localhost:5173/?season-preview=royal-trials-v1) while Vite is running. It has the three openings, six character rigs with motion controls, seven 3D sets, four illustrated motion-comic clips, five portraits and a skin gallery. The active-season flow uses the published manifest and server chapter status. The preview uses local files and does not submit attempts or grant progress.
+Open [the development preview](http://localhost:5173/?season-preview=royal-trials-v1) while Vite is running. It has the three openings, six character rigs with motion controls, seven 3D sets, four illustrated motion-comic clips, five portraits and a skin gallery. The active-season flow uses the published manifest and server chapter status. The preview reads every file from the season bucket through the API and does not submit attempts or grant progress.
 
 The [local asset directory](../season-assets/royal-trials-v1/) contains 52 deliverables. Its 13 GLBs are stylized figurines and lightweight sets for staging, and its four 12-second videos use original illustrations, animated camera cuts and mana effects. The 35 WebPs cover the portraits, store and reward artwork, key art and four clip stills. The preview media stays outside the production public bundle. Voice recordings and release approval are separate production work.
 

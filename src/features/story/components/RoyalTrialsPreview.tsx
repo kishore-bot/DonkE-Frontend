@@ -1,12 +1,12 @@
 import { lazy, Suspense, useState, type CSSProperties } from 'react';
-import { asset } from '../../../shared/helpers/asset';
+import { packAsset } from '../../season/helpers/packAsset';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import type { StageMotion } from '../../home/types';
 import { ROYAL_TRIALS_PACK } from '../content/royalTrials';
 import { TrialsScorecard } from './TrialsScorecard';
 
 const Stage = lazy(() => import('../../home/components/Stage'));
-const RoyalSetPreview = lazy(() => import('./RoyalSetPreview'));
+const SeasonSet = lazy(() => import('./SeasonSet'));
 const cast = [
   ['asta', 'Asta', 'crimson'], ['yuno', 'Yuno', 'tempest'], ['noelle', 'Noelle', 'tempest'],
   ['langris', 'Langris', 'crimson'], ['finral', 'Finral', 'tempest'], ['mimosa', 'Mimosa', 'tempest'],
@@ -24,7 +24,7 @@ const skins = [
   ['black_bulls_workshop_skin', 'Bulls’ Workshop'], ['golden_dawn_daybreak_skin', 'Dawn Ledger'],
 ] as const;
 const motions = [['strike', 'Strike'], ['victory', 'Victory'], ['transform', 'Transform']] as const;
-const media = (file: string) => asset('season-assets/' + ROYAL_TRIALS_PACK + '/' + file);
+const media = (id: string) => packAsset(ROYAL_TRIALS_PACK, id);
 
 export default function RoyalTrialsPreview() {
   const [rig, setRig] = useState<(typeof cast)[number]>(cast[0]);
@@ -33,10 +33,10 @@ export default function RoyalTrialsPreview() {
   const [view, setView] = useState<'still' | 'set' | 'clip'>('still');
   const [skin, setSkin] = useState<(typeof skins)[number]>(skins[0]);
   const yuno = scene[0].startsWith('yuno_');
-  const still = media(scene[0] + '_still.webp');
+  const still = media(scene[0] + '_still');
 
   return <section className="season-panel trials-preview" aria-labelledby="trials-preview-heading">
-    <header className="trials-preview-cover" style={{ '--trials-cover': 'url(' + media('royal_trials_key_art.webp') + ')' } as CSSProperties}>
+    <header className="trials-preview-cover" style={{ '--trials-cover': 'url(' + media('royal_trials_key_art') + ')' } as CSSProperties}>
       <div><p>Season 2 development preview</p>
         <h2 id="trials-preview-heading">Royal Knights Trials</h2>
         <p>Earn your seat at the royal table. When the final bell rings, watch the empty chair.</p>
@@ -52,7 +52,7 @@ export default function RoyalTrialsPreview() {
           setAnimation({ take: 0 });
         }}>{cast.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
         <Suspense fallback={<p role="status">Loading character…</p>}>
-          <Stage key={rig[0]} hero theme={rig[2]} modelUrl={media('royal_' + rig[0] + '_rig.glb')}
+          <Stage key={rig[0]} hero theme={rig[2]} modelUrl={media('royal_' + rig[0] + '_rig')}
             signature={animation.take} motion={animation.motion} fallbackMark={rig[1]} />
         </Suspense>
         <div className="season-actions">{motions.map(([motion, label]) => <button key={motion} type="button"
@@ -70,16 +70,16 @@ export default function RoyalTrialsPreview() {
           {yuno && <button type="button" aria-pressed={view === 'clip'} onClick={() => setView('clip')}>Watch motion comic</button>}
         </div>
         {view === 'set' ? <Suspense fallback={<p role="status">Loading stage…</p>}>
-          <RoyalSetPreview key={scene[0]} url={media(scene[0] + '_stage.glb')} />
+          <SeasonSet key={scene[0]} url={media(scene[0] + '_stage')} />
         </Suspense> : view === 'clip' ? <video key={scene[0]} className="trials-preview-media" aria-label={scene[1] + ' motion comic'}
-          src={media(scene[0] + '_fight.webm')} poster={still} preload="metadata" controls playsInline muted />
+          src={media(scene[0] + '_fight')} poster={still} preload="metadata" controls playsInline muted />
           : yuno ? <img className="trials-preview-media" src={still} alt={scene[1] + ' story illustration'} loading="lazy" />
             : <p>{scene[1]}</p>}
       </section>
       <section aria-labelledby="trial-rivals-heading">
         <h3 id="trial-rivals-heading">Rival portraits</h3>
         <ul className="trials-portraits">{rivals.map(name => <li key={name}>
-          <img src={media(name.toLowerCase() + '_portrait.webp')} alt="" width="512" height="512" loading="lazy" />{name}
+          <img src={media(name.toLowerCase() + '_portrait')} alt="" width="512" height="512" loading="lazy" />{name}
         </li>)}</ul>
       </section>
       <section className="trials-cosmetics" aria-labelledby="trial-cosmetics-heading">
@@ -88,7 +88,7 @@ export default function RoyalTrialsPreview() {
         <select id="trial-skin" value={skin[0]} onChange={event => setSkin(skins.find(item => item[0] === event.target.value) ?? skins[0])}>
           {skins.map(([sku, label]) => <option key={sku} value={sku}>{label}</option>)}
         </select>
-        <img src={media(skin[0] + '.webp')} alt={skin[1] + ' card stock'} width="1024" height="1024" loading="lazy" />
+        <img src={media(skin[0])} alt={skin[1] + ' card stock'} width="1024" height="1024" loading="lazy" />
       </section>
     </div>
   </section>;
