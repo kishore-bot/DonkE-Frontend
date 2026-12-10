@@ -48,3 +48,6 @@
 .chronicle-chapter span span { grid-column: 1; color: #d7cbdc; font-size: .81rem; }
 .chronicle-chapter .chronicle-clear { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: #c2e8b3; }
 .chronicle-chapter:disabled { color: #c6bbcb; cursor: default; }
+.chronicle-opens { margin: 0 0 .3rem; color: #f4ddb1; font-size: .85rem; font-weight: 700; }
+.chronicle-arc-heading[data-illustrated] .chronicle-opens { padding: 0 .55rem .4rem; }
+.chronicle-arcs > section[data-held] ol { opacity: .62; }
