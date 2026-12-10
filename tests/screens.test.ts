@@ -311,6 +311,25 @@ describe('guest', () => {
 });
 
 describe('signed-in player', () => {
+  test('holds back later chronicle arcs until their week of the Royal Knights Trials season', async () => {
+    const start = Date.now() - 86_400_000;
+    open({ signedIn: true, overrides: [[/^GET \/seasons\/active\/manifest$/, {
+      season_id: 'season', pack_key: 'royal-trials-v1',
+      starts_at: new Date(start).toISOString(), ends_at: new Date(start + 21 * 86_400_000).toISOString(),
+      pack: { anime_id: 'royal-knights-trials', title: 'Royal Knights Trials', description: 'A trial of trust.',
+        cast: [character], routes: ['storm', 'reef', 'seal'] },
+    }]] });
+    await click('Enter story mode');
+    await click('Chronicle to the Spade Kingdom');
+    await see('A new arc opens each week');
+    const elves = document.querySelector('[data-arc="elves"]');
+    expect(elves?.hasAttribute('data-held')).toBe(true);
+    expect(elves?.textContent).toContain('Opens');
+    expect(document.querySelector('[data-arc="spade"]')?.textContent).toContain('Not out yet');
+    expect(document.querySelector('[data-arc="eye"]')?.hasAttribute('data-held')).toBe(false);
+    expect([...document.querySelectorAll<HTMLButtonElement>('[data-arc="elves"] .chronicle-chapter')].every(button => button.disabled)).toBe(true);
+  });
+
   test('plays a chronicle duel with local progress while signed in', async () => {
     const backend = open({ signedIn: true });
     await click('Enter story mode');
