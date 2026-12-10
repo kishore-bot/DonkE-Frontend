@@ -41,6 +41,9 @@
 .trials-scorecard li[data-status="cleared"] .trials-status { color: #c4ecbc; }
 
 .trials-preview { scroll-margin-block: 1rem; }
+.trials-wardrobe summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 750; }
+.trials-wardrobe label { display: block; }
+.trials-wardrobe select { display: block; min-height: 44px; width: 100%; margin-bottom: .6rem; }
 .trials-preview-cover {
   padding: 1.15rem;
   overflow: hidden;

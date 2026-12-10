@@ -1,0 +1,44 @@
+.character-wardrobe {
+  --lining: #e8a47e;
+  --cloth: #381f2b;
+  --seam: linear-gradient(133deg, transparent 49%, #c64f46 50% 58%, transparent 59%);
+  display: grid;
+  gap: .65rem;
+  min-inline-size: 0;
+  border: 1px solid color-mix(in srgb, var(--lining) 45%, transparent);
+  border-radius: 14px;
+  background: var(--cloth);
+  padding: .65rem;
+}
+.character-wardrobe[data-outfit="starweave"] {
+  --lining: #a2eccc;
+  --cloth: #183237;
+  --seam: repeating-linear-gradient(90deg, transparent 0 24px, #55988f 25px 26px);
+}
+.character-wardrobe[data-outfit="pearlguard"] {
+  --lining: #b4e7fa;
+  --cloth: #1d354c;
+  --seam: radial-gradient(ellipse at 88% 110%, transparent 42%, #75b4ce 43% 46%, transparent 47%);
+}
+.character-wardrobe[data-outfit="nightcoat"] {
+  --lining: #e8ba90;
+  --cloth: #2c2138;
+  --seam: linear-gradient(168deg, transparent 45%, #a16d48 46% 48%, #24162c 48% 65%, transparent 66%);
+}
+.wardrobe-look {
+  display: flex;
+  gap: .8rem;
+  align-items: center;
+  padding: .7rem;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #130e1d 50%, #1b1527a1), var(--seam), var(--wardrobe-art) center / cover;
+}
+.wardrobe-look .match-character-avatar { width: 64px; height: 64px; flex: none; border: 1px solid var(--lining); }
+.wardrobe-look :is(h3,p), .wardrobe-track p { margin: 0; }
+.wardrobe-look h3 { color: #fff8eb; font: 400 1.36rem var(--font-display); }
+.wardrobe-look :is(p,small), .wardrobe-track small { color: var(--lining); }
+.wardrobe-track { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.wardrobe-track small { display: block; }
+.wardrobe-emotes { display: flex; gap: .4rem; flex-wrap: wrap; }
+.character-wardrobe .clover-button { min-height: 44px; }
+.character-wardrobe .stage { height: 220px; border-radius: 8px; overflow: hidden; background: #190f24; }

@@ -14,11 +14,12 @@ import './campaign.css';
 export function CampaignResult({ duel, won, account, onNext, onRetry, onChapters }: {
   duel: CampaignDuel; won: boolean; account: boolean; onNext: (duel: CampaignDuel) => void; onRetry: () => void; onChapters: () => void;
 }) {
-  useEffect(() => { if (won && !account) recordClear(duel); }, [won, account, duel.heroId, duel.chapterId]);
+  const found = findDuel(duel);
+  const chronicle = found?.chronicle;
+  useEffect(() => { if (won && (chronicle || !account)) recordClear(duel); }, [won, chronicle, account, duel.heroId, duel.chapterId]);
   const { data: catalog } = usePlayerCatalog();
   const [performance, setPerformance] = useState<{ sku: string; take: number }>();
   const rewards = catalog?.filter(item => item.owned && eventReward(item.sku) && canPerform(item.sku, duel.heroId));
-  const found = findDuel(duel);
   if (!found) return null;
   const { chapter, next, hero } = found;
 
@@ -42,16 +43,16 @@ export function CampaignResult({ duel, won, account, onNext, onRetry, onChapters
           setPerformance(previous => ({ sku: item.sku, take: (previous?.take ?? 0) + 1 }))}>{eventReward(item.sku)?.title}</button>)}</div>
       {performance && <EventShowcase key={performance.take} id={hero.id} name={hero.name} sku={performance.sku} />}
     </section>}
-    {won && !next && <p className="campaign-goal">You completed {hero.name}’s arc.</p>}
+    {won && !next && <p className="campaign-goal">{chronicle ? 'Spade Kingdom Raid cleared.' : 'You completed ' + hero.name + '’s arc.'}</p>}
     <div className="story-actions">
       <ExpressivePressable className="clover-button clover-quiet" feedback="tap" onPress={onChapters}>Chapters</ExpressivePressable>
       <ExpressivePressable className={'clover-button ' + (won && next ? 'clover-quiet' : 'clover-primary')} feedback="tap" onPress={onRetry}>
         {won ? 'Play again' : 'Try again'}</ExpressivePressable>
-      {won && !next && other && <ExpressivePressable className="clover-button clover-primary" feedback="confirm"
+      {won && !next && !chronicle && other && <ExpressivePressable className="clover-button clover-primary" feedback="confirm"
         onPress={() => onNext({ heroId: other.id, chapterId: other.chapters[account ? 0 : clearedCount(other)]?.id ?? other.chapters[0]!.id })}>
         Switch to {other.name}</ExpressivePressable>}
       {won && next && <ExpressivePressable className="clover-button clover-primary" feedback="confirm"
-        onPress={() => onNext({ heroId: hero.id, chapterId: next.id })}>Next chapter</ExpressivePressable>}
+        onPress={() => onNext(next)}>Next chapter</ExpressivePressable>}
     </div>
   </section>;
 }

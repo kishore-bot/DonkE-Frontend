@@ -1,0 +1,50 @@
+.campaign-chronicle { margin-block: 1.25rem; color: #f2eafa; }
+.campaign-chronicle > summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font: 400 1.35rem/1.15 var(--font-display);
+  color: #f4ddb1;
+}
+.campaign-chronicle > p { margin-block: 0 .75rem; color: #dacde3; }
+.chronicle-arcs { display: grid; gap: .65rem; }
+.chronicle-arcs > section {
+  --arc-edge: #9b665c;
+  background: #251e30;
+  border: 1px solid var(--arc-edge);
+  border-inline-start-width: 3px;
+  border-radius: 12px;
+  padding: .65rem;
+}
+.chronicle-arcs [data-arc="royal"] { --arc-edge: #ae875e; }
+.chronicle-arcs [data-arc="elves"] { --arc-edge: #9b80c9; }
+.chronicle-arcs [data-arc="spade"] { --arc-edge: #719aaa; background: #1d2736; }
+.chronicle-arc-heading { display: grid; margin-bottom: .4rem; }
+.chronicle-arc-heading[data-illustrated] {
+  min-height: 6.5rem;
+  position: relative;
+  align-items: end;
+  border-radius: 8px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.chronicle-arc-heading img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.chronicle-arc-heading[data-illustrated]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #16121fed, transparent); z-index: -1; }
+.chronicle-arc-heading[data-illustrated] h3 { padding: .4rem .55rem; margin: 0; }
+.chronicle-arcs h3 { margin: 0 0 .45rem; font: 400 1.16rem var(--font-display); color: #fff1d2; }
+.chronicle-arcs ol { list-style: none; margin: 0; display: grid; gap: .32rem; padding: 0; }
+.chronicle-chapter {
+  width: 100%;
+  min-height: 44px;
+  padding: .4rem .5rem;
+  text-align: start;
+  border-radius: 8px;
+  border: 1px solid #8f829855;
+  background: #191727;
+  color: #fff5ed;
+}
+.chronicle-chapter .ui-pressable-content { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .5rem; }
+.chronicle-chapter strong { grid-column: 1; overflow-wrap: anywhere; }
+.chronicle-chapter span span { grid-column: 1; color: #d7cbdc; font-size: .81rem; }
+.chronicle-chapter .chronicle-clear { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: #c2e8b3; }
+.chronicle-chapter:disabled { color: #c6bbcb; cursor: default; }

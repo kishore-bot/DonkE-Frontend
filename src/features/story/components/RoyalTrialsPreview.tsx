@@ -1,8 +1,11 @@
 import { lazy, Suspense, useState, type CSSProperties } from 'react';
+import { asset } from '../../../shared/helpers/asset';
 import { packAsset } from '../../season/helpers/packAsset';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import type { StageMotion } from '../../home/types';
 import { ROYAL_TRIALS_PACK } from '../content/royalTrials';
+import { CharacterWardrobe } from '../../progress/components/CharacterWardrobe';
+import { shopCharacters } from '../../progress/helpers/store';
 import { TrialsScorecard } from './TrialsScorecard';
 
 const Stage = lazy(() => import('../../home/components/Stage'));
@@ -24,7 +27,12 @@ const skins = [
   ['black_bulls_workshop_skin', 'Bulls’ Workshop'], ['golden_dawn_daybreak_skin', 'Dawn Ledger'],
 ] as const;
 const motions = [['strike', 'Strike'], ['victory', 'Victory'], ['transform', 'Transform']] as const;
-const media = (id: string) => packAsset(ROYAL_TRIALS_PACK, id);
+const localMedia = import.meta.glob('/season-assets/royal-trials-v1/*.{glb,webm,webp}');
+function media(id: string) {
+  const extension = id.endsWith('_rig') || id.endsWith('_stage') ? '.glb' : id.endsWith('_fight') ? '.webm' : '.webp';
+  const path = '/season-assets/' + ROYAL_TRIALS_PACK + '/' + id + extension;
+  return path in localMedia ? asset(path) : packAsset(ROYAL_TRIALS_PACK, id);
+}
 
 export default function RoyalTrialsPreview() {
   const [rig, setRig] = useState<(typeof cast)[number]>(cast[0]);
@@ -32,6 +40,7 @@ export default function RoyalTrialsPreview() {
   const [scene, setScene] = useState<(typeof scenes)[number]>(scenes[0]);
   const [view, setView] = useState<'still' | 'set' | 'clip'>('still');
   const [skin, setSkin] = useState<(typeof skins)[number]>(skins[0]);
+  const [wardrobe, setWardrobe] = useState<(typeof shopCharacters)[number]>(shopCharacters[0]);
   const yuno = scene[0].startsWith('yuno_');
   const still = media(scene[0] + '_still');
 
@@ -43,6 +52,16 @@ export default function RoyalTrialsPreview() {
       </div>
     </header>
     <TrialsScorecard />
+    <details className="trials-wardrobe">
+      <summary>Store outfits, emotes and music</summary>
+      <label htmlFor="trial-wardrobe">Character collection</label>
+      <select id="trial-wardrobe" value={wardrobe.id}
+        onChange={event => setWardrobe(shopCharacters.find(item => item.id === event.target.value) ?? shopCharacters[0])}>
+        {shopCharacters.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+      </select>
+      <CharacterWardrobe key={wardrobe.id} hero={wardrobe}
+        previewRig={wardrobe.id === 'yami' ? undefined : media('royal_' + wardrobe.id + '_rig')} />
+    </details>
     <div className="trials-preview-columns">
       <section aria-labelledby="trial-rigs-heading">
         <h3 id="trial-rigs-heading">Character rigs</h3>

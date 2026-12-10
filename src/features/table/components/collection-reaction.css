@@ -1,0 +1,54 @@
+.collection-reaction {
+  --collection-light: #ff9b76;
+  --collection-base: #47222b;
+  --collection-spell: linear-gradient(125deg, transparent 36%, #ffb273 50%, transparent 57%);
+  min-width: 0;
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  color: #fff8ee;
+  padding: .5rem .65rem;
+  background: var(--collection-base);
+  border: 1px solid color-mix(in srgb, var(--collection-light) 57%, transparent);
+  border-radius: .75rem;
+}
+.collection-reaction[data-collection-hero="yuno"] {
+  --collection-light: #97f3d3;
+  --collection-base: #193a3e;
+  --collection-spell: repeating-conic-gradient(from 45deg, transparent 0 74deg, #b5ffec 82deg 88deg, transparent 94deg);
+}
+.collection-reaction[data-collection-hero="noelle"] {
+  --collection-light: #a1defa;
+  --collection-base: #16374c;
+  --collection-spell: repeating-radial-gradient(circle, transparent 0 23%, #9ad7fa 24% 29%, transparent 30% 37%);
+}
+.collection-reaction[data-collection-hero="yami"] {
+  --collection-light: #d6b3f4;
+  --collection-base: #30243b;
+  --collection-spell: linear-gradient(161deg, transparent 41%, #a787bb 46%, #1a0f2a 51%, transparent 60%);
+}
+.collection-reaction small, .collection-reaction strong { display: block; overflow-wrap: anywhere; }
+.collection-reaction small { color: var(--collection-light); }
+.collection-reaction-portrait { display: grid; position: relative; flex: none; place-items: center; width: 48px; height: 48px; }
+.collection-reaction-portrait .match-character-avatar { width: 44px; height: 44px; }
+.collection-reaction-portrait i {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: var(--collection-spell);
+  pointer-events: none;
+  opacity: .22;
+  animation: collection-ring .86s ease-out both;
+}
+.collection-reaction[data-accent="steady"] i { animation-name: collection-hold; }
+.collection-reaction[data-accent="salute"] i { animation-name: collection-bow; }
+.collection-reaction[data-accent="strike"] i { animation-name: collection-strike; }
+.collection-reaction[data-accent="donkey"] i { animation-name: collection-bounce; }
+@keyframes collection-ring { from { opacity: .12; transform: scale(.5) rotate(-45deg); } 58% { opacity: .78; } to { opacity: .22; transform: scale(1.16) rotate(35deg); } }
+@keyframes collection-hold { from { opacity: .1; transform: scale(.75); } 53% { opacity: .8; transform: scale(1); } to { opacity: .22; } }
+@keyframes collection-bow { from { opacity: .14; transform: translateY(-9px) rotate(-20deg); } 56% { opacity: .69; transform: translateY(4px); } to { opacity: .22; transform: none; } }
+@keyframes collection-strike { from { opacity: .12; transform: translateX(-14px) scaleX(.36); } 36% { opacity: .92; transform: translateX(4px) scaleX(1.15); } to { opacity: .22; transform: none; } }
+@keyframes collection-bounce { from { opacity: .18; transform: rotate(17deg) translateY(2px); } 46% { opacity: .65; transform: rotate(-17deg) translateY(-7px); } to { opacity: .22; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .collection-reaction .collection-reaction-portrait i { animation: none; opacity: .34; }
+}

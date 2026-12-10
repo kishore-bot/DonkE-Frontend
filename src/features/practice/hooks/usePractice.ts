@@ -42,10 +42,10 @@ export function usePractice(token?: string) {
 
   return {
     session, story, callStrike, setCallStrike, selected, setSelected, busy, pending, error,
-    start: (seats: number, level: Difficulty, duel?: CampaignDuel) => run(async () => {
+    start: (seats: number, level: Difficulty, duel?: CampaignDuel, chronicle = false) => run(async () => {
       release(session);
       reset();
-      setSession(await createPractice(seats, level, token, duel));
+      setSession(await createPractice(seats, level, chronicle ? undefined : token, chronicle ? undefined : duel));
     }),
     startStory: (entry: StoryEntry) => run(async () => {
       reset();
