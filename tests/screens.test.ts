@@ -311,6 +311,53 @@ describe('guest', () => {
 });
 
 describe('signed-in player', () => {
+  test('plays a chronicle duel with local progress while signed in', async () => {
+    const backend = open({ signedIn: true });
+    await click('Enter story mode');
+    await click('Chronicle to the Spade Kingdom');
+    await see('The Temple Current');
+    const chapterButtons = document.querySelectorAll<HTMLButtonElement>('.chronicle-chapter');
+    expect(chapterButtons).toHaveLength(18);
+    expect(chapterButtons[1]?.disabled).toBe(true);
+    expect(chapterButtons[17]?.textContent).toContain('Dawn Over Spade');
+    await click('Capital After Dark');
+    await see('Lanterns go out');
+    await click('Skip story');
+    await see('Rades');
+    expect(backend.called('POST /practice {"seats":3,"level":"medium"}')).toBe(true);
+    await click('Hint');
+    await click('Play card');
+    await click('Skip');
+    await click('View result');
+    await see('The evacuation route lights up again.');
+    await click('Next chapter');
+    await see('I can keep the water back');
+    expect(localStorage.getItem('donke.campaign.chronicle.cleared')).toBe('1');
+    expect(backend.called('POST /story/attempts')).toBe(false);
+  });
+
+  test('previews independent character outfits, themes and emotes in the store', async () => {
+    open({ signedIn: true });
+    await click('Progress');
+    await click('Store');
+    await click('Characters');
+    await click('Asta');
+    await see('Forgeguard');
+    await see('Embers at the Forge');
+    await click('Cut Clean');
+    await waitFor(() => document.querySelector('.collection-reaction'), 'Asta reaction');
+    expect(document.querySelector('.collection-reaction')?.getAttribute('data-accent')).toBe('strike');
+    await click('All characters');
+    await click('Noelle');
+    await see('Pearl-Tide Regalia');
+    await see('The Tide Holds');
+    expect(document.querySelector('.collection-reaction')).toBeNull();
+    await click('Court Bow');
+    await waitFor(() => document.querySelector('.collection-reaction'), 'Noelle reaction');
+    expect(document.querySelector('.collection-reaction')?.getAttribute('data-collection-hero')).toBe('noelle');
+    expect(document.querySelector('.collection-reaction')?.getAttribute('data-accent')).toBe('salute');
+  });
+
   test('shows an owned equipped card skin in the player hand with the same card labels', async () => {
     open({ signedIn: true, overrides: [[/^GET \/store\/catalog$/, [
       { sku: 'asta_cinder_cut_skin', label: 'Cinder Cut', slot: 'card_skin', price: 120,

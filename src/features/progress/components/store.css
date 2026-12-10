@@ -259,23 +259,8 @@
 .store-character-grid img { width: 100%; aspect-ratio: 1.1; object-fit: cover; object-position: center 26%; }
 .store-character-grid button > span { display: grid; gap: 2px; padding: var(--space-2) var(--space-3); }
 .store-character-grid strong { color: var(--shop-accent); font: 400 1.15rem/1.1 var(--font-display); }
-.store-character-grid small, .store-character-preview small { color: var(--color-muted); }
+.store-character-grid small { color: var(--color-muted); }
 .store-back { justify-self: start; }
-.store-character-preview {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--glass-2-edge);
-  border-radius: 20px;
-  background: linear-gradient(90deg, #171223f6, #1a1428ae), var(--shop-arena) center / cover, var(--color-world);
-}
-.store-character-preview .match-character-avatar { width: 58px; height: 58px; outline: 2px solid var(--color-crimson); outline-offset: 2px; }
-.store-character-preview[data-theme=tempest] .match-character-avatar { outline-color: var(--color-tempest); }
-.store-character-preview h3, .store-character-preview p { margin: 0; }
-.store-character-preview p { font-size: .85rem; }
-.store-character-preview > .clover-icon { color: var(--color-brand); }
 .store-empty {
   margin: 0;
   padding: var(--space-3);

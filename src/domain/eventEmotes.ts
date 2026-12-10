@@ -1,9 +1,11 @@
+import { collectionEmote, type CharacterOutfit } from './characterCollections';
+
 export const eventRewards = [
   { kind: 'tiers', prefix: 'tier', key: '25', style: 'mantle', title: 'Crest mantle', requirement: 'Reach event tier 25' },
   { kind: 'bonus', prefix: 'bonus', key: '1', style: 'sash', title: 'Starlight sash', requirement: 'Earn one streak star' },
 ] as const;
 
-export type EventCostume = (typeof eventRewards)[number]['style'];
+export type EventCostume = (typeof eventRewards)[number]['style'] | CharacterOutfit;
 
 export function signatureHero(sku: string) {
   return /^signature:([a-z][a-z0-9_-]{0,39}):emote$/.exec(sku)?.[1];
@@ -24,5 +26,6 @@ export function eventReward(sku?: string | null) {
 }
 
 export function cosmeticEmoteLabel(sku: string) {
-  return eventReward(sku)?.title ?? ({ 'grimoire_fan:emote': 'Grimoire Fan', 'duelist_salute:emote': 'Duelist Salute' } as Record<string,string>)[sku];
+  return collectionEmote(sku)?.label ?? eventReward(sku)?.title
+    ?? ({ 'grimoire_fan:emote': 'Grimoire Fan', 'duelist_salute:emote': 'Duelist Salute' } as Record<string,string>)[sku];
 }

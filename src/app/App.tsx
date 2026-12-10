@@ -131,13 +131,14 @@ export default function App() {
     void game.startStory(entry);
   }
   function startDuel(next: CampaignDuel) {
-    const found = session ? findDuel(next) : beginDuel(next);
+    const chapter = findDuel(next);
+    const found = session && !chapter?.chronicle ? chapter : beginDuel(next);
     if (!found) return;
     setDuel(next);
     setTableKind('campaign');
     setShowEvents(false);
     setScreen('table');
-    void game.start(found.chapter.rivals.length + 1, found.chapter.level, next);
+    void game.start(found.chapter.rivals.length + 1, found.chapter.level, next, found.chronicle);
   }
 
   return (

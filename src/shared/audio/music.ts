@@ -29,6 +29,7 @@ let nextStep = 0;
 let step = 0;
 let sceneGain: GainNode | undefined;
 let recording: { scene: MusicScene; element: HTMLAudioElement; node: MediaElementAudioSourceNode } | undefined;
+let audition: symbol | undefined;
 
 function note(mix: Mixer, out: AudioNode, { type, at, length, level, hz, attack = 0.01, release = length, filter }: {
   type: OscillatorType; at: number; length: number; level: number; hz: number; attack?: number; release?: number; filter?: number;
@@ -146,7 +147,7 @@ function stopRecording() {
 
 function start() {
   const mix = getMixer();
-  if (!mix || scene === 'off') return;
+  if (!mix || scene === 'off' || audition || document.hidden) return;
   const track = musicTracks[scene];
   if (track) {
     if (recording?.scene === scene) { void recording.element.play().catch(() => {}); return; }
@@ -181,6 +182,19 @@ export function setMusicScene(next: MusicScene) {
   if (next !== 'off') onAudioUnlocked(start);
 }
 
+/** Clear the score while a player listens to one character’s music sample. */
+export function pauseAmbientForAudition() {
+  const ticket = Symbol();
+  audition = ticket;
+  stopSynth(getMixer());
+  stopRecording();
+  return () => {
+    if (audition !== ticket) return;
+    audition = undefined;
+    if (scene !== 'off') onAudioUnlocked(start);
+  };
+}
+
 /** 0 calm … 3 tense. Adds drums and a busier line without restarting. */
 export function setMusicIntensity(level: number) {
   intensity = Math.max(0, Math.min(3, Math.round(level)));
@@ -193,9 +207,10 @@ if (typeof document !== 'undefined') {
       window.clearInterval(timer);
       timer = undefined;
       recording?.element.pause();
-    } else if (scene !== 'off') {
+    } else if (scene !== 'off' && !audition) {
       if (recording) void recording.element.play().catch(() => {});
-      else if (sceneGain) { timer = window.setInterval(tick, 100); nextStep = 0; }
+      else if (sceneGain && timer === undefined) { timer = window.setInterval(tick, 100); nextStep = 0; }
+      else if (!sceneGain) onAudioUnlocked(start);
     }
   });
 }

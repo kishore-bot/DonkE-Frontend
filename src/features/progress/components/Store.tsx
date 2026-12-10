@@ -3,9 +3,10 @@ import { asset } from '../../../shared/helpers/asset';
 import { useApiAction } from '../../../shared/hooks/useApiAction';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
-import { characterArt, MatchCharacterAvatar } from '../../table/components/MatchCharacterAvatar';
+import { characterArt } from '../../table/components/MatchCharacterAvatar';
 import { CardFace } from '../../table/components/CardFace';
 import { TableReaction } from '../../table/components/TableReaction';
+import { CharacterWardrobe } from './CharacterWardrobe';
 import { updateItem } from '../api/progress';
 import { dailyOffers, shopCategories, shopCharacter, shopCharacters, shopSlot, untilRotation, type ShopCategory } from '../helpers/store';
 import type { Item, Season } from '../types';
@@ -185,13 +186,7 @@ export function Store({ token, coins, catalog: inventory, season, onCampaign, on
     {category === 'characters' && (character
       ? <>
         <button type="button" className="store-back" onClick={() => setCharacter(undefined)}>‹ All characters</button>
-        <div className="store-character-preview" data-theme={character.theme} style={{
-          '--shop-arena': 'url(' + asset('/art/' + character.theme + '.webp') + ')',
-        } as CSSProperties}>
-          <MatchCharacterAvatar id={character.id} />
-          <div><h3>{character.name}</h3><p>{character.power} · {character.theme}</p><small>Table seat preview</small></div>
-          <CloverIcon name="spade" />
-        </div>
+        <CharacterWardrobe key={character.id} hero={character} />
       </>
       : <ul className="store-character-grid">{shopCharacters.map(hero => <li key={hero.id}>
         <button type="button" aria-label={hero.name} data-theme={hero.theme} onClick={() => setCharacter(hero)}>

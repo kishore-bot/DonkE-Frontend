@@ -604,6 +604,30 @@ Used the built-in imagegen tool for these ten illustrations.
 - **lotus** — Use case: stylized-concept. Generate a single square 1:1 anime-inspired character portrait for an original DonkE Black Clover fan-design game production. older smoke mage Lotus from Black Clover, warm knowing smile, leaning from one side with a hand near the opposite sleeve, wavy brown-grey hair and subtle stubble, smoke lavender and cream. Put head and shoulders within the central circular crop, with crisp eyelights and a colorful uncluttered backdrop. Original redesigned costume and pose. Sophisticated hand-drawn anime portrait line art, muted jewel colors and detailed cel shading. No written text, logos, emblems, borders, textures over the face, or copied imagery.
 - **salim** — Use case: stylized-concept. Generate a single square 1:1 anime-inspired character portrait for an original DonkE Black Clover fan-design game production. proud lightning mage Salim from Black Clover, slight chin tilt and self-assured smile, fingers holding an original bronze clasp near chest, citron lightning, deep ink, and warm brass. Put head and shoulders within the central circular crop, with crisp eyelights and a colorful uncluttered backdrop. Original redesigned costume and pose. Sophisticated hand-drawn anime portrait line art, muted jewel colors and detailed cel shading. No written text, logos, emblems, borders, textures over the face, or copied imagery.
 
+## Chronicle through the Spade Kingdom
+
+The playable chronicle runs from the capital siege through the Seabed Temple, Witches’ Forest, Royal Knights selection, Elf Reincarnation and the Spade Kingdom rescue. Its final duel is against Lucifero. The story uses original DonkE dialogue and scenes anchored in the Royal Palace confrontation, the Devil Union training, the raid, and the fight at Qlipoth. [VIZ volume 19](https://www.viz.com/manga-books/manga/black-clover-volume-19/product/6137), [VIZ volume 27](https://www.viz.com/manga-books/manga/black-clover-volume-27/product/6854), [VIZ volume 31](https://www.viz.com/manga-books/manga/black-clover-volume-31/product/7278), [VIZ volume 33](https://www.viz.com/manga-books/manga/black-clover-volume-33/product/7627).
+
+Open **Story → Chronicle to the Spade Kingdom** in the app. Its 18 chapters use normal practice duels and unlock in order on the device. A signed-in player uses the same local chronicle save. The season-specific Royal Knights objectives stay in the active season flow. The development preview can read any chronicle opening. [Script](../src/features/story/content/saga.ts), [progress](../src/features/story/helpers/campaignProgress.ts).
+
+### Character collections
+
+| Character | Outfit | Original music | Emote treatment |
+| --- | --- | --- | --- |
+| Asta | Forgeguard, ember trim and offset forge sash | Embers at the Forge | Metal accents and a short diagonal cut |
+| Yuno | Starweave Coat, a tall seam with silver light | Wind Above the Stars | Airy tones and a starburst around the seat |
+| Noelle | Pearl-Tide Regalia, a sea-glass crescent | The Tide Holds | Rounded tones and concentric water rings |
+| Yami | Midnight Captain, a plum wrap with copper piping | Last Lantern | Low offbeat notes and a dark ink stroke |
+
+The Store shows five visual emotes per character and plays the original themes through the app’s music bus. Outfit previews use the current rig and the corresponding in-engine fabric treatment. The store offers and equipment still come from the account catalogue. The backend would need to register the new emotes and supply an owned-emote key supported by table messaging before they can be sold and sent online. Account-synced chronicle progression, scripted possession, and story-specific opponent mechanics would need server support. [Collection data](../src/domain/characterCollections.ts), [soundtracks](../src/shared/audio/characterThemes.ts), [wardrobe](../src/features/progress/components/CharacterWardrobe.tsx), [table emote validation](../../DonkE-Backend/app/modules/social/repositories/safety.py).
+
+### Chronicle artwork prompts
+
+Both WebPs use the built-in ImageGen tool and appear only in the campaign screen. The series likeness review applies to these assets.
+
+- **Spade Kingdom** — Original wide 3:2 campaign chapter artwork for DonkE inspired by the Black Clover Spade Kingdom raid. Looking from a snowy mountain breach toward an invented cold slate fortress, Asta with pale spiked hair and Yuno with black windblown hair seen mostly as small side-lit silhouettes, in new winter campaign coats, on opposite sides of a rescue walkway. Blue-violet sky, gold resistance watch lamps, hair-fine stellar light and a restrained burgundy glow deep at the gate. The focus is the castle and lit route. Original staging and costume design, mature detailed anime-background illustration, restrained compositional hierarchy, no written text, logo, official artwork, blood or watermark.
+- **Elf Reincarnation** — Original wide 3:2 DonkE campaign chapter artwork inspired by Black Clover Elf Reincarnation, new royal aqueduct and sealed records vault at violet dusk. On the far bridge a slender knight stands with a second, differently angled silhouette cast into the stone, one broken brass tournament seal in the foreground. Violet, ink black, pale brass light. Moody intricate anime environment painting, a clear foreground and believable scale. Invent set design and clothing, no text, logos, official designs, blood or watermark.
+
 ## E. Release checks and open questions
 
 - **Content.** Verify the English and Japanese cue pairs with a native Japanese editor. Time the recorded reads against a three-minute match. Check that captions read comfortably at 360 px, including with large text. Check that every player can advance or skip story dialogue without playing audio or video.
