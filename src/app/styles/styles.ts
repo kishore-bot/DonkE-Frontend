@@ -5,7 +5,7 @@ export const styles = {
     flex: 1,
   },
   heroSub: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '900',
     letterSpacing: 1.1,
   },

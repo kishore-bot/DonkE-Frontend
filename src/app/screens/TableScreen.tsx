@@ -10,6 +10,7 @@ import { useSuitVoids } from '../../features/table/hooks/useSuitVoids';
 import type { TableTheme } from '../../shared/theme/tableThemes';
 import { CloverIcon } from '../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
+import { FxClip, useFxOverlay } from '../../shared/ui/FxClip';
 import { ManaAtmosphere } from '../../shared/ui/ManaAtmosphere';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
 import { Text } from '../../shared/ui/Text';
@@ -35,7 +36,8 @@ export function TableScreen({ theme, game, tableKind, duel, showEvents, onToggle
   // Bots are named for the character drawn at their seat, so the label matches the art.
   const names = ['You', ...(view?.card_counts.slice(1) ?? []).map((_, index) => rivals?.[index] ?? portraitName(seatPortrait(index + 1)))];
   const before = view && seatsBefore(view, playback.ahead);
-  useTableCues({ view, current: playback.current, playing: playback.playing, you: 0, error: game.error });
+  const fx = useFxOverlay();
+  useTableCues({ view, current: playback.current, playing: playback.playing, you: 0, error: game.error, onFx: fx.play });
   const voids = useSuitVoids(playback.current, game.session?.game_id);
   // While moves are being shown, the table points at whoever made the current one.
   const actor = playback.current?.event.seat;
@@ -56,8 +58,15 @@ export function TableScreen({ theme, game, tableKind, duel, showEvents, onToggle
           <ExpressivePressable className="arena-control clover-danger" onPress={onLeave} feedback="tap">Leave</ExpressivePressable>
         </div>
       </header>
-      {game.error && <Text style={{ color: '#ffb5bd', padding: 12 }}>{game.error}</Text>}
-      {!view || !before ? <Text style={{ color: theme.textPrimary, padding: 14 }}>{game.busy ? 'Dealing cards…' : tableKind === 'practice' ? 'Practice is unavailable' : 'Story duel is unavailable'}</Text> : <>
+      {game.error && <div className="table-problem" role="alert">
+        <p>{game.error}</p>
+        {game.offline && <small>We will try again on our own when you are back online.</small>}
+        <div className="table-problem-actions">
+          <ExpressivePressable className="clover-button clover-primary" label="Retry" feedback="tap" pending={game.busy} onPress={game.retry}>Retry</ExpressivePressable>
+          {!view && <ExpressivePressable className="clover-button clover-quiet" label="Back to home" feedback="tap" onPress={onLeave}>Back to home</ExpressivePressable>}
+        </div>
+      </div>}
+      {!view || !before ? (game.error ? null : <Text style={{ color: theme.textPrimary, padding: 14 }}>{game.busy ? 'Dealing cards…' : tableKind === 'practice' ? 'Practice is unavailable' : 'Story duel is unavailable'}</Text>) : <>
         <ScrollRegion>
           <div className="arena-battlefield">
             <ManaAtmosphere character={portrait === 'storm' ? 'yuno' : 'asta'} />
@@ -79,6 +88,7 @@ export function TableScreen({ theme, game, tableKind, duel, showEvents, onToggle
         <HandDock view={view} game={game} portrait={portrait} name={heroName} playing={playback.playing}
           practice={tableKind === 'practice'} onViewResult={onViewResult} />
       </>}
+      {fx.active && <FxClip key={fx.active.id} name={fx.active.name} mode="overlay" onDone={fx.done} />}
     </main>
   );
 }

@@ -62,7 +62,7 @@
   display: block;
   margin-top: 3px;
   color: #ffdc86;
-  font-size: .50em;
+  font-size: max(12px, .5em);
   font-style: normal;
   letter-spacing: .005em;
 }
@@ -72,14 +72,14 @@
   padding-top: 5px;
   border-top: 1px solid #f8d48670;
   color: #fff5e4;
-  font-size: clamp(.7rem, 3cqw, 1rem);
+  font-size: clamp(0.75rem, 3cqw, 1rem);
   line-height: 1.22;
   text-shadow: 0 2px 3px #000;
 }
 .realm-story-link.ui-pressable {
   min-height: 44px;
   padding: 4px 11px;
-  font-size: clamp(.68rem, 3.2cqw, 1rem);
+  font-size: clamp(0.75rem, 3.2cqw, 1rem);
   font-weight: 800;
 }
 .realm-story-link > span { display: flex; flex-direction: row; align-items: center; gap: 6px; }
@@ -87,7 +87,7 @@
   margin: 0 0 6px;
   padding: 4px 9px;
   background: #170c1aca;
-  font-size: .72rem;
+  font-size: 0.75rem;
 }
 .realm-home .realm-actions, .realm-home .realm-featured, .realm-home .realm-utilities { gap: clamp(6px, 2.1cqw, 10px); }
 .realm-home .realm-tile.ui-pressable {
@@ -109,7 +109,7 @@
   border-radius: inherit;
   background:
     linear-gradient(0deg, #0e0a18f2 0%, #161022ee 20%, #16102269 43%, transparent 64%),
-    var(--tile-art) center 42% / cover no-repeat;
+    var(--tile-art) center 42% / cover no-repeat var(--tile-fill, #2a1e36);
 }
 .realm-home .realm-tile::after {
   content: '';
@@ -141,7 +141,7 @@
   text-shadow: 0 1px 2px #000;
 }
 .realm-home .realm-tile-copy strong { color: #fff9ed; font-size: clamp(.8rem, 3.61cqw, 1.4rem); font-weight: 850; line-height: 1.04; }
-.realm-home .realm-tile-copy small { color: #f1e5e3; margin-top: 2px; font-size: clamp(.59rem, 2.5cqw, .87rem); line-height: 1.12; }
+.realm-home .realm-tile-copy small { color: #f1e5e3; margin-top: 2px; font-size: clamp(0.75rem, 2.5cqw, .87rem); line-height: 1.12; }
 .realm-home .realm-tile-icon {
   grid-column: auto;
   width: auto;
@@ -168,7 +168,7 @@
 }
 .realm-home .realm-utilities .realm-tile-icon { display: none; }
 .realm-home .realm-utilities .realm-tile .realm-arrow { width: clamp(15px, 4.7cqw, 24px); }
-.realm-home .realm-utilities .realm-tile-copy strong { font-size: clamp(.69rem, 3.25cqw, 1.12rem); }
+.realm-home .realm-utilities .realm-tile-copy strong { font-size: clamp(0.75rem, 3.25cqw, 1.12rem); }
 
 .realm-home .realm-banner {
   display: flex;
@@ -188,7 +188,7 @@
   opacity: 1;
   mask-image: none;
   background: linear-gradient(90deg, #100a17ef 0%, #14091bd1 28%, #100a1729 62%),
-    var(--realm-banner-art) center 55% / cover no-repeat;
+    var(--realm-banner-art) center 55% / cover no-repeat var(--banner-fill, #2b182d);
 }
 .realm-home .realm-banner::after {
   content: '';
@@ -199,8 +199,8 @@
   pointer-events: none;
 }
 .realm-home .realm-banner h2 { margin: 2px 0; font: 400 clamp(1.1rem, 5.4cqw, 2rem)/1 var(--font-display); letter-spacing: -.012em; }
-.realm-home .realm-banner p { max-width: 46cqw; font-size: clamp(.61rem, 2.65cqw, .88rem); line-height: 1.15; }
-.realm-home .realm-banner .realm-eyebrow { margin: 0; color: #ffdc88; font-size: clamp(.56rem, 2.4cqw, .78rem); letter-spacing: .08em; }
+.realm-home .realm-banner p { max-width: 46cqw; font-size: clamp(0.75rem, 2.65cqw, .88rem); line-height: 1.15; }
+.realm-home .realm-banner .realm-eyebrow { margin: 0; color: #ffdc88; font-size: clamp(0.75rem, 2.4cqw, .78rem); letter-spacing: .08em; }
 .realm-banner-action.ui-pressable {
   display: grid;
   place-items: center;
@@ -230,7 +230,7 @@
   font: 400 clamp(1.16rem, 6.1cqw, 2.35rem)/1.07 var(--font-display);
   text-shadow: 0 2px 2px #080910, 0 0 8px #ffbf6694;
 }
-.arena-kicker { letter-spacing: .05em; font-size: clamp(.53rem, 2.28cqw, .76rem); }
+.arena-kicker { letter-spacing: .05em; font-size: clamp(0.75rem, 2.28cqw, .76rem); }
 .arena-hud h1 {
   display: inline-block;
   margin: 4px 0 0;
@@ -268,8 +268,8 @@
   background: linear-gradient(155deg, #2d4a3bdb, #0a1522f5);
   border-color: #f4d3949e;
 }
-.arena-seat-badge strong { font-size: clamp(.7rem, 3.6cqw, 1.08rem); }
-.arena-seat-badge small { font-size: clamp(.57rem, 2.5cqw, .8rem); }
+.arena-seat-badge strong { font-size: clamp(0.75rem, 3.6cqw, 1.08rem); }
+.arena-seat-badge small { font-size: clamp(0.75rem, 2.5cqw, .8rem); }
 .arena-seat-badge > span { display: none; }
 .arena-seats [data-status=turn] .arena-seat-badge { color: #f1ffda; box-shadow: inset 0 0 10px #80ee7b72, 0 0 9px #58cf709e; }
 .arena-practice-trick .table, .arena-match .live-trick, .arena-practice-trick[data-strike=true] .table, .arena-match .live-trick[data-strike=true] {

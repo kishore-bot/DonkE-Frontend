@@ -6,6 +6,7 @@ import type { ThemeId } from '../../shared/theme/sceneThemes';
 import { CloverHeading } from '../../shared/ui/CloverHeading';
 import { CloverIcon, type CloverMark } from '../../shared/ui/CloverIcon';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
+import type { PlayerTab } from '../navigation';
 
 const titles = { coach: 'Rules Coach', progress: 'Progress', friends: 'Friends & parties' };
 const marks = { coach: 'book', progress: 'crest', friends: 'friends' } satisfies Record<string, CloverMark>;
@@ -15,8 +16,6 @@ const descriptions = {
   friends: 'Add friends, accept invites and start a party.',
 };
 const characters = { coach: 'yami', progress: 'yuno', friends: 'noelle' } as const;
-type PlayerTab = keyof typeof titles;
-export const isPlayerTab = (screen: string): screen is PlayerTab => Object.hasOwn(titles, screen);
 
 /** The tabs that need a signed-in player; guests are sent to sign in. */
 export function PlayerTabScreen({ tab, session, sceneTheme, onOpenLobby, onCampaign }: {

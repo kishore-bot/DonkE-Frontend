@@ -7,7 +7,7 @@
 .voice-chat .voice-members li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: 12px; background: #2a2340; }
 .voice-members li > span { flex: 1 0 100%; min-width: 0; overflow-wrap: anywhere; }
 .voice-members li > button { flex: 1 1 80px; }
-.voice-members small { display: block; font-size: .72rem; color: #cfc6dc; }
+.voice-members small { display: block; font-size: 0.75rem; color: #cfc6dc; }
 .voice-members li[data-state=connected] small { color: #bdf0a4; }
 .arena-control.voice-quick { white-space: nowrap; }
 /* The player's own microphone level. */

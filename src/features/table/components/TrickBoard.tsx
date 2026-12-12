@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { cardKey, suits } from '../../../domain/cards';
 import type { MatchEvent, PlayedCard } from '../../../domain/match';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
+import { landCard } from '../helpers/cardFlight';
 import { CardFace } from './CardFace';
 
 /** The cards in the middle of the table, each under the name of who played it. */
@@ -19,7 +20,8 @@ export function TrickBoard({ cards, event, names, you }: {
       {led && <span>Led suit <b>{suits[led]} {led}</b></span>}
     </div>
     {cards.length ? <ul key={resolved ?? 'active'} className="live-pile" data-resolution={resolved} style={motion}>
-      {cards.map(({ card, seat }) => <li key={cardKey(card)} aria-label={cardKey(card)}>
+      {cards.map(({ card, seat }) => <li key={cardKey(card)} aria-label={cardKey(card)}
+        ref={seat === you ? element => landCard(element, cardKey(card)) : undefined}>
         <CardFace card={card} /><small>{name(seat)}</small>
       </li>)}
     </ul> : <p className="trick-empty">Waiting for the lead card</p>}

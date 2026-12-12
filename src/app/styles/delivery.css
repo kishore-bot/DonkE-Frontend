@@ -1,0 +1,71 @@
+/*
+ * How the app arrives: artwork URLs, the icon fallback, the offline strip and failed-call panels.
+ *
+ * Artwork URLs. Phones get the 720 px files and wider screens the full ones.
+ * The breakpoint must match the `media` of the hero preloads in index.html, so
+ * the browser never downloads both sizes. Vite rewrites these paths for the
+ * served base path. The `--tile-fill` colours are each picture's average, shown
+ * until the picture arrives so a tile is never an empty dark card.
+ */
+.app-shell {
+  --clover-icons: url(/art/clover-icons.webp);
+  --clover-cover: url(/art/clover-home-720.webp);
+  --clover-archive: url(/art/clover-challenge-720.webp);
+  --arena-art: url(/art/clover-arena-720.webp);
+}
+@media (min-width: 601px) {
+  .app-shell {
+    --clover-cover: url(/art/clover-home.webp);
+    --clover-archive: url(/art/clover-challenge.webp);
+    --arena-art: url(/art/clover-arena.webp);
+  }
+}
+.realm-home {
+  --realm-cover: var(--clover-cover);
+  /* The banner sits below the fold: its picture is requested once it nears the screen (data-seen). */
+  --realm-banner-art: none;
+  --tile-bots: url(/art/clover-tile-bots.webp);
+  --tile-replay: url(/art/clover-tile-replay.webp);
+  --tile-rules: url(/art/clover-tile-rules.webp);
+  --tile-power: url(/art/clover-tile-power.webp);
+  --tile-online: url(/art/clover-tile-online.webp);
+}
+.realm-home .realm-banner[data-seen] { --realm-banner-art: var(--clover-archive); }
+.realm-home .realm-bots { --tile-fill: #745a52; }
+.realm-home .realm-replay { --tile-fill: #6d6368; }
+.realm-home .realm-rules { --tile-fill: #a1773d; }
+.realm-home .realm-power { --tile-fill: #694b52; }
+.realm-home .realm-online { --tile-fill: #799a6b; }
+.realm-home .realm-banner { --banner-fill: #4c2939; }
+
+/* The icon sheet did not arrive: show a plain mark instead of an empty gap. */
+html[data-icons=missing] .clover-icon { background: none; color: var(--clover-gold, #f6cd78); }
+html[data-icons=missing] .clover-icon::before { content: '✦'; }
+
+/* A calm strip at the top of the app. It is part of the flow (adaptive.css), so it never covers the header. */
+.offline-banner {
+  margin: 0;
+  padding: calc(5px + env(safe-area-inset-top)) 12px 5px;
+  background: #3a2a12;
+  color: #ffe7b0;
+  font-size: .8125rem;
+  text-align: center;
+  pointer-events: none;
+}
+/* A failed call (offline, timeout, server error): plain words and a way forward. */
+.table-problem {
+  display: grid;
+  gap: 8px;
+  margin: 10px 12px;
+  padding: 12px 14px;
+  border: 1px solid #f2a3ad99;
+  border-radius: 14px;
+  background: #3a1620f2;
+  color: #fff0f2;
+  font-size: .95rem;
+  line-height: 1.4;
+}
+.table-problem p, .table-problem small { margin: 0; }
+.table-problem small { color: #ffd6db; }
+.table-problem-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.table-problem .clover-button { min-height: 44px; }

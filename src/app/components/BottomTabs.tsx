@@ -2,6 +2,9 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
 import { CloverIcon, type CloverMark } from '../../shared/ui/CloverIcon';
 import { TABS, type Screen } from '../navigation';
+import { warm, type Warmable } from '../prefetch';
+
+const warms: Partial<Record<Screen, Warmable>> = { coach: 'tabs', progress: 'tabs', friends: 'tabs', profile: 'profile', home: 'setup' };
 
 const icons = { home: 'clover', coach: 'book', progress: 'crest', friends: 'friends', profile: 'character' } satisfies Record<string, CloverMark>;
 
@@ -43,7 +46,7 @@ export function BottomTabs({ screen, onSelect }: {
   return <nav className="realm-nav" aria-label="Main navigation" data-compact={compact}
     style={{ '--nav-active-index': activeIndex, '--nav-item-count': TABS.length } as CSSProperties}>
     {TABS.map(tab => <ExpressivePressable key={tab.id} className="realm-nav-item" feedback="tap"
-      label={tab.label} onPress={() => onSelect(tab.id)} current={screen === tab.id ? 'page' : undefined}>
+      label={tab.label} onPress={() => onSelect(tab.id)} onIntent={() => { const target = warms[tab.id]; if (target) warm(target); }} current={screen === tab.id ? 'page' : undefined}>
       <CloverIcon name={icons[tab.id]} /><span className="realm-nav-label">{tab.label}</span>
     </ExpressivePressable>)}
   </nav>;

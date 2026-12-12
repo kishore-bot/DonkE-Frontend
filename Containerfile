@@ -10,6 +10,7 @@ COPY --chown=node:node package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
 COPY --chown=node:node index.html tsconfig.json tsconfig.tests.json vite.config.ts ./
+COPY --chown=node:node build ./build
 COPY --chown=node:node src ./src
 COPY --chown=node:node public ./public
 COPY --chown=node:node tests ./tests

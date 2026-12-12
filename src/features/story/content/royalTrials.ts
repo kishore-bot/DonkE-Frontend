@@ -1,15 +1,14 @@
 import type { StoryRoute } from '../../../domain/story';
 import { packAsset } from '../../season/helpers/packAsset';
 import type { StoryChapter } from '../types';
+import { ROYAL_TRIALS_PACK, isRoyalTrialsPreview } from '../helpers/preview';
 
-export const ROYAL_TRIALS_PACK = 'royal-trials-v1';
+export { ROYAL_TRIALS_PACK, isRoyalTrialsPreview };
+
 export const royalTrialRewards = new Map([
   [10, 'Referee’s Seal'], [20, 'Seat Earned'], [25, 'Trial Stamp'], [30, 'Final Bell'],
 ]);
 
-export function isRoyalTrialsPreview() {
-  return import.meta.env.DEV && new URLSearchParams(location.search).get('season-preview') === ROYAL_TRIALS_PACK;
-}
 
 export type RoyalTrial = StoryChapter & { route: StoryRoute; objective: string; epithet: string };
 

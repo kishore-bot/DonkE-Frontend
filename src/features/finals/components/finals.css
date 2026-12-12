@@ -5,7 +5,7 @@
   max-inline-size: 100%;
   overflow-wrap: anywhere;
   color: #f9d588;
-  font: 700 .62rem/1.2 var(--font-ui);
+  font: 700 0.75rem/1.2 var(--font-ui);
 }
 
 .finals-road { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-block: 1rem; }

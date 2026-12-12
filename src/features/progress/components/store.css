@@ -177,7 +177,7 @@
 }
 .store-item-copy { display: grid; align-content: start; gap: 2px; padding-inline: var(--space-1); }
 .store-item-copy strong { font-size: .92rem; line-height: 1.2; overflow-wrap: anywhere; }
-.store-item-copy small { color: var(--color-warning); font-size: .74rem; }
+.store-item-copy small { color: var(--color-warning); font-size: 0.75rem; }
 .store-item-copy small[data-owned=true] { color: var(--color-success); }
 .store-item-controls { display: flex; gap: var(--space-1); }
 .store-item-controls > button, .store-preview button, .store-rewards button {
@@ -215,7 +215,7 @@
 }
 .store-preview .arena-reaction { border: 1px solid #8ba47d48; }
 .store-preview .event-reaction { position: static; width: 100%; max-width: none; margin: 0; }
-.store-preview .event-showcase { width: 100%; min-width: 0; font-size: .72rem; }
+.store-preview .event-showcase { width: 100%; min-width: 0; font-size: 0.75rem; }
 
 .store-road-link {
   display: grid;

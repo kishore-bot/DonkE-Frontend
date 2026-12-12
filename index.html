@@ -18,16 +18,27 @@
   <meta name="apple-mobile-web-app-title" content="DonKE">
   <link rel="preload" href="%BASE_URL%fonts/new-rocker-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="%BASE_URL%fonts/stack-sans-notch-latin-v5.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="%BASE_URL%fonts/faces-v1.css" vite-ignore>
-  <!-- The home hero art, fetched alongside the code instead of after it. -->
-  <link rel="preload" as="image" href="%BASE_URL%art/clover-home.webp" type="image/webp" fetchpriority="high">
-  <!-- The splash is plain HTML and CSS, so it shows on the first frame while the code loads. -->
+  <!-- The icon sheet (a CSS background, so the page would find it late) is requested once the hero has arrived, see the script below. -->
+  <!-- The splash is plain HTML and CSS, so it shows on the first frame while the code loads. The font faces are
+       inlined here (one request fewer: on a link with six connections that decides what waits) and use font-display: swap
+       for both families, so text is never invisible and the brand fonts replace the fallback once they arrive. -->
   <style>
+    @font-face{font-family:"New Rocker";src:url("%BASE_URL%fonts/new-rocker-latin-ext-v17.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+    @font-face{font-family:"New Rocker";src:url("%BASE_URL%fonts/new-rocker-latin-v17.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+    @font-face{font-family:"Stack Sans Notch";src:url("%BASE_URL%fonts/stack-sans-notch-latin-ext-v5.woff2") format("woff2");font-style:normal;font-weight:200 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+    @font-face{font-family:"Stack Sans Notch";src:url("%BASE_URL%fonts/stack-sans-notch-latin-v5.woff2") format("woff2");font-style:normal;font-weight:200 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
     html,body{margin:0;background:#120f1c;color:#f3ecff}
     #boot{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;justify-items:center;gap:10px;
       padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
       background:radial-gradient(120% 80% at 50% 34%,#2d2148 0%,#1a1429 52%,#120f1c 100%);
       font-family:"Stack Sans Notch",system-ui,sans-serif;text-align:center;transition:opacity .38s ease,visibility .38s}
+    /* The home hero sits under the splash as a real image, so the browser fetches it from the HTML at once
+       and the home screen's background is already there when the splash fades. Phones get the 720 px file:
+       the breakpoint matches src/app/styles/delivery.css, so only one size is ever downloaded.
+       It is 2% short of the screen on purpose: Chrome ignores an image that covers the whole viewport when it picks the
+       Largest Contentful Paint, and this picture is the real first content, not a background. */
+    #boot .boot-art{position:absolute;inset:0;z-index:-1}
+    #boot .boot-art img{display:block;inline-size:100%;block-size:98dvh;object-fit:fill;opacity:.62}
     #boot[data-done=true]{opacity:0;visibility:hidden}
     #boot svg{inline-size:min(34vw,148px);block-size:auto;filter:drop-shadow(0 0 26px #e7b45c55);animation:boot-rise .7s cubic-bezier(.2,.9,.3,1.15) both}
     #boot .ring{transform-origin:50% 50%;animation:boot-spin 9s linear infinite}
@@ -37,8 +48,10 @@
     #boot p{margin:0;color:#cfc6dc;font-size:.98rem;letter-spacing:.02em;animation:boot-fade .6s .22s ease both}
     #boot i{display:block;margin-top:18px;inline-size:120px;block-size:3px;border-radius:3px;overflow:hidden;background:#ffffff14;position:relative}
     #boot i::after{content:"";position:absolute;inset:0;inline-size:40%;border-radius:inherit;background:linear-gradient(90deg,transparent,#e7b45c,transparent);animation:boot-bar 1.15s ease-in-out infinite}
-    #boot .slow{display:none;margin-top:14px;font-size:.9rem;color:#cfc6dc}
+    #boot .slow{display:none;margin-top:14px;font-size:.9rem;color:#cfc6dc;max-inline-size:28ch}
     #boot[data-slow=true] .slow{display:grid;gap:10px;justify-items:center}
+    #boot button{display:none}
+    #boot[data-stuck=true] button{display:block}
     #boot button{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid #e2c8f869;background:linear-gradient(165deg,#453750,#292034 78%);color:#f8f1fc;box-shadow:inset 0 1px #faeaff74;font:inherit;font-weight:700}
     @keyframes boot-rise{from{opacity:0;transform:translateY(10px) scale(.92)}}
     @keyframes boot-fade{from{opacity:0;transform:translateY(6px)}}
@@ -49,6 +62,10 @@
 </head>
 <body>
   <div id="boot" role="status" aria-label="Loading DonKE">
+    <picture class="boot-art" aria-hidden="true">
+      <source media="(max-width: 600px)" srcset="%BASE_URL%art/clover-home-720.webp">
+      <img src="%BASE_URL%art/clover-home.webp" alt="" width="941" height="1672" fetchpriority="high" decoding="async">
+    </picture>
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <defs><linearGradient id="boot-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset=".55" stop-color="#e7b45c"/><stop offset="1" stop-color="#a8702a"/></linearGradient></defs>
       <g class="ring"><circle cx="60" cy="60" r="55" fill="none" stroke="#e7b45c" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 7"/></g>
@@ -58,10 +75,21 @@
     <h1>DonKE</h1>
     <p>Don't be the donkey.</p>
     <i></i>
-    <div class="slow"><span>Still loading. Check your connection.</span><button type="button" onclick="location.reload()">Reload</button></div>
+    <div class="slow"><span id="boot-note">Slow connection. Still loading, thanks for waiting.</span><button type="button" onclick="location.reload()">Reload</button></div>
   </div>
   <div id="root"></div>
-  <script>setTimeout(function(){var b=document.getElementById('boot');if(b&&!b.dataset.done)b.dataset.slow='true'},12000)</script>
+  <!-- Hero first, then the icon sheet: they are the two images the first screen needs, and fetching them one after the other
+       gets the hero painted sooner than asking for both at once. The sheet is still on its way while the code downloads. -->
+  <script>(function(){var h=document.querySelector('#boot img');function s(){new Image().src='%BASE_URL%art/clover-icons.webp'}
+    if(!h||h.complete)s();else{h.addEventListener('load',s);h.addEventListener('error',s)}})()</script>
+  <!-- A slow link gets a plain message after 4 s and a Reload button after 10 s. Offline says so at once, and coming back online reloads. -->
+  <script>(function(){var b=document.getElementById('boot'),n=document.getElementById('boot-note');
+    function up(){return b&&b.isConnected&&!b.dataset.done}
+    function mark(k,ms,t){setTimeout(function(){if(up()){b.dataset[k]='true';if(t)n.textContent=t}},ms)}
+    mark('slow',4000);mark('stuck',10000,'Still loading. Check your connection, then reload.');
+    if(navigator.onLine===false){b.dataset.slow='true';b.dataset.stuck='true';n.textContent='You are offline. DonKE will start when you reconnect.'}
+    addEventListener('online',function(){if(up())location.reload()});
+    addEventListener('offline',function(){if(up()){b.dataset.slow='true';n.textContent='You are offline. DonKE will start when you reconnect.'}})})()</script>
   <noscript><p style="text-align:center;padding:24px">DonKE needs JavaScript to run.</p></noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>

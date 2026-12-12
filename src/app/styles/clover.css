@@ -157,7 +157,7 @@
 }
 .clover-choice .clover-icon { justify-self: center; font-size: 1.44rem; }
 .clover-choice strong, .clover-choice small { display: block; overflow-wrap: anywhere; }
-.clover-choice small { margin-top: 3px; color: #e0d6d7; font-size: .72rem; font-weight: 500; }
+.clover-choice small { margin-top: 3px; color: #e0d6d7; font-size: 0.75rem; font-weight: 500; }
 .choice-mark { color: #fbd888; }
 
 .practice-options fieldset { min-width: 0; display: grid; gap: 7px; margin: 0; padding: 0; border: 0; }
@@ -338,7 +338,7 @@
 }
 .match-placements .clover-avatar { width: 31px; height: 31px; font-size: .92rem; }
 .match-placements strong { overflow-wrap: anywhere; }
-.match-placements small { color: var(--clover-muted); font-size: .72rem; }
+.match-placements small { color: var(--clover-muted); font-size: 0.75rem; }
 .match-placements [data-own=true] { border-color: #fdc26c; box-shadow: inset 0 0 9px #f6ad462a; }
 .match-placements [data-state=escaped] small { color: var(--clover-green); }
 .match-placements [data-state=out] small { color: #ffb7bf; }
@@ -388,7 +388,7 @@
 .app-shell[data-table-kind=practice] .arena-practice-trick .stage > div { transform: scale(1.16); }
 .arena-shell[data-screen=live_online] .arena-trick-zone { transform: translateY(clamp(-26px, -3dvh, -10px)); }
 .arena-seats:has(> :nth-child(4)) .arena-seat-badge { padding-inline: 4px; border-radius: 10px; }
-.arena-seats:has(> :nth-child(4)) .arena-seat-badge strong { font-size: clamp(.62rem, 3.2cqw, .95rem); }
+.arena-seats:has(> :nth-child(4)) .arena-seat-badge strong { font-size: clamp(0.75rem, 3.2cqw, .95rem); }
 .arena-seats:has(> :nth-child(4)) .arena-seat-art { height: clamp(51px, 12.5dvh, 125px); }
 .arena-seats [data-status=escaped] .arena-seat-badge small { color: var(--clover-green); }
 .arena-seats [data-status=forfeited] .arena-seat-badge small { color: #ffb7bf; }
