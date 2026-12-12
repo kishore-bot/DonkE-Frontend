@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { backdropFor, fxPlayback, holdMs, isWebKitSafari, shouldPreloadOverlays, type FxFacts } from '../src/shared/helpers/fxMode';
+import { BG_NAMES, FX_NAMES, OVERLAY_NAMES, fxPlayback, holdMs, isWebKitSafari, shouldPreloadOverlays, type FxFacts } from '../src/shared/helpers/fxMode';
 
 const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36';
 const safari = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15';
@@ -59,14 +59,12 @@ test('overlays are preloaded only on a good link with motion allowed', () => {
 
 test('the held frames of the Donkey and the crown stay before the fade', () => {
   expect(holdMs('donkey-reveal')).toBe(600);
-  expect(holdMs('finals-crown')).toBe(600);
-  expect(holdMs('vettu-burst')).toBe(0);
+  expect(holdMs('finals-crown-v2')).toBe(600);
+  expect(holdMs('vettu-burst-v2')).toBe(0);
 });
 
-test('the backdrop follows the led suit and falls back to spades', () => {
-  expect(backdropFor('Spades')).toBe('backdrop-spade');
-  expect(backdropFor('Hearts')).toBe('backdrop-heart');
-  expect(backdropFor('Diamonds')).toBe('backdrop-diamond');
-  expect(backdropFor('Clubs')).toBe('backdrop-club');
-  expect(backdropFor(undefined)).toBe('backdrop-spade');
+test('the table and screen backgrounds are opaque loops, not overlays', () => {
+  expect(BG_NAMES).toEqual(['bg-table', 'bg-home', 'bg-story', 'bg-lobby']);
+  expect(OVERLAY_NAMES).not.toContain('bg-table');
+  expect(FX_NAMES).not.toContain('backdrop-spade');
 });

@@ -38,12 +38,12 @@ export function useTableCues({ view, current, playing, you, error, onFx }: {
       case 'trick_discarded': cue('clash'); break;
       case 'vettu':
         cue('strike');
-        onFx?.('vettu-burst');
+        onFx?.('vettu-burst-v2');
         if (event.receiver === you) window.setTimeout(() => cue('pickup-you'), 450);
         break;
       case 'player_escaped':
         cue(event.seat === you ? 'escape-you' : 'escape-other');
-        onFx?.('escape-glow');
+        onFx?.('escape-glow-v2');
         break;
       case 'game_finished': {
         const outcome = event.outcome;

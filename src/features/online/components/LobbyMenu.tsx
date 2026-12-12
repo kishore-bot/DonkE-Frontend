@@ -1,3 +1,4 @@
+import { ScreenBackdrop } from '../../../shared/ui/ScreenBackdrop';
 import type { ReactNode } from 'react';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
@@ -15,7 +16,8 @@ export function LobbyMenu({ lobby, token, seasonId, setSession, identity }: {
 }) {
   const { finals, refresh } = useFinals(seasonId, token);
   const { busy, act, setQueue, setRoom, inviteCode, setInviteCode } = lobby;
-  return <div className="split-layout">
+  return <div className="split-layout screen-bg-parent">
+    <ScreenBackdrop name="bg-lobby" />
     <div className="split-main">
     <div className="lobby-modes">{(['classic', 'ranked'] as const).map(mode => <ExpressivePressable
       key={mode} className={'clover-button clover-choice lobby-mode-' + mode} label={'Find ' + mode + ' match'} disabled={busy} feedback="confirm" onPress={() => void act(async () => {

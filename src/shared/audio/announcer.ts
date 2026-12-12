@@ -15,7 +15,7 @@ export type AnnouncerLine =
 const files: Record<AnnouncerLine, string[]> = {
   'match-start': ['match-start'],
   'your-turn': ['your-turn'],
-  strike: ['strike-1', 'strike-2', 'strike-3'],
+  strike: ['strike-1-v2', 'strike-2-v2', 'strike-3-v2'],
   'pickup-you': ['pickup-you'],
   'last-card': ['last-card'],
   'escape-you': ['escape-you'],
@@ -49,7 +49,7 @@ function load(name: string) {
 /** Fetches the common lines after the first touch, while the player is still on the menus. */
 export function preloadAnnouncer() {
   onAudioUnlocked(() => {
-    const warm = () => { for (const name of ['your-turn', 'strike-1', 'match-start', 'escape-you']) void load(name); };
+    const warm = () => { for (const name of ['your-turn', 'strike-1-v2', 'match-start', 'escape-you']) void load(name); };
     const idle = (window as Partial<Window>).requestIdleCallback;
     if (idle) idle.call(window, warm, { timeout: 3000 });
     else globalThis.setTimeout(warm, 1200);

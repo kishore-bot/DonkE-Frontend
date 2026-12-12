@@ -1057,14 +1057,16 @@ describe('signed-in player', () => {
     await see('Finding a match…');
   });
 
-  test('shows a live Strike in text without any commentary', async () => {
+  test('shows a live Strike in text and only asks for the spoken commentary', async () => {
     const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
     await click('Play Online: enter lobby');
     await see('Your turn');
     backend.publish({ type: 'events', sequence: 2, events: [{ event: 'vettu', cutter: 1, receiver: 0, pile: [] }] });
     await see('Pal cut. You picked up');
     expect(document.body.textContent).not.toMatch(/commentary/i);
-    expect(backend.called('/commentary/')).toBe(false);
+    // The Strike may fetch its spoken line (/commentary/<seq>/voice), never a text feed.
+    const asked = backend.calls.filter(call => call.includes('/commentary/'));
+    expect(asked.every(call => /\/commentary\/\d+\/voice\b/.test(call))).toBe(true);
   });
 });
 

@@ -149,10 +149,10 @@ describe('runtime caching', () => {
     expect(await (await worker.get('/art/clover-home.webp'))!.text()).toBe('new');
   });
 
-  test('keeps at most thirty videos, newest last in', async () => {
+  test('keeps at most forty videos, newest last in', async () => {
     const worker = startWorker({ network: () => file('video bytes', 'video/webm') });
-    for (let index = 1; index <= 32; index++) await worker.get('/videos/fight-' + index + '.webm');
-    expect(worker.caches.paths('donke-media')).toEqual(Array.from({ length: 30 }, (_, i) => i + 3).map(index => '/videos/fight-' + index + '.webm'));
+    for (let index = 1; index <= 42; index++) await worker.get('/videos/fight-' + index + '.webm');
+    expect(worker.caches.paths('donke-media')).toEqual(Array.from({ length: 40 }, (_, i) => i + 3).map(index => '/videos/fight-' + index + '.webm'));
   });
 
   test('the folder limits are separate: a flood of art does not evict a video', async () => {

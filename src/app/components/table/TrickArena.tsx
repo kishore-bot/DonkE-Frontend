@@ -17,8 +17,8 @@ export function TrickArena({ view, events, playback, names, storyAttempt }: {
   const strike = playing ? current?.event : events.findLast(event => event.event === 'vettu');
   const playerStrike = strike?.event === 'vettu' && strike.cutter === 0 ? strike : undefined;
   return (
-    <div className="arena-trick-zone">
-      <TableBackdrop suit={(current?.cards ?? view.table)[0]?.card.suit} />
+    <div className="arena-trick-zone screen-bg-parent">
+      <TableBackdrop />
       <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={0} />
       {caption && <div className="playback-bar">
         <p className="match-caption" role="status">{matchEventLabel(caption, names, 0)}</p>

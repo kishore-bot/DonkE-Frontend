@@ -30,7 +30,7 @@ const KEEP = [SHELL, ASSETS, MEDIA];
 /** How long a page request may wait for the network before the cached page is used. */
 const NAVIGATION_WAIT_MS = 3000;
 /** Entries kept per folder (the hashed build files all share one cap). */
-const LIMITS = { assets: 200, art: 90, models: 30, videos: 30, audio: 90 };
+const LIMITS = { assets: 200, art: 90, models: 30, videos: 40, audio: 90 };
 const PRIVATE = /^(api|join|admin)(\/|$)/;
 const INDEX = BASE;
 

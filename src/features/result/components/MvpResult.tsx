@@ -93,13 +93,13 @@ export function MvpResult({ view, seats, hand, tally, points, finals, rematchLab
         <p className="mvp-stamp">MVP</p>
         <strong className="mvp-name">{mvp.own ? 'You' : mvp.name}</strong>
         <Chips chips={chips} />
-        {finals && <FxClip name="finals-crown" mode="overlay" />}
+        {finals && <FxClip name="finals-crown-v2" mode="overlay" />}
       </div>}
       {phase === 'order' && <><ol className="mvp-podium" aria-label="Escape order">
         {board.filter(item => item.place && item.place <= 3).map(item => <li key={item.seat} style={{ '--n': item.place } as React.CSSProperties}>
           <span className="mvp-place">{ordinal(item.place!)}</span><Portrait item={item} /><strong>{item.own ? 'You' : item.name}</strong>
         </li>)}
-      </ol><FxClip name="escape-glow" mode="overlay" /></>}
+      </ol><FxClip name="escape-glow-v2" mode="overlay" /></>}
       {phase === 'donkey' && donkey && <div className="mvp-donkey">
         <p className="mvp-banner">DONKEY! {ownDonkey ? 'Stuck' : donkey.name + ' is stuck'} with {donkey.cardsLeft} card{donkey.cardsLeft === 1 ? '' : 's'}</p>
         {slam.length > 0 && <ul className="mvp-slam" aria-label="Cards left in hand">
