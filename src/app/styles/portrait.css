@@ -26,11 +26,23 @@
   min-height: 100dvh;
   padding: 0 3.5cqw calc(clamp(74px, 11dvh, 118px) + env(safe-area-inset-bottom));
   color: #fffcf1;
+  background: #110b1e;
+}
+/* The hero art is its own layer so it can fade into the grimoire loop (bg-home, one layer further back). */
+.realm-home::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100dvh;
+  z-index: -1;
+  pointer-events: none;
   background:
     linear-gradient(180deg, transparent 28%, #100c1648 54%, #08061050 90%),
-    var(--realm-cover) center top / 100% 100dvh no-repeat,
-    #110b1e;
+    var(--realm-cover) center top / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 40%, transparent 66%);
+  mask-image: linear-gradient(180deg, #000 0, #000 40%, transparent 66%);
 }
+.realm-home > .screen-bg { z-index: -2; }
 .realm-home .realm-hero {
   align-items: end;
   min-height: clamp(275px, 38.3dvh, 500px);

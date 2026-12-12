@@ -15,3 +15,10 @@
 }
 [data-player-frame=vishu_kani_frame] { --frame-color: #f6d044; }
 [data-player-frame^="squad:"] { --frame-color: #91cfc5; }
+/* Original crest back for the default card back; the stripes above stay underneath if the image fails.
+   Skins with their own pattern (data-sku rules above) keep it. The 200x300 copy suits this small size. */
+.player-card-back:not([data-sku=monsoon_back], [data-sku=onam_pookalam_back], [data-sku=christmas_star_back]) {
+  background-image: url(/art/cardbacks/spade-sm.webp), repeating-linear-gradient(45deg,#58457c 0 3px,#293048 3px 6px);
+  background-size: cover, auto;
+  background-position: center;
+}

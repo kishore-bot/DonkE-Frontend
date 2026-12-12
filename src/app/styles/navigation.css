@@ -192,9 +192,8 @@ body:has(.app-shell[data-primary-nav]) {
 
   .realm-home {
     min-height: 100%;
-    background-size: auto, cover;
-    background-position: center, center 21%;
   }
+  .realm-home::before { background-size: auto, cover; background-position: center, center 21%; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
