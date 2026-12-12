@@ -1,9 +1,41 @@
-/* Swipe to play: vertical gestures belong to the card, sideways ones scroll. */
-.swipe-card { display: flex; flex: 0 0 auto; transform: translateY(calc(var(--lift, 0px) * -1)); transition: transform var(--motion-enter) var(--motion-card-spring); }
-/* While a finger holds the card it follows exactly; on release it springs back. */
-.swipe-card[data-dragging] { transition: none; will-change: transform; }
-.swipe-card[data-swipeable=true] { touch-action: pan-x; cursor: grab; }
-.swipe-card[data-ready=true] .face { box-shadow: 0 0 0 3px #bdf0a4, 0 8px 18px #05100bcc; }
+/*
+ * Drag to play. Vertical strokes belong to the card, sideways ones scroll the
+ * hand. The card that follows the finger is a copy on <body> (SwipeCard.tsx),
+ * moved with transforms only, so no ancestor can clip it.
+ */
+.arena-dock .swipe-card { display: flex; flex: 0 0 auto; animation: none; }
+.swipe-card[data-swipeable=true] { touch-action: pan-x; cursor: grab; user-select: none; -webkit-user-select: none; }
+/* A disabled card must still receive the drag, so it can shake. */
+.swipe-card button:disabled { pointer-events: none; }
+/* Where the hand wraps instead of scrolling there is nothing to pan: take every direction. */
+@media (min-width: 560px) and (orientation: landscape) {
+  .swipe-card[data-swipeable=true] { touch-action: none; }
+}
+/* The slot stays while its card is in the finger. */
+.swipe-card[data-held] .face { opacity: .16; transition: none; }
+
+.drag-ghost {
+  position: fixed;
+  z-index: 80;
+  margin: 0;
+  pointer-events: none;
+  will-change: transform;
+  transform-origin: 50% 70%;
+  box-shadow: inset 0 0 0 1px #fff, 0 18px 24px -6px #02060bd9, 0 0 22px 2px #ffd77a77;
+}
+/* The felt answers when a release would play the card. */
+.arena-trick-zone[data-drop]::after {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+  z-index: 0;
+  border-radius: 50% / 40%;
+  pointer-events: none;
+  box-shadow: 0 0 0 3px #bdf0a4aa, 0 0 28px 4px #7de6a366;
+  animation: drop-ready .7s ease-in-out infinite alternate;
+}
+@keyframes drop-ready { from { opacity: .55; } to { opacity: 1; } }
+
 .hand-hint { margin: 2px 0 0; text-align: center; font-size: 0.75rem; color: #e8d9bb; }
 .arena-dock .hand-order { margin-block: 3px; }
 .arena-dock .hand-order button { min-height: var(--size-touch); padding: 2px 4px; font-size: 0.75rem; }
@@ -15,4 +47,26 @@
   width: auto; height: min(100%, 104px); aspect-ratio: 1; border: 3px solid #e8c375; border-radius: 50%;
   font: 400 2.2rem var(--font-display); color: #ffe6ac; background: radial-gradient(circle at 40% 30%, #6a3f73, #1b1530);
   box-shadow: 0 0 18px #9b5fc7aa;
+}
+
+/* Your turn: the hand lifts and glows. Transform and opacity only. */
+.arena-dock::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0, #9bf2b8aa, transparent 70%);
+  opacity: 0;
+  transition: opacity var(--motion-enter, .25s) ease-out;
+}
+.arena-dock[data-own-turn=true]::before { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .arena-dock .swipe-card { transition: transform .28s cubic-bezier(.2, .9, .3, 1.15); }
+  .arena-dock[data-own-turn=true] .swipe-card { transform: translateY(-7px); }
+  .arena-dock[data-own-turn=true]::before { animation: hand-glow 1.6s ease-in-out infinite alternate; }
+  @keyframes hand-glow { from { opacity: .45; } to { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-trick-zone[data-drop]::after { animation: none; }
 }

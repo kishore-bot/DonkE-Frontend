@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { installAudio } from '../../../shared/audio/engine';
 import type { View } from '../../../domain/match';
 import { setMusicIntensity } from '../../../shared/audio/music';
 import { cue } from '../../../shared/feedback/cues';
@@ -12,13 +13,15 @@ import type { PresentedEvent } from './useMatchEvents';
  */
 export function useTableCues({ view, current, playing, you, error, onFx }: {
   view?: View; current?: PresentedEvent; playing: boolean; you: number; error?: string;
-  /** Plays a one-shot clip above the table, such as the Vettu burst. */
+  /** Plays a one-shot clip above the table, such as the Strike burst. */
   onFx?: (name: OverlayName) => void;
 }) {
   const cued = useRef('');
   const lowSeats = useRef(new Set<number>());
   const wasYourTurn = useRef(false);
   const started = useRef<number | undefined>(undefined);
+  // The table listens for the first touch itself, so the announcer is never waiting on the lazy audio chunk.
+  useEffect(() => installAudio(), []);
 
   // One cue per shown event.
   useEffect(() => {
@@ -28,8 +31,8 @@ export function useTableCues({ view, current, playing, you, error, onFx }: {
     cued.current = key;
     const { event } = current;
     switch (event.event) {
-      case 'card_played': if (event.seat !== you) cue('card'); break;
-      case 'trick_discarded': cue('discard'); break;
+      case 'card_played': cue('impact'); break;
+      case 'trick_discarded': cue('clash'); break;
       case 'vettu':
         cue('strike');
         onFx?.('vettu-burst');

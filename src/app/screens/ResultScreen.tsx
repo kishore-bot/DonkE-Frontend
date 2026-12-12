@@ -12,8 +12,8 @@ import { StoryScene } from '../../features/story/components/StoryScene';
 import { BLACK_CLOVER_PACK } from '../../features/story/content/blackClover';
 import { nextBlackCloverChapter } from '../../features/story/helpers/blackCloverMap';
 import { storyOutcome } from '../../features/story/helpers/storyOutcome';
-import { portraitName, seatPortrait } from '../../features/table/components/ArenaSeats';
-import { MatchPlacements } from '../../features/table/components/MatchPlacements';
+import { MvpResult } from '../../features/result/components/MvpResult';
+import { portraitAsset, portraitName, seatPortrait } from '../../features/table/components/ArenaSeats';
 import type { CampaignDuel, StoryEntry } from '../../features/story/types';
 import { CloverHeading } from '../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../shared/ui/CloverIcon';
@@ -44,18 +44,12 @@ export function ResultScreen({ game, session, duel, practice, onDuel, onNextChap
   const [revealed, setRevealed] = useState(false);
   const reveal = donkey && !revealed ? <FxClip name="donkey-reveal" mode="overlay" onDone={() => setRevealed(true)} /> : null;
   if (practice) return <ScrollRegion><main className="clover-page match-results" data-donkey={donkey}>
-    {reveal}
     <CloverHeading title={title} description={donkey ? 'Practice results · better luck next deal' : 'Practice results'}
       icon={donkey ? 'cards' : 'crown'} art="archive" character={donkey ? 'asta' : 'yuno'} />
-    {donkey && <p className="donkey-stamp" aria-hidden="true"><span>Donkey</span></p>}
-    {view && <MatchPlacements view={view} playerSeat={0} seats={view.card_counts.map((_, index) =>
-      ({ name: index === 0 ? 'You' : portraitName(seatPortrait(index)), bot: index > 0 }))} />}
-    <div className="match-result-actions">
-      <ExpressivePressable className="clover-button" feedback="tap" onPress={onHome}>Home</ExpressivePressable>
-      <ExpressivePressable className="clover-button clover-primary" feedback="confirm" onPress={onPlayAgain}>
-        <CloverIcon name="spade" /> Play again
-      </ExpressivePressable>
-    </div>
+    {view && <MvpResult view={view} hand={view.hand} tally={game.tally} onRematch={onPlayAgain} onHome={onHome}
+      seats={view.card_counts.map((_, index) => ({
+        name: index === 0 ? 'You' : portraitName(seatPortrait(index)), own: index === 0, art: portraitAsset(seatPortrait(index)),
+      }))} shareText={view.escape_order[0] === 0 ? 'I escaped first and took the MVP in DonkE.' : 'Can you beat me in DonkE?'} />}
   </main></ScrollRegion>;
   if (duel) return <ScrollRegion><main className="clover-page match-results">
     {reveal}

@@ -341,3 +341,221 @@
 @media (forced-colors: active) {
   .arena-seats [data-status=turn] .arena-seat-badge, .arena-identity[data-active=true] summary { outline: 2px solid Highlight; }
 }
+
+/* ======== Whose turn ======== */
+.arena-match { position: relative; }
+/* The active seat is lit and pulses; the others step back. */
+.arena-seats > li { transition: opacity .3s ease-out; }
+.arena-seats:has(> [data-status=turn]) > li:not([data-status=turn]) { opacity: .6; }
+.arena-seats > [data-status=turn] .arena-seat-art::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  z-index: 1;
+  border-radius: 16px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px #9ff2b4, inset 0 0 20px #7cff9c66, 0 0 14px #7cff9c55;
+}
+.arena-identity[data-active=true] summary { box-shadow: 0 0 0 1px #9ff2b4aa, 0 0 16px #7cff9c55; }
+
+/* A ring that empties clockwise: two half-discs rotate over a lit ring (TurnRing.tsx). */
+.turn-ring, .portrait-ring { --ring: 5px; }
+.portrait-ring { position: relative; display: grid; flex: none; place-items: center; }
+.portrait-ring .turn-ring { --ring: 3px; height: calc(100% + 10px); }
+.turn-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  height: 94%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: #8ff7a8;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring) - 1px), #000 calc(100% - var(--ring)));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring) - 1px), #000 calc(100% - var(--ring)));
+}
+.turn-half { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; }
+.turn-right { left: 50%; }
+.turn-left { left: 0; }
+.turn-half b {
+  position: absolute;
+  inset: 0;
+  background: #0b1a14ee;
+  animation: turn-spin var(--half) linear var(--at) both;
+}
+.turn-right b { border-radius: 0 100% 100% 0 / 0 50% 50% 0; transform-origin: 0 50%; }
+.turn-left b { border-radius: 100% 0 0 100% / 50% 0 0 50%; transform-origin: 100% 50%; }
+@keyframes turn-spin { from { transform: rotate(-180deg); } to { transform: rotate(0deg); } }
+
+.turn-banner { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; pointer-events: none; }
+.turn-banner span {
+  max-width: 92%;
+  padding: .45em 1.1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 clamp(1.5rem, 7cqw, 2.4rem)/1.1 var(--font-display);
+  color: #fff4d8;
+  border: 2px solid #e8c375;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #2a1d46ee, #120d22f2);
+  box-shadow: 0 0 26px #e8c37577;
+  opacity: 0;
+  animation: banner-fade 1.5s ease both;
+}
+.turn-banner[data-own=true] span { color: #d9ffe2; border-color: #8ff7a8; box-shadow: 0 0 30px #7cff9c88; }
+@keyframes banner-fade { 0% { opacity: 0; } 14%, 78% { opacity: 1; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .arena-seats > [data-status=turn] .arena-seat-art::after { animation: seat-pulse 1.1s ease-in-out infinite alternate; }
+  @keyframes seat-pulse { from { opacity: .45; transform: scale(.985); } to { opacity: 1; transform: scale(1); } }
+  .turn-banner span { animation-name: banner-pop; }
+  @keyframes banner-pop {
+    0% { opacity: 0; transform: scale(.7) translateY(10px); }
+    14% { opacity: 1; transform: scale(1.07); }
+    24% { transform: scale(1); }
+    78% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.05); }
+  }
+}
+
+/* ======== War feel ======== */
+.live-pile li { position: relative; }
+.impact, .dust { position: absolute; pointer-events: none; opacity: 0; }
+.impact {
+  left: 50%;
+  top: 42%;
+  width: 150%;
+  aspect-ratio: 1;
+  margin: -75% 0 0 -75%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0, #ffe9a8b0 24%, transparent 62%);
+}
+.dust {
+  left: 50%;
+  bottom: 14%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #efe2c2;
+}
+.live-pile[data-resolution] :is(.impact, .dust) { display: none; }
+.live-trick { position: relative; }
+.strike-slash, .strike-stamp { display: none; position: absolute; pointer-events: none; z-index: 3; }
+.live-trick[data-strike=true] :is(.strike-slash, .strike-stamp) { display: block; }
+.strike-slash {
+  left: -4%;
+  top: 48%;
+  width: 108%;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #ff4a4a 28%, #fff 50%, #ff4a4a 72%, transparent);
+  box-shadow: 0 0 16px 2px #ff3b3b;
+  transform-origin: 0 50%;
+  transform: rotate(-16deg) scaleX(1);
+  opacity: 0;
+}
+.strike-stamp {
+  left: 50%;
+  top: 44%;
+  padding: .1em .5em;
+  border: 3px solid #ff6f73;
+  border-radius: 10px;
+  color: #ffd7d7;
+  font: 400 clamp(1.6rem, 9cqw, 2.8rem)/1.1 var(--font-display);
+  letter-spacing: .08em;
+  background: #3a0f1ccc;
+  text-shadow: 0 0 12px #ff4d61;
+  box-shadow: 0 0 26px #ff4d6188;
+  transform: translate(-50%, -50%) rotate(-10deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A card slams down: an arc from above, a hard landing, a small bounce. */
+  .arena-match .live-pile li { animation: card-slam .46s cubic-bezier(.2, .8, .25, 1) both; }
+  .arena-match .live-pile li[data-flying], .arena-match .live-pile[data-resolution] li { animation: none; }
+  @keyframes card-slam {
+    from { opacity: 0; transform: translate(0, -70px) rotate(-12deg) scale(1.45); }
+    55% { opacity: 1; transform: translate(0, 4px) rotate(2deg) scale(.95); }
+    78% { transform: translate(0, -3px) rotate(0) scale(1.03); }
+    to { transform: none; }
+  }
+  .impact { animation: impact-flash .4s ease-out var(--impact-delay, .2s) forwards; }
+  @keyframes impact-flash { from { opacity: .95; transform: scale(.2); } to { opacity: 0; transform: scale(1); } }
+  .dust { animation: dust-puff .6s ease-out var(--impact-delay, .2s) forwards; }
+  @keyframes dust-puff {
+    from { opacity: .85; transform: rotate(var(--a)) translateY(0) scale(.6); }
+    to { opacity: 0; transform: rotate(var(--a)) translateY(-38px) scale(1.7); }
+  }
+
+  /* Strike: the table shakes, a red blade cuts across and the stamp lands. */
+  .arena-match:has(.live-trick[data-strike=true]) .arena-battlefield { animation: screen-shake .45s cubic-bezier(.36, .07, .19, .97) .1s both; }
+  @keyframes screen-shake {
+    15% { transform: translate3d(-6px, 2px, 0) rotate(-.4deg); }
+    30% { transform: translate3d(6px, -2px, 0) rotate(.4deg); }
+    50% { transform: translate3d(-4px, 1px, 0); }
+    70% { transform: translate3d(3px, 0, 0); }
+    to { transform: none; }
+  }
+  .strike-slash { animation: strike-slash .5s cubic-bezier(.2, .9, .3, 1) .1s both; }
+  @keyframes strike-slash {
+    from { opacity: 1; transform: rotate(-16deg) scaleX(0); }
+    55% { opacity: 1; transform: rotate(-16deg) scaleX(1); }
+    to { opacity: 0; transform: rotate(-16deg) scaleX(1); }
+  }
+  .strike-stamp { animation: strike-stamp .5s cubic-bezier(.2, 1.3, .4, 1) .25s both; }
+  @keyframes strike-stamp {
+    from { opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(2.6); }
+    60% { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(.92); }
+    to { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+  }
+
+  /* The pile is swept to whoever takes it: a strike's receiver, or the trick's winner. */
+  .arena-match .live-pile[data-resolution] { animation: trick-sweep .55s cubic-bezier(.55, 0, .85, .35) .6s both; }
+  @keyframes trick-sweep { to { transform: translate(var(--pickup-x), var(--pickup-y)) scale(.3) rotate(8deg); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strike-stamp { opacity: 1; }
+}
+
+/* ======== Layout order: opponents on top, the table in the middle, your hand below, emotes and chat at the side ======== */
+.arena-field {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  margin-block: auto;
+}
+.arena-field > .arena-trick-zone { margin-block: 0; min-width: 0; }
+/* The rail keeps its own column, so it can never sit on the felt. */
+.arena-rail { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.arena-rail .arena-control { min-width: 52px; min-height: 52px; padding: 4px 6px; }
+.arena-rail .ui-pressable-content { flex-direction: column; gap: 1px; font-size: .75rem; line-height: 1.1; }
+/* Emotes and chat open beside the rail without taking the table away: the clock and the cards stay in view. */
+.arena-popover {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  z-index: 8;
+  translate: 0 -50%;
+  width: min(300px, calc(100vw - 96px));
+  max-height: 62dvh;
+  margin: 0;
+  overflow: auto;
+}
+.arena-popover:not([open]) { display: none; }
+.arena-popover .arena-modal-heading h2 { font-size: 1.2rem; }
+.emote-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.emote-tile { min-height: 64px; padding: 4px; }
+.emote-tile .ui-pressable-content { flex-direction: column; gap: 2px; }
+.emote-glyph { font-size: 1.7rem; line-height: 1; }
+.emote-tile small { font-size: .75rem; line-height: 1.1; text-align: center; }
+@media (max-height: 560px) and (orientation: landscape) {
+  .arena-rail { flex-direction: row; flex-wrap: wrap; }
+  .arena-field { grid-template-columns: minmax(0, 1fr) auto; }
+  .arena-popover { max-height: 80dvh; }
+}

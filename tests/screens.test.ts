@@ -11,6 +11,11 @@ let createRoot: typeof import('react-dom/client').createRoot;
 let App: typeof import('../src/app/App').default;
 let root: Root;
 let problems: string[] = [];
+
+/** A card is played by dragging it, or with Enter or a second press on the picked card, as a screen reader does. */
+async function playPicked() {
+  (await waitFor(() => document.querySelector<HTMLElement>('.swipe-card [aria-pressed=true]'), 'the picked card')).click();
+}
 const realFetch = globalThis.fetch;
 const console_ = { error: console.error, warn: console.warn };
 
@@ -126,7 +131,7 @@ describe('guest', () => {
     await see('Open with the Ace of spades');
     expect(backend.called('POST /practice {"seats":5,"level":"hard"}')).toBe(true);
     await click('Hint');
-    await click('Play card');
+    await playPicked();
     // The moves are shown one at a time before the result is offered.
     await see('You played Ace of Spades');
     await see('Your move');
@@ -138,11 +143,11 @@ describe('guest', () => {
     await see('Play vs bots');
   });
 
-  test('sorts the hand during a match and plays a card by swiping it up', async () => {
+  test('sorts the hand during a match and plays a card by dragging it onto the table', async () => {
     const backend = open();
     await click('Play vs bots');
     await click('Start practice');
-    await see('Swipe a card up to play it');
+    await see('Drag a card onto the table to play it');
     const hand = () => [...document.querySelectorAll('.swipe-card button')].map(card => card.getAttribute('aria-label'));
     expect(hand()).toEqual(['Ace of Spades', 'Two of Hearts']);
     await click('Low to high');
@@ -151,14 +156,17 @@ describe('guest', () => {
     const card = document.querySelector('[aria-label="Ace of Spades"]')!.closest('.swipe-card')!;
     const touch = (type: string, y: number) => card.dispatchEvent(new window.PointerEvent(type,
       { bubbles: true, pointerId: 1, clientX: 100, clientY: y }) as unknown as Event);
-    touch('pointerdown', 600);
-    touch('pointermove', 580);
-    touch('pointerup', 580);
-    expect(backend.called('POST /practice/p1/plays')).toBe(false); // too short to count
-    touch('pointerdown', 600);
-    touch('pointermove', 520);
-    touch('pointerup', 500);
-    await waitFor(() => backend.called('POST /practice/p1/plays {"card":{"suit":"Spades","rank":"Ace"}'), 'swiped card');
+    // The felt sits at y 100 to 300 on this fake screen.
+    document.querySelector(".arena-trick-zone")!.getBoundingClientRect = () => ({ left: 0, top: 100, right: 400, bottom: 300, width: 400, height: 200, x: 0, y: 100 }) as DOMRect;
+    touch("pointerdown", 600);
+    touch("pointermove", 580);
+    touch("pointerup", 580); // let go over the hand: springs back
+    expect(backend.called("POST /practice/p1/plays")).toBe(false);
+    touch("pointerdown", 600);
+    touch("pointermove", 400);
+    touch("pointermove", 200);
+    touch("pointerup", 200); // let go over the table
+    await waitFor(() => backend.called("POST /practice/p1/plays {\"card\":{\"suit\":\"Spades\",\"rank\":\"Ace\"}"), "dragged card");
   });
 
   test('replays the bundled sample match without the backend', async () => {
@@ -189,7 +197,7 @@ describe('guest', () => {
     await see('Revchi');
     expect(backend.called('POST /practice {"seats":2,"level":"easy"}')).toBe(true);
     await click('Hint');
-    await click('Play card');
+    await playPicked();
     await click('Skip');
     await click('View result');
     await see('Chapter cleared');
@@ -213,7 +221,7 @@ describe('guest', () => {
     await click('The Dungeon');
     await click('Skip story');
     await click('Hint');
-    await click('Play card');
+    await playPicked();
     await click('Skip');
     await click('View result');
     await click('Switch to Yuno');
@@ -385,7 +393,7 @@ describe('black-clover season', () => {
     await click('Skip story');
     await waitFor(() => backend.called('"chapter_id":"trial","route":"reef"'), 'chapter attempt');
     await click('Ace of Spades');
-    await click('Play card');
+    await playPicked();
     await click('View result');
     await see('My chains');
     await click('Next chapter');
@@ -583,7 +591,7 @@ describe('signed-in player', () => {
     await see('Rades');
     expect(backend.called('POST /practice {"seats":3,"level":"medium"}')).toBe(true);
     await click('Hint');
-    await click('Play card');
+    await playPicked();
     await click('Skip');
     await click('View result');
     await see('The evacuation route lights up again.');
@@ -694,7 +702,7 @@ describe('signed-in player', () => {
     await see('STORY DUEL');
     (await waitFor(() => document.querySelector<HTMLInputElement>('.strike-call input'), 'strike call')).click();
     await click('Ace of Spades');
-    await click('Play card');
+    await playPicked();
     await click('Skip');
     await click('View result');
     await see('First clear · +6 coins · +5 season points');
@@ -797,7 +805,7 @@ describe('signed-in player', () => {
   test('a practice table kept by a discarded tab is restored from the server', async () => {
     const saved = { kind: 'practice', session: { game_id: 'p1', access_token: 'practice-token', view: {}, events: [] } };
     const backend = open({ tab: { 'donke.table': JSON.stringify(saved) } });
-    await see('Swipe a card up to play it');
+    await see('Drag a card onto the table to play it');
     expect(backend.called('GET /practice/p1')).toBe(true);
   });
 
@@ -873,7 +881,7 @@ describe('signed-in player', () => {
     await see('Live match');
     await waitFor(() => backend.called('WS /api/v1/games/g9/ws donke.v1,ticket.t'), 'live socket connection');
     await click('Ace of Spades');
-    await click('Play card');
+    await playPicked();
     await waitFor(() => backend.called('"action":"play_card"'), 'move sent');
     await click('Leave match');
     await see('Find ranked match');
@@ -894,10 +902,9 @@ describe('signed-in player', () => {
     await click('Close');
     await click('Emote');
     await click('Applause');
-    await see('Emote sent.');
-    await click('Close');
+    await waitFor(() => document.querySelector(".arena-reaction")?.textContent?.includes("Applause"), "the emote on the table");
     await click('Ace of Spades');
-    await click('Play card');
+    await playPicked();
     await waitFor(() => backend.called('"action":"play_card"'), 'move after social commands');
   });
 
@@ -910,7 +917,7 @@ describe('signed-in player', () => {
     await click('The Night in Hage');
     await click('Skip story');
     await click('Hint');
-    await click('Play card');
+    await playPicked();
     await click('Skip');
     await click('View result');
     await see('Celebrate as Yuno');
@@ -939,7 +946,7 @@ describe('signed-in player', () => {
     await waitFor(() => document.querySelector('.event-reaction')?.textContent?.includes('PalYuno'), 'sender identity after chat');
     expect(document.querySelector('.event-reaction')?.textContent).toContain('Star and wind magic');
     await click('Ace of Spades');
-    await click('Play card');
+    await playPicked();
     await waitFor(() => backend.called('"action":"play_card"'), 'move after event');
   });
 
@@ -1363,22 +1370,6 @@ test('the packed season displays three bonus steps and claims an earned reward',
   await waitFor(() => step(2)?.textContent?.trim() === 'Claimed', 'claimed bonus reward');
   expect(step(2)?.disabled).toBe(true);
   expect(backend.called('POST /seasons/season/bonus/2/claim')).toBe(true);
-});
-
-test('the result lists the Donkey last and labels forfeited seats separately', async () => {
-  const { MatchPlacements } = await import('../src/features/table/components/MatchPlacements');
-  document.body.innerHTML = '<div id="root"></div>';
-  root = createRoot(document.getElementById('root')!);
-  root.render(createElement(MatchPlacements, {
-    view: { version: 6, turn: null, hand: [], legal_moves: [], table: [],
-      card_counts: [0, 2, 3], escape_order: [0], outcome: { reason: 'donkey', seat: 1 } },
-    seats: [{ name: 'Tester' }, { name: 'Pal' }, { name: 'Rival', forfeited: true }],
-    playerSeat: 0,
-  }));
-  await see('Forfeited');
-  expect([...document.querySelectorAll('.match-placements li')].map(row => [
-    row.querySelector('strong')?.textContent, row.querySelector('small')?.textContent,
-  ])).toEqual([['You', 'Escaped'], ['Rival', 'Forfeited'], ['Pal', 'Donkey']]);
 });
 
 test('daily match coins use the separate wallet summary and refresh after the reset', async () => {

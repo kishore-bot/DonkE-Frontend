@@ -89,7 +89,7 @@ export function Online({ theme, active, session, setSession, onMatchActive, onSh
   </main>;
 
   const access = session.access_token;
-  if (game) return <LiveTable key={game} id={game} token={access} playerId={session.player.id} theme={theme}
+  if (game) return <LiveTable key={game} id={game} token={access} playerId={session.player.id} theme={theme} characterId={setup?.character_id}
     onExit={exitGame} onShowRules={onShowRules} />;
   if (!setup) return <main className="clover-page online-entry">
     <CloverHeading title="Play online" icon="blades" character="yami" />
@@ -112,7 +112,7 @@ export function Online({ theme, active, session, setSession, onMatchActive, onSh
   const queued = queue?.status === 'queued' || queue?.status === 'matching' || queue?.status === 'matched';
   const character = matchCharacter(setup.character_id) ?? setup.season_cast.find(item => item.id === setup.character_id);
   return <main className="clover-page online-entry">
-    {room ? <RoomPanel lobby={lobby} room={room} session={session} />
+    {room ? <RoomPanel lobby={lobby} room={room} session={session} characterId={setup.character_id} />
       : queued ? <QueuedPanel lobby={lobby} token={access} />
       : <>
         <CloverHeading title="Online lobby" icon="blades" character="yami" />

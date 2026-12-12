@@ -183,3 +183,64 @@
 @media (prefers-reduced-motion: reduce) {
   .arena-dock :is(.arena-card,.live-hand-grid button)[aria-pressed=true] .face { transform: none; }
 }
+
+/*
+ * ---- Liquid glass on every surface (December 2026, replaces "floating chrome only") ----
+ *
+ * Panels, the lobby list, menus, results, story and finals cards, the store and
+ * the profile all take the glass look: a translucent tint, a blur that bends the
+ * art behind, a specular top edge, a soft inner glow and depth shadows.
+ *
+ * Phone budget: one blur layer per stacking level. A big surface (BLUR) blurs;
+ * a row or chip inside one (TINT) only takes the tint, and a BLUR surface nested
+ * in another BLUR surface drops its blur. Text contrast: the tint stays at or
+ * above 0.76 opacity over the darkest art, so body text stays above 4.5:1.
+ * Without backdrop-filter the tint is nearly opaque; reduced transparency makes it solid.
+ */
+.app-shell {
+  --panel-tint: 20 14 34;
+  --panel-fill-solid: rgb(var(--panel-tint) / .95);
+  --panel-fill-glass: rgb(var(--panel-tint) / .78);
+  --panel-edge: #e6d6ff4d;
+  --panel-specular: inset 0 1px 0 #ffffffa8, inset 0 -1px 0 #b793f45c;
+  --panel-glow: inset 0 0 22px -6px #b793f438, inset 0 12px 18px -14px #ffffff55;
+  --panel-depth: 0 1px 1px #05030b80, 0 8px 16px -6px #05030bb0, 0 20px 34px -16px #05030bc8;
+  --panel-sheen: linear-gradient(165deg, #ffffff1c, transparent 38%, #b793f40f);
+}
+.app-shell :is(.clover-panel, .clover-page .panel, .clover-feature .panel, .realm-campaign .season-panel, .realm-campaign .chapter-map,
+  .realm-campaign .hero-select, .finals-road, .mvp-card, .mvp-banner-static, .store-feature, .profile-card, .trials-scorecard, .store-road-link, .season-road),
+.app-shell :is(.lobby-player, .clover-stats > div, .store-items > li, .match-placements > li, .mvp-board > li, .player-list > li, .store-item, .store-rewards > li, .finals-standings > li, .room-roster > li, .friend-cards > li) {
+  background: var(--panel-sheen), var(--panel-fill-solid);
+  border-color: var(--panel-edge);
+  box-shadow: var(--panel-specular), var(--panel-glow), var(--panel-depth);
+}
+/* Rows and chips stay lighter than the surface that holds them. */
+.app-shell :is(.lobby-player, .clover-stats > div, .store-items > li, .match-placements > li, .mvp-board > li, .player-list > li, .store-item, .store-rewards > li, .finals-standings > li, .room-roster > li, .friend-cards > li) {
+  box-shadow: var(--panel-specular), 0 4px 10px -6px #05030bb0;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+    .app-shell :is(.clover-panel, .clover-page .panel, .clover-feature .panel, .realm-campaign .season-panel, .realm-campaign .chapter-map,
+      .realm-campaign .hero-select, .finals-road, .mvp-card, .mvp-banner-static, .store-feature, .profile-card, .trials-scorecard, .store-road-link, .season-road),
+    .app-shell :is(.lobby-player, .clover-stats > div, .store-items > li, .match-placements > li, .mvp-board > li, .player-list > li, .store-item, .store-rewards > li, .finals-standings > li, .room-roster > li, .friend-cards > li) {
+      background-color: var(--panel-fill-glass);
+    }
+    .app-shell :is(.clover-panel, .clover-page .panel, .clover-feature .panel, .realm-campaign .season-panel, .realm-campaign .chapter-map,
+      .realm-campaign .hero-select, .finals-road, .mvp-card, .mvp-banner-static, .store-feature, .profile-card, .trials-scorecard, .store-road-link, .season-road) {
+      -webkit-backdrop-filter: blur(8px) saturate(var(--glass-saturate));
+      backdrop-filter: blur(8px) saturate(var(--glass-saturate));
+    }
+    /* A blurred surface inside another one does not blur again. */
+    .app-shell :is(.clover-panel, .clover-page .panel, .clover-feature .panel, .realm-campaign .season-panel, .finals-road, .mvp-card, .store-feature, .profile-card, .trials-scorecard, .store-road-link, .season-road, .store-sheet, .arena-dialog, .rules-dialog)
+      :is(.clover-panel, .panel, .season-panel, .chapter-map, .hero-select, .finals-road, .mvp-card, .mvp-banner-static, .store-feature, .profile-card, .trials-scorecard, .store-road-link, .season-road) {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-shell { --panel-fill-solid: rgb(36 27 50); }
+}
+@media (forced-colors: active) {
+  .app-shell :is(.clover-panel, .panel, .season-panel, .finals-road, .lobby-player) { background: Canvas; border-color: CanvasText; box-shadow: none; }
+}

@@ -57,11 +57,18 @@ export function preloadAnnouncer() {
 }
 
 /** Says a line unless another is still playing. Urgent lines cut in. */
-export function announce(line: AnnouncerLine) {
+export function announce(line: AnnouncerLine, retried = false): boolean {
   const mix = liveMixer();
-  if (!mix || !feel().voice) return;
+  if (!feel().voice) return false;
+  if (!mix) {
+    if (retried) return false;
+    // Audio is not unlocked yet (no touch since the page loaded, or its code is still arriving): say it as soon as it is, if still fresh.
+    const asked = performance.now();
+    onAudioUnlocked(() => { if (performance.now() - asked < 4000) announce(line, true); });
+    return false;
+  }
   const now = mix.context.currentTime;
-  if (now < busyUntil && !urgent.has(line)) return;
+  if (now < busyUntil && !urgent.has(line)) return false;
   const choices = files[line];
   const name = choices[Math.floor(Math.random() * choices.length)]!;
   busyUntil = now + 0.3;
@@ -78,4 +85,5 @@ export function announce(line: AnnouncerLine) {
     duckMusic(buffer.duration + 0.2);
     source.onended = () => { if (speaking === source) speaking = undefined; };
   });
+  return true;
 }

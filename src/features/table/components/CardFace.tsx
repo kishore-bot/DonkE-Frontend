@@ -23,7 +23,7 @@ export function CardFace({ card, skin }: { card: Card; skin?: string }) {
   const pip = suits[card.suit] + '︎';
   const style = stockFor(skin);
   return <span className={'face ' + (isRedSuit(card.suit) ? 'red' : '')} style={style}
-    role="img" aria-label={cardKey(card)} data-rank={card.rank} data-skin={skin}
+    role="img" aria-label={cardKey(card)} data-rank={card.rank} data-suit={card.suit} data-skin={skin}
     data-skin-art={style === cardStock ? undefined : ''}>
     <span className="card-index" aria-hidden="true">{rank}</span>
     <span className="card-suit-index" aria-hidden="true">{pip}</span>

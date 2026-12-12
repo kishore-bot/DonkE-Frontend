@@ -85,3 +85,50 @@
   .face, .face.red { --ink: CanvasText; }
   .arena-dock :is(.arena-card,.live-hand-grid button)[aria-pressed=true] .face { outline-color: Highlight; }
 }
+
+/*
+ * Liquid-glass card faces, without backdrop-filter (it is costly on a hand of
+ * thirteen): a translucent tinted body, a specular rim, a diagonal sheen and
+ * an inner glow in the suit's colour. The rank and pips sit above all of it in
+ * the card's own ink, so they stay crisp (the body keeps at least 85% opacity
+ * under them, which holds the ink well above 4.5:1).
+ */
+.face[data-suit] {
+  --glow: #5b73b8;
+  --tint: #dfe7ff;
+}
+.face[data-suit=Hearts] { --glow: #e0476e; --tint: #ffe1e8; }
+.face[data-suit=Diamonds] { --glow: #e58a35; --tint: #ffeedb; }
+.face[data-suit=Clubs] { --glow: #2f9b78; --tint: #dcf7ec; }
+.face[data-suit=Spades] { --glow: #5b73b8; --tint: #e3e9ff; }
+/* The plain stock becomes a frosted body; skins keep their own pattern and art. */
+.face[data-suit]:not([data-skin]) {
+  background:
+    linear-gradient(150deg, #ffffffeb 0%, color-mix(in srgb, var(--tint) 88%, #fff0) 55%, color-mix(in srgb, var(--tint) 74%, #fff0) 100%),
+    #fffaf0;
+  border-color: color-mix(in srgb, var(--glow) 55%, #ffffffb0);
+}
+/* The suit-coloured inner glow and a bright specular rim, on the existing inset frame. */
+.face[data-suit]::before {
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px #ffffffd9,
+    inset 0 1.5px 1px #fff,
+    inset 0 0 16px 1px color-mix(in srgb, var(--glow) 38%, transparent),
+    inset 0 -6px 10px -4px color-mix(in srgb, var(--glow) 30%, transparent);
+}
+/* A diagonal sheen across the top-left, fading out before the lower pips. */
+.face[data-suit]::after {
+  background:
+    linear-gradient(118deg, #ffffffb3 0, #ffffff4d 16%, #ffffff0a 34%, transparent 46%),
+    linear-gradient(118deg, transparent 58%, #ffffff30 66%, transparent 74%);
+  mix-blend-mode: soft-light;
+}
+.face[data-suit] > :is(.card-index, .card-suit-index, .card-pip) { z-index: 2; }
+@media (forced-colors: active) {
+  .face[data-suit]::before, .face[data-suit]::after { display: none; }
+}

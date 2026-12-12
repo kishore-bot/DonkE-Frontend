@@ -46,7 +46,7 @@ export function HandDock({ view, game, portrait, name, playing, practice, onView
     void game.submit(card);
   };
   return (
-    <section ref={dock} className="arena-dock" aria-label="Hand and actions">
+    <section ref={dock} className="arena-dock" aria-label="Hand and actions" data-own-turn={yourTurn || undefined}>
       {view.outcome && !playing ? <ExpressivePressable className="arena-play" feedback="confirm" onPress={onViewResult}>View result</ExpressivePressable> : <>
         <div className="arena-dock-heading">
           <PlayerPortrait portrait={portrait} name={name} count={view.hand.length} active={!playing && view.turn === 0}
@@ -65,19 +65,19 @@ export function HandDock({ view, game, portrait, name, playing, practice, onView
           {sortCards(view.hand, order).map((card, index) => {
             const key = cardKey(card);
             const ready = legalCards.has(key) && !locked;
-            return <SwipeCard key={key} index={index} onSwipe={ready ? () => play(card) : undefined}>
-              <PlayingCard label={key} card={card} skin={skin}
-                playable={legalCards.has(key)} selected={game.selected && cardKey(game.selected) === cardKey(card)}
-                onPress={ready ? () => game.setSelected(card) : undefined} />
+            const chosen = Boolean(game.selected && cardKey(game.selected) === key);
+            return <SwipeCard key={key} index={index} cardKey={key} dealId={game.session?.game_id}
+              onSwipe={ready ? () => play(card) : undefined} blocked={!ready}>
+              <PlayingCard label={key} card={card} skin={skin} playable={legalCards.has(key)} selected={chosen}
+                // A second press on the picked card plays it, for screen readers that activate with a click.
+                onPress={ready ? () => (chosen ? play(card) : game.setSelected(card)) : undefined} />
             </SwipeCard>;
           })}
         </ScrollRegion>
-        <p className="hand-hint">Swipe a card up to play it</p>
+        <p className="hand-hint">Drag a card onto the table to play it</p>
         <div className="arena-dock-actions">
-          <ExpressivePressable className="arena-play" feedback="confirm" sound="play-card"
-            disabled={playing || (!game.pending && !game.selected)} pending={game.busy} onPress={() => play()}>
-            {practice && <CloverIcon name="clover" />}{game.pending ? 'Retry move' : 'Play card'}
-          </ExpressivePressable>
+          {game.pending && <ExpressivePressable className="arena-play" feedback="confirm" sound="play-card"
+            pending={game.busy} disabled={playing} onPress={() => play()}>Retry move</ExpressivePressable>}
           <ExpressivePressable className="arena-control arena-icon-action" feedback="tap" disabled={locked || !legalCards.size}
             onPress={game.askHint}>{practice && <CloverIcon name="hint" />}Hint</ExpressivePressable>
           {game.pending && !game.busy && <ExpressivePressable className="arena-control" onPress={game.resync}>Refresh table</ExpressivePressable>}

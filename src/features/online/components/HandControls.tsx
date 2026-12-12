@@ -1,12 +1,12 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { cardKey } from '../../../domain/cards';
 import type { Card, View } from '../../../domain/match';
-import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { usePlayerCardSkin } from '../../progress/components/PlayerEquipment';
 import { PlayerPortrait, type ArenaPortrait } from '../../table/components/ArenaSeats';
 import { CardFace } from '../../table/components/CardFace';
 import { HandSort } from '../../table/components/HandSort';
+import type { TurnClock } from '../../table/components/TurnRing';
 import { SwipeCard } from '../../table/components/SwipeCard';
 import { launchCard } from '../../table/helpers/cardFlight';
 import { sortCards } from '../../table/helpers/sortCards';
@@ -14,11 +14,12 @@ import { readHandPreferences, saveHandPreferences, type HandOrder, type HandPref
 
 const orders = [['suit', 'Suit'], ['ascending', 'Ascending'], ['descending', 'Descending'], ['custom', 'Custom']] as const;
 
-export function HandControls({ playerId, gameId, view, preparing, playable, pending, selected, playerName, portrait, characterId, characterName, tools, onSelect, onPlay }: {
+export function HandControls({ playerId, gameId, view, preparing, playable, pending, selected, playerName, portrait, characterId, characterName, turnClock, onSelect, onPlay }: {
   playerId: string; gameId: string;
   view: View; preparing: boolean; playable: boolean; pending: boolean; selected?: Card;
-  playerName: string; portrait: ArenaPortrait; tools: ReactNode;
+  playerName: string; portrait: ArenaPortrait;
   characterId?: string | null; characterName?: string | null;
+  turnClock?: TurnClock;
   onSelect: (card: Card) => void; onPlay: (swiped?: Card) => void;
 }) {
   const [preferences, setPreferences] = useState(() => readHandPreferences(playerId, gameId));
@@ -63,9 +64,9 @@ export function HandControls({ playerId, gameId, view, preparing, playable, pend
     if (played) launchCard(dock.current, cardKey(played));
     onPlay(card);
   };
-  return <section ref={dock} className="arena-dock online-hand" aria-label="Hand and actions" data-preparing={preparing}>
+  return <section ref={dock} className="arena-dock online-hand" aria-label="Hand and actions" data-preparing={preparing} data-own-turn={playable || undefined}>
     <div className="hand-toolbar">
-      <PlayerPortrait playerId={playerId} portrait={portrait} name={playerName} count={hand.length} active={playable} characterId={characterId} characterName={characterName}
+      <PlayerPortrait playerId={playerId} portrait={portrait} name={playerName} count={hand.length} active={playable} characterId={characterId} characterName={characterName} turnClock={turnClock}
         playable={playable ? legal.size : undefined} />
     </div>
     <HandSort options={orders} value={order} onChange={changeOrder} />
@@ -79,24 +80,20 @@ export function HandControls({ playerId, gameId, view, preparing, playable, pend
     <div className="hand live-hand-grid" aria-label="Your hand">{hand.map((card, index) => {
       const key = cardKey(card);
       const ready = !sorting && !preparing && playable && !pending && legal.has(key);
-      return <SwipeCard key={key} index={index} onSwipe={ready ? () => play(card) : undefined}><button type="button" aria-label={key} data-touch-sound="card"
+      const chosen = Boolean(selected && cardKey(selected) === key);
+      return <SwipeCard key={key} index={index} cardKey={key} dealId={gameId} inert={sorting || preparing}
+        onSwipe={ready ? () => play(card) : undefined} blocked={!ready}><button type="button" aria-label={key} data-touch-sound="card"
         data-legal={playable && legal.has(key)} disabled={!sorting && (!playable || pending || !legal.has(key))}
         aria-pressed={sorting ? picked === key : Boolean(selected && cardKey(selected) === key)}
         draggable={sorting} onDragStart={() => { drag.current = key; setPicked(key); }}
         onDragEnd={() => { drag.current = undefined; }}
         onDragOver={event => { if (sorting) event.preventDefault(); }}
         onDrop={event => { event.preventDefault(); if (sorting && drag.current) move(drag.current, index); }}
-        onClick={() => sorting ? setPicked(key) : onSelect(card)}><CardFace card={card} skin={skin} /></button></SwipeCard>;
+        // A second press on the picked card plays it, for screen readers that activate with a click.
+        onClick={() => sorting ? setPicked(key) : chosen && ready ? play(card) : onSelect(card)}><CardFace card={card} skin={skin} /></button></SwipeCard>;
     })}</div>
     {preparing ? <p className="hand-prep-note"><CloverIcon name="clock" />Play begins automatically when the timer ends.</p> : <>
-      <p className="hand-hint">Swipe a card up to play it</p>
-      <div className="arena-dock-actions">
-        {tools}
-        <ExpressivePressable className="arena-play" feedback="confirm" sound="play-card" pending={pending}
-          disabled={sorting || !playable || pending || !selected || !legal.has(cardKey(selected))} onPress={() => play()}>
-          <CloverIcon name="clover" />{pending ? 'Sending move…' : 'Play card'}
-        </ExpressivePressable>
-      </div>
+      <p className="hand-hint" role={pending ? 'status' : undefined}>{pending ? 'Sending move…' : 'Drag a card onto the table to play it'}</p>
     </>}
   </section>;
 }

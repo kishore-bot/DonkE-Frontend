@@ -3,6 +3,7 @@ import type { Card } from '../../../domain/match';
 import { PlayerTitle } from '../../finals/components/PlayerTitles';
 import { asset } from '../../../shared/helpers/asset';
 import { characterArt, MatchCharacterAvatar, matchCharacter } from './MatchCharacterAvatar';
+import { TurnRing, type TurnClock } from './TurnRing';
 
 import { PlayerLoadout, usePlayerFrame } from '../../progress/components/PlayerEquipment';
 
@@ -40,15 +41,17 @@ export type ArenaSeat = {
   playerId?: string | null;
   characterId?: string | null; characterName?: string | null;
   status: 'turn' | 'escaped' | 'forfeited' | 'waiting'; bot?: boolean;
+  /** Counts the active seat's turn down around its portrait. */
+  turnClock?: TurnClock;
   /** Suits this seat is known to be out of. */
   voids?: ReadonlySet<Card['suit']>;
 };
 
 export function ArenaSeats({ seats }: { seats: ArenaSeat[] }) {
   return <ul className="arena-seats" aria-label="Opponents">
-    {seats.map(seat => <li key={seat.index} data-status={seat.status}
+    {seats.map(seat => <li key={seat.index} data-seat={seat.index} data-status={seat.status}
       data-low={seat.count > 0 && seat.count <= 2 && seat.status !== 'escaped' && seat.status !== 'forfeited'}>
-      <div className="arena-seat-art">{seat.characterId
+      <div className="arena-seat-art">{seat.status === 'turn' && seat.turnClock && <TurnRing key={seat.turnClock.key} clock={seat.turnClock} />}{seat.characterId
         ? characterArt(seat.characterId) ? <img decoding="async" src={characterArt(seat.characterId)} alt="" /> : <MatchCharacterAvatar id={seat.characterId} />
         : seat.portrait ? <img decoding="async" src={portraitAsset(seat.portrait)} alt="" />
           : <span className="arena-seat-initial" aria-hidden="true">{seat.name.charAt(0)}</span>}</div>
@@ -66,9 +69,10 @@ export function ArenaSeats({ seats }: { seats: ArenaSeat[] }) {
   </ul>;
 }
 
-export function PlayerPortrait({ playerId, portrait, name, count, active, playable, characterId, characterName }: {
+export function PlayerPortrait({ playerId, portrait, name, count, active, playable, characterId, characterName, turnClock }: {
   portrait: ArenaPortrait; name: string; count: number; active: boolean; playable?: number;
   playerId?: string; characterId?: string | null; characterName?: string | null;
+  turnClock?: TurnClock;
 }) {
   const frame = usePlayerFrame();
   const character = matchCharacter(characterId);
@@ -76,7 +80,7 @@ export function PlayerPortrait({ playerId, portrait, name, count, active, playab
   const art = characterId ? <MatchCharacterAvatar id={characterId} /> : <img decoding="async" alt="" src={portraitAsset(portrait)} />;
   return <details className="arena-identity" data-player-frame={frame} data-active={active}>
     <summary>
-      {art}
+      <span className="portrait-ring">{art}{active && turnClock && <TurnRing key={turnClock.key} clock={turnClock} />}</span>
       <span><strong>{label ? name + ' · ' + label : name}</strong><small>{count} {count === 1 ? 'card' : 'cards'}{playable !== undefined ? ' · ' + playable + ' playable' : ''}</small><PlayerTitle playerId={playerId} /></span>
       <PlayerLoadout compact />
       <span className="arena-character-label">Character</span>

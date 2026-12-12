@@ -6,13 +6,15 @@ import { haptic, type HapticKind } from './haptics';
 export type GameCue =
   | 'match-start' | 'your-turn' | 'play-card' | 'card' | 'discard' | 'strike'
   | 'pickup-you' | 'last-card' | 'escape-you' | 'escape-other'
-  | 'win' | 'donkey-you' | 'donkey-other' | 'all-safe' | 'error' | 'warning';
+  | 'win' | 'donkey-you' | 'donkey-other' | 'all-safe' | 'error' | 'warning' | 'impact' | 'clash';
 
 const moments: Record<GameCue, { sound?: SoundCue; feel?: HapticKind; say?: AnnouncerLine }> = {
   'match-start': { sound: 'deal', say: 'match-start' },
   'your-turn': { sound: 'your-turn', feel: 'your-turn', say: 'your-turn' },
   'play-card': { sound: 'play-card', feel: 'play-card' },
   card: { sound: 'card' },
+  impact: { sound: 'impact', feel: 'card' },
+  clash: { sound: 'clash', feel: 'confirm' },
   discard: { sound: 'discard' },
   strike: { sound: 'strike', feel: 'strike', say: 'strike' },
   'pickup-you': { sound: 'pickup', feel: 'pickup', say: 'pickup-you' },
@@ -39,6 +41,5 @@ export function cue(name: GameCue, { silent = false }: { silent?: boolean } = {}
   const now = performance.now();
   const gap = sayEvery[name];
   if (gap && now - (lastSaid.get(name) ?? -Infinity) < gap) return;
-  lastSaid.set(name, now);
-  announce(moment.say);
+  if (announce(moment.say) || !gap) lastSaid.set(name, now);
 }
