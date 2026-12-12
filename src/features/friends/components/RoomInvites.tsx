@@ -1,4 +1,4 @@
-import { socialCommand } from '../api/social';
+import { joinRoom } from '../../online/api/rooms';
 import type { SocialState } from '../hooks/useSocial';
 import type { RoomInvite } from '../types';
 
@@ -10,7 +10,7 @@ export function RoomInvites({ token, rooms, social, openLobby }: {
     <ul className="player-list">{rooms.map(room => <li key={room.room_id}>
       <span>Invited by {room.from_name}</span>
       <button disabled={busy} onClick={() => void run(async () => {
-        await socialCommand(token, '/rooms/' + encodeURIComponent(room.room_id) + '/join');
+        await joinRoom(token, room.room_id);
         openLobby();
       })}>Join room</button>
     </li>)}</ul>

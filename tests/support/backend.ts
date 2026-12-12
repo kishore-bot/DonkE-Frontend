@@ -32,7 +32,7 @@ const story = {
 };
 const emote = { sku: null, title: 'Standard', motion: 'resolve' };
 const room = {
-  id: 'r1', host_id: me.id, capacity: 4, status: 'waiting',
+  id: 'r1', host_id: me.id, capacity: 4, status: 'waiting', finals: false,
   seats: [
     { player_id: me.id, display_name: 'Tester', ready: false, bot: false },
     { player_id: pal.id, display_name: 'Pal', ready: true, bot: false },
@@ -41,6 +41,8 @@ const room = {
 
 type Route = [RegExp, unknown];
 const routes: Route[] = [
+  [/^GET \/seasons\/champions$/, []],
+  [/^GET \/seasons\/\w+\/finals$/, () => Response.json({ error: { code: 'finals_not_found', message: 'This season has no finals' } }, { status: 404 })],
   [/^GET \/campaign\/me$/, { starter: null, active: null, cleared: { asta: 0, yuno: 0 } }],
   [/^GET \/events\/medals$/, []],
   [/^GET \/notice$/, { message: 'Welcome notice' }],

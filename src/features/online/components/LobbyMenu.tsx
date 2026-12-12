@@ -2,13 +2,17 @@ import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { logout } from '../../auth/api/auth';
 import type { Session } from '../../auth/types';
+import { FinalsTableForm } from '../../finals/components/FinalsTableForm';
+import { canCreateFinalsTable } from '../../finals/helpers/finals';
+import { useFinals } from '../../finals/hooks/useFinals';
 import { joinQueue } from '../api/matchmaking';
-import { createRoom, joinInvite } from '../api/rooms';
+import { createFinalsRoom, createRoom, joinInvite } from '../api/rooms';
 import type { Lobby } from '../hooks/useLobby';
 
-export function LobbyMenu({ lobby, token, setSession }: {
-  lobby: Lobby; token: string; setSession: (session: Session | undefined) => void;
+export function LobbyMenu({ lobby, token, seasonId, setSession }: {
+  lobby: Lobby; token: string; seasonId?: string; setSession: (session: Session | undefined) => void;
 }) {
+  const { finals, refresh } = useFinals(seasonId, token);
   const { busy, act, setQueue, setRoom, inviteCode, setInviteCode } = lobby;
   return <>
     <div className="lobby-modes">{(['classic', 'ranked'] as const).map(mode => <ExpressivePressable
@@ -22,6 +26,11 @@ export function LobbyMenu({ lobby, token, setSession }: {
         setRoom(await createRoom(token));
       })}><CloverIcon name="lock" /><span><strong>Create private room</strong><small>Play with friends</small></span><span aria-hidden="true">›</span></ExpressivePressable>
     </div>
+    {canCreateFinalsTable(finals) && <section className="clover-panel" aria-label="Season finals">
+      <FinalsTableForm busy={busy} onCreate={seats => void act(async () => {
+        setRoom(await createFinalsRoom(token, seats).catch(failure => { refresh(); throw failure; }));
+      })} />
+    </section>}
     <form className="clover-panel room-join" onSubmit={event => {
       event.preventDefault();
       void act(async () => setRoom(await joinInvite(token, inviteCode.trim())));

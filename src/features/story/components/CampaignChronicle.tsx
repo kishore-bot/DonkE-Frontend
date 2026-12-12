@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
-import { loadManifest } from '../../season/api/season';
 import type { Manifest } from '../../season/types';
 import { saga } from '../content/saga';
 import { clearedSagaCount, findDuel } from '../helpers/campaignProgress';
@@ -14,22 +13,16 @@ import './chronicle.css';
 const arcOf = new Map(saga.flatMap(arc => arc.chapters.map(chapter => [chapter.id, arc.id] as const)));
 const opensOn = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
-export function CampaignChronicle({ opening, onDuel, preview = false }: {
+export function CampaignChronicle({ opening, onDuel, season, preview = false }: {
   opening?: CampaignDuel; onDuel: (duel: CampaignDuel) => void; preview?: boolean;
+  /** The active season sets which arcs are out: undefined while loading, null when there is none or it cannot load. */
+  season?: Manifest | null;
 }) {
   const initial = opening && findDuel(opening)?.chronicle ? opening : undefined;
   const [duel, setDuel] = useState(initial);
   const [expanded, setExpanded] = useState(Boolean(initial));
   const scene = useRef<HTMLDivElement>(null);
-  // The active season sets which arcs are out; null when there is none or it cannot load.
-  const [season, setSeason] = useState<Manifest | null | undefined>(preview ? null : undefined);
-  useEffect(() => {
-    if (preview) return;
-    let live = true;
-    loadManifest().then(found => { if (live) setSeason(found); }, () => { if (live) setSeason(null); });
-    return () => { live = false; };
-  }, [preview]);
-  const release = arcRelease(season);
+  const release = arcRelease(preview ? null : season);
   const released = (chapterId: string) => preview || release(arcOf.get(chapterId) ?? '').open;
   useEffect(() => { if (duel) scene.current?.focus(); }, [duel]);
   const cleared = clearedSagaCount();

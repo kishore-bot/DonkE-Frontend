@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import type { Root } from 'react-dom/client';
+import { blackCloverChapters } from '../src/features/story/content/blackClover';
 import type { SceneIdentity } from '../src/features/story/types';
 import { character, fakeBackend, me } from './support/backend';
 import { click, closeBrowser, openBrowser, see, type, visit, waitFor } from './support/browser';
@@ -310,6 +311,243 @@ describe('guest', () => {
   });
 });
 
+// The story map of a black-clover season: the first chapter ready, the rest of act 1 locked, later acts scheduled.
+const cloverManifest = (ends_at = '2999-01-01T00:00:00Z') => ({
+  season_id: 'season', pack_key: 'black-clover-s1', starts_at: '2020-01-01T00:00:00Z', ends_at,
+  pack: { anime_id: 'black-clover', title: 'Road to Wizard King', description: 'The whole story.',
+    cast: [character], routes: ['storm', 'reef', 'seal'] },
+});
+const cloverChapters = (firstCleared: boolean) => [...blackCloverChapters.keys()].map((id, index) => {
+  const act = index < 8 ? 1 : index < 14 ? 2 : 3;
+  return {
+    chapter_id: id, act, title: id === 'trial' ? 'The Grimoire and the Chains' : 'Chapter ' + (index + 1),
+    rival: 'Rival ' + (index + 1), route: 'reef', requires: index ? [...blackCloverChapters.keys()][index - 1]! : null,
+    opens_at: act === 1 ? '2020-01-01T00:00:00Z' : '2999-01-01T00:00:00Z', coins: 15, points: 10,
+    status: firstCleared && index === 0 ? 'cleared' : act > 1 ? 'scheduled'
+      : index === (firstCleared ? 1 : 0) ? 'ready' : 'prerequisite',
+  };
+});
+
+describe('black-clover season', () => {
+  test('shows one map of 26 chapters with only the current act open', async () => {
+    const backend = open({ overrides: [
+      [/^GET \/seasons\/active\/manifest$/, cloverManifest()],
+      [/\/story\/chapters$/, cloverChapters(false)],
+    ] });
+    await click('Enter story mode');
+    await see('0 of 26 chapters cleared');
+    const acts = [...document.querySelectorAll<HTMLDetailsElement>('.story-map details')];
+    expect(acts.map(act => act.open)).toEqual([true, false, false]);
+    expect(document.querySelectorAll('.story-map li')).toHaveLength(26);
+    expect(document.querySelectorAll('.story-map li button')).toHaveLength(1);
+    expect(acts[0]!.textContent).toContain('vs Rival 1');
+    expect(acts[0]!.textContent).toContain('Reef route');
+    expect(acts[0]!.textContent).toContain('15 coins · 10 points');
+    expect(acts[0]!.textContent).toContain('Clear The Grimoire and the Chains');
+    expect(acts[1]!.querySelector('summary')?.textContent).toContain('Opens');
+    expect(document.querySelector('.hero-select')).toBeNull();
+    expect(document.querySelector('.campaign-chronicle')).toBeNull();
+    // The season panel keeps its characters but starts no duel of its own.
+    await click('Season challenges and rewards');
+    await see('The whole story.');
+    expect(document.body.textContent).not.toContain('Play story duel');
+    expect(document.body.textContent).not.toContain('Story route');
+    expect(backend.called('POST /story/attempts')).toBe(false);
+  });
+
+  test('tells the chapter, plays the server duel and offers the next one once the clear is recorded', async () => {
+    let cleared = false;
+    // Unmet at the deal; the server reports it met with the final play.
+    const objective = { route: 'reef', count: 0, target: 1, met: false };
+    const met = { ...objective, count: 1, met: true };
+    const hand = { version: 0, turn: 0, hand: [{ suit: 'Spades', rank: 'Ace' }], legal_moves: [{ suit: 'Spades', rank: 'Ace' }],
+      card_counts: [1, 1], escape_order: [], table: [], outcome: null };
+    const backend = open({ signedIn: true, overrides: [
+      [/^GET \/seasons\/active\/manifest$/, cloverManifest()],
+      [/\/story\/chapters$/, () => cloverChapters(cleared)],
+      [/^POST \/story\/attempts$/, {
+        game_id: 's1', access_token: 'practice-token', view: hand, events: [], pack_key: 'black-clover-s1', season_id: 'season',
+        chapter_id: 'trial', chapter_title: 'The Grimoire and the Chains', rival: 'Revchi', character,
+        rewards_eligible: true, objective,
+      }],
+      [/^POST \/practice\/s1\/plays$/, { events: [], objective: met,
+        view: { ...hand, version: 1, turn: null, hand: [], legal_moves: [], card_counts: [0, 1], escape_order: [0],
+          outcome: { reason: 'donkey', seat: 1 } } }],
+      [/^POST \/story\/attempts\/s1\/result$/, () => {
+        cleared = true;
+        return { escaped: true, first_clear: true, points: 10, coins: 15, objective: met };
+      }],
+    ] });
+    await click('Enter story mode');
+    await click('Open The Grimoire and the Chains');
+    await see('Grimoire day in Hage');
+    expect(backend.called('POST /story/attempts')).toBe(false);
+    await click('Skip story');
+    await waitFor(() => backend.called('"chapter_id":"trial","route":"reef"'), 'chapter attempt');
+    await click('Ace of Spades');
+    await click('Play card');
+    await click('View result');
+    await see('My chains');
+    await click('Next chapter');
+    await see('this year’s entrance exam');
+    await click('Chapters');
+    await see('1 of 26 chapters cleared');
+    expect(backend.called('POST /practice {"seats"')).toBe(false); // no local duel
+  });
+
+  test('keeps the local story when the black-clover season is over, missing or unreadable', async () => {
+    for (const manifest of [cloverManifest('2020-02-01T00:00:00Z'), () => Response.json(null),
+      () => new Response(null, { status: 503 })]) {
+      const backend = open({ overrides: [[/^GET \/seasons\/active\/manifest$/, manifest]] });
+      await click('Enter story mode');
+      await see('Pick Asta or Yuno');
+      await waitFor(() => backend.called('GET /seasons/active/manifest'), 'season lookup');
+      await see('Chronicle to the Spade Kingdom');
+      await new Promise(resolve => setTimeout(resolve, 20));
+      expect(document.querySelector('.story-map')).toBeNull();
+      root.unmount();
+    }
+  });
+});
+
+// The finals view of a qualified player while the finals are open.
+const finalsView = (changes: object = {}) => ({
+  title: 'Wizard King, Season 1', opens_at: '2020-01-01T00:00:00Z', closes_at: '2999-01-01T00:00:00Z', open: true,
+  online_points: 160, online_target: 150, chapters_cleared: 26, chapters_total: 26, qualified: true, min_matches: 5,
+  standings: [
+    { player_id: '22222222-2222-2222-2222-222222222222', display_name: 'Pal', played: 6, average: 0.75, firsts: 3, ranked: true, champion: true },
+    { player_id: me.id, display_name: me.display_name, played: 2, average: 0.5, firsts: 0, ranked: false, champion: false },
+  ],
+  ...changes,
+});
+const finalsRoom = (changes: object = {}) => ({
+  id: 'r1', host_id: me.id, capacity: 3, status: 'waiting', finals: true,
+  seats: [
+    { player_id: me.id, display_name: 'Tester', ready: false, bot: false },
+    { player_id: '22222222-2222-2222-2222-222222222222', display_name: 'Pal', ready: false, bot: false },
+  ],
+  ...changes,
+});
+const champions = [{ season_id: 'earlier', title: 'Wizard King, Season 1',
+  player_id: '22222222-2222-2222-2222-222222222222', display_name: 'Pal' }];
+const inCloverSeason = (finals: unknown, ...more: [RegExp, unknown][]): [RegExp, unknown][] => [
+  ...more,
+  [/^GET \/seasons\/active\/manifest$/, cloverManifest()],
+  [/\/story\/chapters$/, cloverChapters(false)],
+  [/^GET \/seasons\/season\/finals$/, finals],
+];
+const chooseSeats = (seats: number) => {
+  const select = document.querySelector<HTMLSelectElement>('.finals-table-form select')!;
+  Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value')!.set!.call(select, String(seats));
+  select.dispatchEvent(new window.Event('change', { bubbles: true }) as unknown as Event);
+};
+
+describe('road to Wizard King', () => {
+  test('asks a guest to sign in and calls neither finals endpoint', async () => {
+    const backend = open({ overrides: inCloverSeason(finalsView()) });
+    await click('Enter story mode');
+    await see('0 of 26 chapters cleared');
+    expect(document.querySelector('.finals-road')?.textContent).toContain('Sign in to track your qualification');
+    expect(backend.called('/finals')).toBe(false);
+    expect(backend.called('/seasons/champions')).toBe(false);
+  });
+
+  test('stays hidden for a season without finals', async () => {
+    const backend = open({ signedIn: true, overrides: inCloverSeason(() => Response.json(
+      { error: { code: 'finals_not_found', message: 'This season has no finals' } }, { status: 404 })) });
+    await click('Enter story mode');
+    await see('0 of 26 chapters cleared');
+    await waitFor(() => backend.called('GET /seasons/season/finals'), 'finals lookup');
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(document.querySelector('.finals-road')).toBeNull();
+  });
+
+  test('shows progress, what is missing and the standings without a create button', async () => {
+    for (const changes of [
+      { qualified: false, online_points: 149, chapters_cleared: 24 },
+      { open: false, opens_at: '2998-01-01T00:00:00Z', standings: [] },
+    ]) {
+      open({ signedIn: true, overrides: inCloverSeason(finalsView(changes), [/^GET \/seasons\/champions$/, champions]) });
+      await click('Enter story mode');
+      await see('Finals standings');
+      const panel = document.querySelector('.finals-road')!.textContent!;
+      if ('qualified' in changes) {
+        expect(panel).toContain('24/26');
+        expect(panel).toContain('149/150');
+        expect(panel).toContain('To qualify you need 2 more chapters and 1 more online point.');
+        expect(panel).toContain('They close in');
+        const rows = [...document.querySelectorAll('.finals-standings li')].map(row => row.textContent);
+        expect(rows[0]).toContain('1PalWizard King, Season 16 played · 3 firsts0.75');
+        expect(rows[1]).toContain('–Tester (you)Unranked · 2 of 5 matches0.50');
+      } else {
+        expect(panel).toContain('You have qualified for the finals.');
+        expect(panel).toContain('The finals open in');
+        expect(panel).toContain('No finals matches yet.');
+      }
+      expect(panel).not.toContain('Create finals table');
+      root.unmount();
+    }
+  });
+
+  test('creates a finals table with the chosen seats and labels the room', async () => {
+    const backend = open({ signedIn: true, overrides: inCloverSeason(finalsView(),
+      [/^GET \/seasons\/champions$/, champions],
+      [/^POST \/rooms$/, finalsRoom()],
+      [/^GET \/matchmaking\/status$/, { status: 'room', room_id: 'r1' }],
+      [/^GET \/rooms\/r1$/, finalsRoom()]) });
+    await click('Enter story mode');
+    await see('Create finals table');
+    expect([...document.querySelectorAll('.finals-table-form option')].map(option => option.textContent))
+      .toEqual(['2 players', '3 players', '4 players']);
+    chooseSeats(3);
+    await click('Create finals table');
+    await see('Season finals · qualified players only');
+    expect(backend.called('POST /rooms {"capacity":3,"finals":true}')).toBe(true);
+    const roster = document.querySelector('.room-roster')!;
+    await waitFor(() => roster.textContent?.includes('PalWizard King, Season 1'), 'title by the holder’s seat');
+    expect(roster.textContent).not.toContain('YouWizard');
+    expect(document.body.textContent).toContain('Get invite link');
+    expect(document.querySelector('.ready-board')?.textContent).not.toContain('bot');
+  });
+
+  test('explains in plain words why a finals table was refused', async () => {
+    for (const [status, code, words] of [
+      [403, 'finalists_only', 'Only qualified players can sit at a finals table.'],
+      [409, 'finals_closed', 'The finals are not open.'],
+      [422, undefined, 'A finals table seats 2, 3 or 4 players.'],
+    ] as const) {
+      open({ signedIn: true, overrides: inCloverSeason(finalsView(), [/^POST \/rooms$/,
+        () => Response.json({ error: { code, message: 'server words' } }, { status })]) });
+      await click('Enter story mode');
+      await click('Create finals table');
+      await see(words);
+      expect(document.body.textContent).not.toContain('server words');
+      root.unmount();
+    }
+  });
+
+  test('offers the finals table in the lobby and says why it closed at the start', async () => {
+    let gone = false;
+    const ready = finalsRoom({ status: 'ready', start_at_ms: Date.now() + 20_000,
+      seats: finalsRoom().seats.map(seat => ({ ...seat, ready: true })) });
+    const backend = open({ signedIn: true, overrides: [
+      [/^GET \/auth\/me\/play-setup$/, { display_name: 'Tester', display_name_required: false, character_id: 'c1',
+        season_id: 'season', season_title: 'Road to Wizard King', season_cast: [character] }],
+      [/^GET \/seasons\/season\/finals$/, finalsView()],
+      [/^POST \/rooms$/, ready],
+      [/^GET \/rooms\/r1$/, () => gone
+        ? Response.json({ error: { code: 'room_not_found', message: 'Room not found' } }, { status: 404 }) : ready],
+    ] });
+    await click('Play Online: enter lobby');
+    await click('Create finals table');
+    await see('Finals table');
+    expect(backend.called('POST /rooms {"capacity":4,"finals":true}')).toBe(true);
+    gone = true;
+    window.dispatchEvent(new window.Event('focus'));
+    await see('Your finals table closed before the match started: the finals have closed, or someone at the table no longer qualifies.');
+  });
+});
+
 describe('signed-in player', () => {
   test('holds back later chronicle arcs until their week of the Royal Knights Trials season', async () => {
     const start = Date.now() - 86_400_000;
@@ -429,6 +667,13 @@ describe('signed-in player', () => {
     await click('Save and enter lobby');
     await see('1200 MMR · Asha');
     expect(backend.called('PUT /auth/me/play-setup {"season_id":"new-season","character_id":"c1"}')).toBe(true);
+  });
+
+  test('shows the season title on the holder’s profile', async () => {
+    open({ signedIn: true, overrides: [[/^GET \/seasons\/champions$/, [{ season_id: 'earlier',
+      title: 'Wizard King, Season 1', player_id: me.id, display_name: me.display_name }]]] });
+    await click('Profile');
+    await waitFor(() => document.querySelector('.account-identity .player-title')?.textContent === 'Wizard King, Season 1', 'title');
   });
 
   test('keeps the session across a reload and signs out', async () => {

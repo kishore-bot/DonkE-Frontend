@@ -57,7 +57,7 @@ export function HandControls({ playerId, gameId, view, preparing, playable, pend
 
   return <section className="arena-dock online-hand" aria-label="Hand and actions" data-preparing={preparing}>
     <div className="hand-toolbar">
-      <PlayerPortrait portrait={portrait} name={playerName} count={hand.length} active={playable} characterId={characterId} characterName={characterName}
+      <PlayerPortrait playerId={playerId} portrait={portrait} name={playerName} count={hand.length} active={playable} characterId={characterId} characterName={characterName}
         playable={playable ? legal.size : undefined} />
     </div>
     <HandSort options={orders} value={order} onChange={changeOrder} />

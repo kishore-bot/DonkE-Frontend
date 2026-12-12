@@ -254,7 +254,8 @@ export function useLiveMatch(id: string, token: string, onExit: () => void) {
       setError('Reconnect before leaving the match.');
       return;
     }
-    if (!window.confirm('Leave this match and hand your seat to a bot?')) return;
+    if (!window.confirm(state?.admission?.finals ? 'Leave this finals match? It will score 0 for you.'
+      : 'Leave this match and hand your seat to a bot?')) return;
     outstanding.current.push('leave');
     socket.current.send(JSON.stringify({ action: 'leave' }));
   }

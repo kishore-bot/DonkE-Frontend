@@ -5,7 +5,10 @@ export type Seat = {
   player_id?: string | null; display_name: string; ready: boolean; bot: boolean; forfeited?: boolean;
   character_id?: string | null; character_name?: string | null;
 };
+export type FinalsSeats = 2 | 3 | 4;
 export type Room = {
+  /** A season finals table: qualified players only, no bots. */
+  finals: boolean;
   id: string; host_id: string; capacity: number; seats: Seat[];
   status: 'waiting' | 'ready' | 'playing' | 'finished'; game_id?: string | null;
   mode?: Mode | null; revision?: number; start_at_ms?: number | null;
@@ -16,7 +19,7 @@ export type Queue = {
   enqueued_at_ms?: number | null; server_now_ms?: number | null;
 };
 
-export type MatchAdmission = { season_title: string | null };
+export type MatchAdmission = { season_title: string | null; finals?: boolean };
 export type Sync = {
   type: 'state_sync'; sequence: number; version: number; seats: Seat[];
   status: 'active' | 'finished'; turn_deadline_ms: number | null; outcome: Outcome | { reason: 'time_limit' } | null; view: View;

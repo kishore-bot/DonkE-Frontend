@@ -8,7 +8,9 @@ test('validates a past act gift and its deadline', () => {
   const gift = { kind: 'weekly', key: 'play_three', title: 'Play three matches', week: '2042-06-01', act: 1, coins: 0, points: 20, cosmetic: null, claimed: false };
   expect(decodeSeasonGifts([{ ...season, gifts: [gift] }])[0].gifts[0].act).toBe(1);
   expect(() => decodeSeasonGifts([{ ...season, claim_deadline: 'tomorrow', gifts: [gift] }])).toThrow();
-  expect(() => decodeSeasonGifts([{ ...season, gifts: [{ ...gift, act: 4 }] }])).toThrow();
+  // A 28-day season has a fourth week of tasks.
+  expect(decodeSeasonGifts([{ ...season, gifts: [{ ...gift, act: 4 }] }])[0]!.gifts[0]!.act).toBe(4);
+  expect(() => decodeSeasonGifts([{ ...season, gifts: [{ ...gift, act: 0 }] }])).toThrow();
 });
 
 test('validates aggregate squad progress for a closed season', () => {

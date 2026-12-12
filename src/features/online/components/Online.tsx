@@ -6,6 +6,7 @@ import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { logout, me, signIn } from '../../auth/api/auth';
 import { GoogleSignIn } from '../../auth/components/GoogleSignIn';
+import { PlayerTitle } from '../../finals/components/PlayerTitles';
 import type { Session } from '../../auth/types';
 import { loadPlaySetup, savePlaySetup, type PlaySetup } from '../api/playSetup';
 import { useLobby } from '../hooks/useLobby';
@@ -117,12 +118,12 @@ export function Online({ theme, active, session, setSession, onMatchActive, onSh
         <CloverHeading title="Online lobby" icon="blades" character="yami" />
         <div className="lobby-player">
           <p className="lobby-identity">{character ? <MatchCharacterAvatar id={character.id} /> : <CloverAvatar name={setup.display_name} />}
-            <span><strong>{setup.display_name}</strong><small>{session.player.mmr} MMR{character ? ' · ' + character.name : ''}</small></span></p>
+            <span><strong>{setup.display_name}</strong><PlayerTitle playerId={session.player.id} /><small>{session.player.mmr} MMR{character ? ' · ' + character.name : ''}</small></span></p>
           <ExpressivePressable className="clover-button" feedback="tap" disabled={lobby.busy} onPress={() => setEditing(true)}>
             {character ? 'Change character' : 'Choose character'}
           </ExpressivePressable>
         </div>
-        <LobbyMenu lobby={lobby} token={access} setSession={setSession} />
+        <LobbyMenu lobby={lobby} token={access} seasonId={setup.season_id ?? undefined} setSession={setSession} />
       </>}
     {notice && <p className="notice" role="status">{notice}</p>}
     {error && <p className="error" role="alert">{error}</p>}

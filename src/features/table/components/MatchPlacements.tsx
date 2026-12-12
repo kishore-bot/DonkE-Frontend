@@ -1,9 +1,10 @@
 import type { View } from '../../../domain/match';
+import { PlayerTitle } from '../../finals/components/PlayerTitles';
 import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
 import { portraitAsset, seatPortrait, type ArenaPlayerPortrait } from './ArenaSeats';
 import { MatchCharacterAvatar } from './MatchCharacterAvatar';
 
-type PlacementSeat = { name: string; bot?: boolean; forfeited?: boolean; characterId?: string | null };
+type PlacementSeat = { playerId?: string | null; name: string; bot?: boolean; forfeited?: boolean; characterId?: string | null };
 
 export function MatchPlacements({ view, seats, playerSeat, playerPortrait }: {
   view: View; seats: PlacementSeat[]; playerSeat: number; playerPortrait?: ArenaPlayerPortrait;
@@ -26,7 +27,7 @@ export function MatchPlacements({ view, seats, playerSeat, playerPortrait }: {
         <span className="placement-number">{place ?? (index === last ? '−' : '·')}</span>
         {seat.characterId ? <MatchCharacterAvatar id={seat.characterId} />
           : <CloverAvatar name={seat.name} player={own} src={seat.bot ? portraitAsset(seatPortrait(relativeSeat, playerPortrait)) : undefined} />}
-        <strong>{own ? 'You' : seat.name}</strong>
+        <strong>{own ? 'You' : seat.name}<PlayerTitle playerId={seat.playerId} /></strong>
         <small>{state}</small>
       </li>;
     })}

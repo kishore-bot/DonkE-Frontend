@@ -37,8 +37,8 @@ export function SeasonGiftInbox({ token, onClaim }: { token: string; onClaim: ()
           const contents = [gift.coins ? gift.coins + ' coins' : '', gift.points ? gift.points + ' season points' : '', gift.cosmetic?.replaceAll('_', ' ')]
             .filter(Boolean).join(' · ');
           return <li key={gift.kind + ':' + gift.key + ':' + (gift.week ?? '')}>
-            <span><strong>{gift.act ? 'Act ' + gift.act + ' · ' : ''}{gift.title}</strong><small>{contents}</small></span>
-            <button disabled={busy || gift.claimed} aria-label={(gift.claimed ? 'Claimed ' : 'Claim ') + (gift.act ? 'Act ' + gift.act + ' ' : '') + gift.title}
+            <span><strong>{gift.act ? 'Week ' + gift.act + ' · ' : ''}{gift.title}</strong><small>{contents}</small></span>
+            <button disabled={busy || gift.claimed} aria-label={(gift.claimed ? 'Claimed ' : 'Claim ') + (gift.act ? 'Week ' + gift.act + ' ' : '') + gift.title}
               onClick={() => void run(async () => {
                 await claim(token, season.season_id, gift.kind, gift.key, gift.week ?? undefined);
                 onClaim();

@@ -20,7 +20,8 @@ export function decodeResult(raw: unknown): MatchResult {
   if (!isRecord(raw)) throw new Error('Could not read the match result.');
   const { status, admission } = raw;
   if (admission !== null && !(isRecord(admission)
-    && (typeof admission.season_title === 'string' || admission.season_title === null))) {
+    && (typeof admission.season_title === 'string' || admission.season_title === null)
+    && (admission.finals === undefined || typeof admission.finals === 'boolean'))) {
     throw new Error('Could not read the match season.');
   }
   const season = admission as MatchAdmission | null;

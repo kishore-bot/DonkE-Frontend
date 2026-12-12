@@ -2,6 +2,7 @@ import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import type { Session } from '../../auth/types';
+import { PlayerTitle } from '../../finals/components/PlayerTitles';
 import { MatchCharacterAvatar } from '../../table/components/MatchCharacterAvatar';
 import { roomChatPath } from '../api/chat';
 import { invite, inviteFriend, kick, leaveRoom, ready } from '../api/rooms';
@@ -36,7 +37,9 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
   const mode = room.mode === 'ranked' ? 'Ranked' : room.mode === 'classic' ? 'Classic' : 'Private room';
   const clock = deadline ?? acceptUntil;
   return <>
-    <CloverHeading title={room.mode ? 'Ready check' : 'Match room'} description={mode} icon="clover" character="luck" />
+    <CloverHeading title={room.finals ? 'Finals table' : room.mode ? 'Ready check' : 'Match room'}
+      description={room.finals ? 'Season finals · qualified players only' : mode} icon={room.finals ? 'crown' : 'clover'} character="luck" />
+    {room.finals && <p className="notice">This match counts toward the season title. It starts when everyone seated is ready, with at least 2 players.</p>}
     <div className="ready-board" data-locked={locked}>
       <strong role="status">{playing ? 'Match in progress' : deadline ? locked ? 'Ready locked' : 'Everyone is ready' : room.mode ? 'Match found' : room.seats.length + ' of ' + room.capacity + ' seats filled'}</strong>
       {clock && <span className="ready-clock" aria-label={deadline ? 'Seconds until hand setup' : 'Seconds left to accept'}>{secondsLeft(clock, now)}<small>s</small></span>}
@@ -49,7 +52,7 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
     <ul className="room-roster" aria-label="Seats">{room.seats.map((seat, index) => <li key={seat.player_id ?? index} data-ready={seat.ready || seat.bot}>
       {seat.character_id ? <MatchCharacterAvatar id={seat.character_id} />
         : <CloverAvatar name={seat.display_name} player={seat.player_id === session.player.id} />}
-      <strong>{seat.player_id === session.player.id ? 'You' : seat.display_name}</strong>
+      <strong>{seat.player_id === session.player.id ? 'You' : seat.display_name}<PlayerTitle playerId={seat.player_id} /></strong>
       <span>{seat.bot ? 'Bot' : seat.ready ? 'Ready' : 'Waiting'}</span>
       {!room.mode && room.status === 'waiting' && room.host_id === session.player.id && seat.player_id && seat.player_id !== session.player.id &&
         <button className="clover-danger" disabled={busy} onClick={() => void act(async () => {

@@ -3,7 +3,11 @@ import { storyRouteLabels } from '../../../domain/story';
 import { storyReceipt } from '../api/attempts';
 import type { Receipt, StoryAttempt } from '../types';
 
-export function StoryReceipt({ attempt, token, challenge, archived }: { attempt: StoryAttempt; token?: string; challenge?: boolean; archived?: boolean }) {
+export function StoryReceipt({ attempt, token, challenge, archived, onCleared }: {
+  attempt: StoryAttempt; token?: string; challenge?: boolean; archived?: boolean;
+  /** Called once the server has recorded this duel as a clear. */
+  onCleared?: () => void;
+}) {
   const [receipt, setReceipt] = useState<Receipt>();
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -12,7 +16,11 @@ export function StoryReceipt({ attempt, token, challenge, archived }: { attempt:
     let active = true;
     setError('');
     void storyReceipt(attempt, token)
-      .then(result => { if (active) setReceipt(result); })
+      .then(result => {
+        if (!active) return;
+        setReceipt(result);
+        if (result.escaped && result.objective?.met !== false) onCleared?.();
+      })
       .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : 'Reward confirmation is unavailable.'); });
     return () => { active = false; };
   }, [attempt, token, retry]);

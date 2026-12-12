@@ -3,20 +3,10 @@ import type { StoryRoute } from '../../../domain/story';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { packAsset } from '../../season/helpers/packAsset';
 import { ROYAL_TRIALS_PACK, royalTrials, type RoyalTrial } from '../content/royalTrials';
+import { chapterStatus, isPlayable } from '../helpers/chapterStatus';
 import type { Chapter } from '../types';
 import { DialogueScene } from './DialogueScene';
 import './trials.css';
-
-const formatOpening = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-
-function chapterStatus(chapter: Chapter, available: readonly Chapter[]) {
-  if (chapter.status === 'scheduled') return 'Opens ' + formatOpening.format(new Date(chapter.opens_at));
-  if (chapter.status === 'sign_in') return 'Sign in to unlock';
-  if (chapter.status === 'prerequisite') {
-    return 'Clear ' + (available.find(item => item.chapter_id === chapter.requires)?.title ?? 'the previous chapter');
-  }
-  return chapter.status === 'cleared' ? 'Cleared' : 'Ready';
-}
 
 export function TrialsScorecard({ chapters, routes = [], disabled, play }: {
   chapters?: readonly Chapter[]; routes?: readonly StoryRoute[];
@@ -25,8 +15,7 @@ export function TrialsScorecard({ chapters, routes = [], disabled, play }: {
   const [opening, setOpening] = useState<RoyalTrial>();
   const preview = chapters === undefined;
   const activeChapter = chapters?.find(item => item.chapter_id === opening?.id);
-  const canStart = preview || (activeChapter && ['ready', 'cleared'].includes(activeChapter.status)
-    && Boolean(opening && routes.includes(opening.route)));
+  const canStart = preview || (isPlayable(activeChapter) && Boolean(opening && routes.includes(opening.route)));
 
   if (opening && canStart) return <DialogueScene key={opening.id} chapter={opening} lines={opening.before}
     doneLabel={preview ? 'Back to scorecard' : 'Start trial'} disabled={disabled}
@@ -42,7 +31,7 @@ export function TrialsScorecard({ chapters, routes = [], disabled, play }: {
     <ol>{royalTrials.map((trial, index) => {
       const row = chapters?.find(item => item.chapter_id === trial.id);
       const hasRoute = routes.includes(trial.route);
-      const ready = preview || (hasRoute && (row?.status === 'ready' || row?.status === 'cleared'));
+      const ready = preview || (hasRoute && isPlayable(row));
       return <li key={trial.id} data-status={row?.status}>
         <span className="trials-seal" aria-hidden="true">{['I', 'II', 'III'][index]}</span>
         <div>

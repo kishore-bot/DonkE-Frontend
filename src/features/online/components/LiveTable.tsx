@@ -70,7 +70,7 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
     <header className="arena-hud">
       <div>
         <span className="arena-hall-title"><CloverIcon name="spade" />DonKE Match</span>
-        <span className="arena-kicker">Clover Kingdom · Live match{state?.admission?.season_title ? ' · ' + state.admission.season_title : ''}</span>
+        <span className="arena-kicker">Clover Kingdom · Live match{state?.admission?.season_title ? ' · ' + state.admission.season_title : ''}{state?.admission?.finals ? ' · Finals' : ''}</span>
         <h1 aria-live="polite" data-own-turn={playable}>{status}</h1>
       </div>
       {remaining !== undefined && !finished && <div className="match-clock" data-urgent={remaining <= 10 && !preparing && ownTurn}>
@@ -98,7 +98,7 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
         </div> : <div className="arena-battlefield">
           <ManaAtmosphere character={portrait === 'storm' ? 'yuno' : 'asta'} />
           <ArenaSeats seats={state.seats.flatMap((item, index) => index === seat ? [] : [{
-            index, name: item.display_name, portrait: seatPortrait((index - seat + state.seats.length) % state.seats.length, portrait),
+            index, playerId: item.player_id, name: item.display_name, portrait: seatPortrait((index - seat + state.seats.length) % state.seats.length, portrait),
             characterId: item.character_id, characterName: item.character_name,
             count: view.card_counts[index] ?? 0, bot: item.bot,
             status: view.escape_order.includes(index) ? 'escaped' : item.forfeited ? 'forfeited' : view.turn === index ? 'turn' : 'waiting',
