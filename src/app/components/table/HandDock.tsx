@@ -7,6 +7,7 @@ import { PlayerPortrait, type ArenaPortrait } from '../../../features/table/comp
 import { HandSort } from '../../../features/table/components/HandSort';
 import { PlayingCard } from '../../../features/table/components/PlayingCard';
 import { SwipeCard } from '../../../features/table/components/SwipeCard';
+import { launchCard } from '../../../features/table/helpers/cardFlight';
 import { readSortOrder, saveSortOrder, sortCards, type SortOrder } from '../../../features/table/helpers/sortCards';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
@@ -38,6 +39,12 @@ export function HandDock({ view, game, portrait, name, playing, practice, onView
     const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     card?.scrollIntoView?.({ inline: 'nearest', block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
   }, [yourTurn, view.version, order]);
+  // Remember the card's place in the hand, so it can fly to the table when it is played.
+  const play = (card?: typeof game.selected) => {
+    const played = card ?? game.selected;
+    if (played) launchCard(dock.current, cardKey(played));
+    void game.submit(card);
+  };
   return (
     <section ref={dock} className="arena-dock" aria-label="Hand and actions">
       {view.outcome && !playing ? <ExpressivePressable className="arena-play" feedback="confirm" onPress={onViewResult}>View result</ExpressivePressable> : <>
@@ -55,10 +62,10 @@ export function HandDock({ view, game, portrait, name, playing, practice, onView
         </p>}
         <HandSort options={orders} value={order} onChange={next => { setOrder(next); saveSortOrder(next); }} />
         <ScrollRegion horizontal contentStyle={{ gap: 7, paddingBlock: '11px 7px' }}>
-          {sortCards(view.hand, order).map(card => {
+          {sortCards(view.hand, order).map((card, index) => {
             const key = cardKey(card);
             const ready = legalCards.has(key) && !locked;
-            return <SwipeCard key={key} onSwipe={ready ? () => void game.submit(card) : undefined}>
+            return <SwipeCard key={key} index={index} onSwipe={ready ? () => play(card) : undefined}>
               <PlayingCard label={key} card={card} skin={skin}
                 playable={legalCards.has(key)} selected={game.selected && cardKey(game.selected) === cardKey(card)}
                 onPress={ready ? () => game.setSelected(card) : undefined} />
@@ -68,7 +75,7 @@ export function HandDock({ view, game, portrait, name, playing, practice, onView
         <p className="hand-hint">Swipe a card up to play it</p>
         <div className="arena-dock-actions">
           <ExpressivePressable className="arena-play" feedback="confirm" sound="play-card"
-            disabled={playing || game.busy || (!game.pending && !game.selected)} onPress={() => void game.submit()}>
+            disabled={playing || (!game.pending && !game.selected)} pending={game.busy} onPress={() => play()}>
             {practice && <CloverIcon name="clover" />}{game.pending ? 'Retry move' : 'Play card'}
           </ExpressivePressable>
           <ExpressivePressable className="arena-control arena-icon-action" feedback="tap" disabled={locked || !legalCards.size}

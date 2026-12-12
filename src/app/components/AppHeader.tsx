@@ -3,6 +3,7 @@ import { asset } from '../../shared/helpers/asset';
 import { CloverIcon } from '../../shared/ui/CloverIcon';
 import { install, toggleFullscreen, useAppShell } from '../../shared/pwa/app';
 
+import { warm } from '../prefetch';
 import { usePlayerFrame } from '../../features/progress/components/PlayerEquipment';
 
 const glyph = {
@@ -32,7 +33,7 @@ export function AppHeader({ showBack, glassActions, playerName, onHome, onProfil
         pressed={shell.fullscreen} feedback="tap" onPress={() => void toggleFullscreen()}>
         <Glyph d={shell.fullscreen ? glyph.leave : glyph.enter} />
       </ExpressivePressable>}
-      <ExpressivePressable className="realm-profile" label="Open player profile" feedback="tap" onPress={onProfile}>
+      <ExpressivePressable className="realm-profile" label="Open player profile" feedback="tap" onPress={onProfile} onIntent={() => warm('profile')}>
         <img decoding="async" className="realm-profile-glyph" alt="" src={asset('/art/clover-avatar.webp')} />
         <span>{playerName ?? 'Guest'}</span>
       </ExpressivePressable>

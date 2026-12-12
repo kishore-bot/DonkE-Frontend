@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { logout } from '../../auth/api/auth';
@@ -9,12 +10,14 @@ import { joinQueue } from '../api/matchmaking';
 import { createFinalsRoom, createRoom, joinInvite } from '../api/rooms';
 import type { Lobby } from '../hooks/useLobby';
 
-export function LobbyMenu({ lobby, token, seasonId, setSession }: {
-  lobby: Lobby; token: string; seasonId?: string; setSession: (session: Session | undefined) => void;
+export function LobbyMenu({ lobby, token, seasonId, setSession, identity }: {
+  lobby: Lobby; token: string; seasonId?: string; setSession: (session: Session | undefined) => void; identity?: ReactNode;
 }) {
   const { finals, refresh } = useFinals(seasonId, token);
   const { busy, act, setQueue, setRoom, inviteCode, setInviteCode } = lobby;
-  return <>
+  return <div className="split-layout">
+    <div className="split-main">
+    {identity}
     <div className="lobby-modes">{(['classic', 'ranked'] as const).map(mode => <ExpressivePressable
       key={mode} className={'clover-button clover-choice lobby-mode-' + mode} label={'Find ' + mode + ' match'} disabled={busy} feedback="confirm" onPress={() => void act(async () => {
         setQueue(await joinQueue(token, mode));
@@ -26,6 +29,8 @@ export function LobbyMenu({ lobby, token, seasonId, setSession }: {
         setRoom(await createRoom(token));
       })}><CloverIcon name="lock" /><span><strong>Create private room</strong><small>Play with friends</small></span><span aria-hidden="true">›</span></ExpressivePressable>
     </div>
+    </div>
+    <div className="split-side">
     {canCreateFinalsTable(finals) && <section className="clover-panel" aria-label="Season finals">
       <FinalsTableForm busy={busy} onCreate={seats => void act(async () => {
         setRoom(await createFinalsRoom(token, seats).catch(failure => { refresh(); throw failure; }));
@@ -43,5 +48,6 @@ export function LobbyMenu({ lobby, token, seasonId, setSession }: {
       setSession(undefined);
       setQueue(undefined);
     })}>Sign out</button>
-  </>;
+    </div>
+  </div>;
 }

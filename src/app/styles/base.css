@@ -7,7 +7,7 @@ button{cursor:pointer}
 button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 button:disabled{cursor:default}
 h1,p{margin:0 0 .8rem}
-small{display:block}
+small{display:block;font-size:max(12px,.833em)}
 .notice,.panel,.controls,.error{padding:1rem;background:#181822;border:1px solid #ffffff26;border-radius:16px}
 .table{position:relative;border:1px solid #ffffff38;border-radius:20px;overflow:hidden;isolation:isolate}
 .stage{height:12rem;background:radial-gradient(ellipse at center,var(--glow),#13131f 75%)}

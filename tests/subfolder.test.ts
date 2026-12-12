@@ -9,14 +9,14 @@ test('resolves public files under the served base path', () => {
   expect(asset('sample-match.json', '/donke/')).toBe('/donke/sample-match.json');
 });
 
-test.each(['/', '/donke/'])('font preloads match their stylesheet URLs at %s', base => {
+test.each(['/', '/donke/'])('font preloads match the font faces inlined in the page at %s', base => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replaceAll('%BASE_URL%', base);
   const page = new URL(base + 'join/Ab3_-x9Z', 'https://play.example.com');
-  const stylesheetPath = html.match(/rel="stylesheet" href="([^"]*\/fonts\/faces-v\d+\.css)"/)?.[1];
-  expect(stylesheetPath).toBe(asset('fonts/faces-v1.css', base));
-  const stylesheet = readFileSync(new URL('../public/fonts/faces-v1.css', import.meta.url), 'utf8');
-  const fonts = [...stylesheet.matchAll(/src: url\("([^"]+)"\)/g)]
-    .map(([, path]) => new URL(path!, new URL(stylesheetPath!, page)).pathname);
+  // The faces are inline (one request fewer on the critical path), so there is no font stylesheet to fetch.
+  expect(html).not.toMatch(/rel="stylesheet"[^>]*fonts\//);
+  const fonts = [...html.matchAll(/@font-face\{[^}]*src:url\("([^"]+)"\)/g)]
+    .map(([, path]) => new URL(path!, page).pathname);
+  expect(html.match(/font-display:swap/g)).toHaveLength(4);
   const preloads = [...html.matchAll(/rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin/g)]
     .map(([, path]) => new URL(path!, page).pathname);
   expect(fonts).toHaveLength(4);

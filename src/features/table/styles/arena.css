@@ -30,7 +30,7 @@
 .arena-kicker {
   display: block;
   color: var(--arena-gold);
-  font-size: .65rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: .085em;
   text-transform: uppercase;
@@ -150,8 +150,8 @@
   white-space: nowrap;
   font: 700 clamp(.87rem, 2.7vw, 1.18rem)/1.1 var(--font-ui);
 }
-.arena-seat-badge small, .arena-identity small { color: #e3d8be; font-size: .7rem; }
-.arena-seat-badge > span { color: #c4dbbc; font-size: .62rem; line-height: 1.15; }
+.arena-seat-badge small, .arena-identity small { color: #e3d8be; font-size: 0.75rem; }
+.arena-seat-badge > span { color: #c4dbbc; font-size: 0.75rem; line-height: 1.15; }
 .arena-seats [data-status=turn] .arena-seat-badge { border-color: #a4eea1; box-shadow: inset 0 0 12px #86fa8d4a, 0 0 12px #82f89446; }
 .arena-seats [data-status=forfeited] .arena-seat-badge { border-color: #d98f98; }
 .arena-seats [data-status=escaped] .arena-seat-badge { border-color: #a3d9b3; }
@@ -162,7 +162,7 @@
   min-width: 0;
   margin-inline: auto;
 }
-.arena-trick-zone { display: grid; justify-items: center; gap: 5px; margin-block: auto; }
+.arena-trick-zone { position: relative; isolation: isolate; display: grid; justify-items: center; gap: 5px; margin-block: auto; }
 .arena-practice-trick .table, .arena-match .live-trick {
   min-height: clamp(106px, 17dvh, 190px);
   border: 1px solid #eacd85c2;
@@ -199,7 +199,7 @@
   gap: 4px;
   padding: 9px clamp(10px, 3vw, 30px);
 }
-.trick-heading { display: flex; justify-content: center; gap: 8px; align-items: center; font-size: .72rem; color: #fff0c6; }
+.trick-heading { display: flex; justify-content: center; gap: 8px; align-items: center; font-size: 0.75rem; color: #fff0c6; }
 .trick-heading strong { padding: 2px 8px; border-radius: 999px; background: #132922c9; color: var(--arena-gold); }
 .trick-empty, .match-caption, .pickup-label { margin: 0; text-align: center; font-size: .76rem; }
 .trick-empty { padding: 1.35rem 0; color: #f0ead9; }
@@ -215,15 +215,15 @@
 }
 .live-pile { display: flex; justify-content: center; gap: 5px; margin: 0; padding: 0; list-style: none; }
 .live-pile li { animation: arrive .24s ease-out both; text-align: center; }
-.live-pile li small, .arena-practice-trick .played small { color: #fff4d9; font-size: .62rem; }
+.live-pile li small, .arena-practice-trick .played small { color: #fff4d9; font-size: 0.75rem; }
 .live-pile[data-resolution] li { animation: none; }
 .live-pile[data-resolution=pickup] { animation: arena-pickup .35s .48s ease-in both; }
 .live-pile[data-resolution=discard] { animation: arena-discard .25s .38s ease-out both; }
 @keyframes arena-pickup { to { transform: translate(var(--pickup-x), var(--pickup-y)) scale(.48); opacity: 0; } }
 @keyframes arena-discard { to { transform: translateY(-18px) scale(.88); opacity: 0; } }
-.match-clock { color: #f8e6c3; text-align: right; flex: none; font-size: .72rem; }
+.match-clock { color: #f8e6c3; text-align: right; flex: none; font-size: 0.75rem; }
 .match-clock strong { display: block; color: var(--arena-gold); line-height: 1; font-size: clamp(1.55rem, 6vw, 2.42rem); font-variant-numeric: tabular-nums; }
-.match-clock strong small { display: inline; padding-inline-start: 2px; font-size: .46em; }
+.match-clock strong small { display: inline; padding-inline-start: 2px; font-size: max(12px, .46em); }
 .match-clock[data-urgent=true] strong { color: #ffad9f; }
 .arena-dock {
   position: relative;
@@ -252,7 +252,7 @@
 .arena-identity summary::-webkit-details-marker { display: none; }
 .arena-identity summary img { width: 35px; height: 35px; border: 1px solid #f6d79677; border-radius: 50%; object-fit: cover; object-position: center top; background: #48313d; flex: none; }
 .arena-identity summary > span { min-width: 0; display: grid; }
-.arena-identity .arena-character-label { display: block; border-left: 1px solid #ffdf9b44; padding-left: 7px; color: #ffe0a1; font-size: .68rem; font-weight: 800; }
+.arena-identity .arena-character-label { display: block; border-left: 1px solid #ffdf9b44; padding-left: 7px; color: #ffe0a1; font-size: 0.75rem; font-weight: 800; }
 .arena-character {
   position: absolute;
   bottom: calc(100% + 7px);

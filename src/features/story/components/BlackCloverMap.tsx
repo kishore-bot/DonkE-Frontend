@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { storyRouteLabels } from '../../../domain/story';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
+import { FxClip } from '../../../shared/ui/FxClip';
 import type { Manifest } from '../../season/types';
 import { loadChapters } from '../api/chapters';
 import { blackCloverChapters } from '../content/blackClover';
@@ -63,7 +64,10 @@ export function BlackCloverMap({ manifest, token, opening, aside, onStory }: {
 
   const current = row?.act ?? currentAct(chapters);
   return beside(<section className="trials-scorecard story-map" aria-labelledby="story-map-title">
-    <h3 id="story-map-title">{manifest.pack.title}</h3>
+    <header className="fx-host fx-hero">
+      <FxClip name="grimoire-idle" mode="loop" />
+      <h3 id="story-map-title">{manifest.pack.title}</h3>
+    </header>
     <p>{chapters.filter(item => item.status === 'cleared').length} of {chapters.length} chapters cleared. Escape with the objective met to clear a chapter.</p>
     <label><input type="checkbox" checked={adaptive} onChange={event => setAdaptive(event.target.checked)} /> Adaptive rival</label>
     {[1, 2, 3].map(act => {

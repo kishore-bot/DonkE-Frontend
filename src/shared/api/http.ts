@@ -26,11 +26,27 @@ async function send(path: string, token: string | undefined, body: object | unde
       method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (failure) {
-    if (failure instanceof DOMException && failure.name === 'TimeoutError') {
-      throw new ApiError('The server took too long to answer. Check your connection and try again.', 0, 'timeout');
-    }
-    throw failure;
+    throw plainFailure(failure);
   }
+}
+
+/** True for the failures a retry can fix: no connection, or no answer in time. */
+export const isConnectionError = (failure: unknown) =>
+  failure instanceof ApiError && (failure.code === 'network' || failure.code === 'timeout');
+
+/** Turns the browser's raw fetch failure ("Failed to fetch") into words a player can act on. */
+export function plainFailure(failure: unknown): unknown {
+  if (failure instanceof DOMException && failure.name === 'TimeoutError') {
+    return new ApiError('The server took too long to answer. Check your connection and try again.', 0, 'timeout');
+  }
+  // fetch() rejects with a TypeError when the request never reached a server.
+  if (failure instanceof TypeError) {
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    return new ApiError(offline
+      ? 'You are offline. Reconnect and we will try again.'
+      : 'We could not reach DonKE. Check your connection and try again.', 0, 'network');
+  }
+  return failure;
 }
 
 async function requestResponse(path: string, token?: string, body?: object, method = body ? "POST" : "GET"): Promise<Response> {

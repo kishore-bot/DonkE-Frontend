@@ -56,9 +56,9 @@
 }
 .face .card-index, .face .card-suit-index, .face .card-pip { position: absolute; line-height: 1; color: var(--ink); }
 .face .card-index { top: 7%; left: 11%; font-size: calc(var(--card-width) * .44); font-weight: 780; letter-spacing: -.07em; }
-.face .card-suit-index { top: 10%; right: 11%; font: 700 calc(var(--card-width) * .23)/1 Georgia,serif; }
+.face .card-suit-index { top: 10%; right: 11%; font: 700 max(12px, calc(var(--card-width) * .23))/1 Georgia,serif; }
 .face .card-pip { right: 11%; bottom: 11%; font: 700 calc(var(--card-width) * .66)/1 Georgia,serif; }
-.face .card-index-end { inset: auto auto 10% 11%; font-size: calc(var(--card-width) * .19); transform: rotate(180deg); }
+.face .card-index-end { inset: auto auto 10% 11%; font-size: max(12px, calc(var(--card-width) * .19)); transform: rotate(180deg); }
 .arena-dock .face { --card-width: clamp(60px, 16cqw, 76px); }
 .live-pile .face, .played .face { --card-width: clamp(44px, 12cqw, 60px); }
 .rule-cards .face { --card-width: 38px; }

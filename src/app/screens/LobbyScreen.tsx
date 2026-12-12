@@ -5,9 +5,9 @@ import type { TableTheme } from '../../shared/theme/tableThemes';
 import { Block } from '../../shared/ui/Block';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
 import { ScreenSkeleton } from '../../shared/ui/ScreenSkeleton';
-import { loadOnline } from '../prefetch';
+import { loaders } from '../prefetch';
 
-const Online = lazy(() => loadOnline().then(module => ({ default: module.Online })));
+const Online = lazy(() => loaders.online().then(module => ({ default: module.Online })));
 
 /** Stays mounted once opened, so a room or live match survives switching tabs. */
 export function LobbyScreen({ theme, sceneTheme, active, session, setSession, matchActive, onMatchActive, onShowRules, onPractice }: {

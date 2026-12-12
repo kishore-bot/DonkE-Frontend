@@ -107,7 +107,7 @@ body:has(.realm-shell) {
 .realm-eyebrow {
   margin: 0 0 9px;
   color: var(--realm-gold);
-  font-size: .67rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: .19em;
   text-transform: uppercase;
@@ -178,7 +178,7 @@ body:has(.realm-shell) {
 }
 .realm-tile-copy { min-width: 0; }
 .realm-tile-copy strong { display: block; line-height: 1.15; font-size: clamp(.84rem, 2vw, 1.17rem); font-weight: 800; }
-.realm-tile-copy small { margin-top: 5px; color: #edddce; font-size: clamp(.64rem, 1.6vw, .81rem); line-height: 1.28; }
+.realm-tile-copy small { margin-top: 5px; color: #edddce; font-size: clamp(0.75rem, 1.6vw, .81rem); line-height: 1.28; }
 .realm-arrow {
   display: grid;
   place-items: center;

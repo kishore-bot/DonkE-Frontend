@@ -39,6 +39,8 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
   return <>
     <CloverHeading title={room.finals ? 'Finals table' : room.mode ? 'Ready check' : 'Match room'}
       description={room.finals ? 'Season finals · qualified players only' : mode} icon={room.finals ? 'crown' : 'clover'} character="luck" />
+    <div className="split-layout">
+    <div className="split-main">
     {room.finals && <p className="notice">This match counts toward the season title. It starts when everyone seated is ready, with at least 2 players.</p>}
     <div className="ready-board" data-locked={locked}>
       <strong role="status">{playing ? 'Match in progress' : deadline ? locked ? 'Ready locked' : 'Everyone is ready' : room.mode ? 'Match found' : room.seats.length + ' of ' + room.capacity + ' seats filled'}</strong>
@@ -59,6 +61,8 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
           setRoom(await kick(token, room.id, seat.player_id!));
         })}>Remove {seat.display_name}</button>}
     </li>)}</ul>
+    </div>
+    <div className="split-side">
     {mySeat && !playing && <button className={'clover-button ' + (mySeat.ready ? '' : 'clover-positive')} disabled={busy || locked || acceptanceClosed} onClick={() => void act(async () => {
       setRoom(await ready(token, room.id, !mySeat.ready));
     })}><CloverIcon name={locked ? 'lock' : 'clover'} />{locked ? 'Ready locked' : mySeat.ready ? 'Unready' : 'Ready'}</button>}
@@ -90,5 +94,7 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
       setShare('');
       setChatOpen(false);
     })}>Leave room</button>}
+    </div>
+    </div>
   </>;
 }

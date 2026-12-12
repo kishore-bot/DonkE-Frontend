@@ -119,7 +119,7 @@
   background: var(--clover-panel);
 }
 .room-roster li strong { overflow-wrap: anywhere; }
-.room-roster li > span:last-of-type { color: var(--clover-muted); font-size: .72rem; }
+.room-roster li > span:last-of-type { color: var(--clover-muted); font-size: 0.75rem; }
 .room-roster [data-ready=true] > span:last-of-type { color: var(--clover-green); }
 .room-roster [data-ready=true] :is(.clover-avatar, .match-character-avatar) { border-color: #9fe8a3; box-shadow: 0 0 7px #6fba6f6b; }
 .room-roster li > button { grid-column: 2 / -1; justify-self: start; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
@@ -136,7 +136,7 @@
   background: linear-gradient(155deg, #152a30ed, #15172deb);
 }
 .online-hand[data-preparing=true] .hand-toolbar { justify-content: center; }
-.online-hand[data-preparing=true] .hand-order button { padding-inline: 3px; font-size: clamp(.65rem, 3cqw, .85rem); }
+.online-hand[data-preparing=true] .hand-order button { padding-inline: 3px; font-size: clamp(0.75rem, 3cqw, .85rem); }
 .online-hand[data-preparing=true] .live-hand-grid {
   flex-wrap: wrap;
   justify-content: center;
@@ -160,11 +160,11 @@
   background: #1f1e30f2;
   color: var(--clover-ivory);
 }
-.arena-recovery p { margin: 2px 0 0; color: #ffcad0; font-size: .72rem; }
+.arena-recovery p { margin: 2px 0 0; color: #ffcad0; font-size: 0.75rem; }
 .arena-recovery .queue-sigil { width: 33px; margin: 0; font-size: 1rem; }
 .arena-recovery .queue-sigil[data-error=true] { box-shadow: 0 0 10px #e58d9a66; border-color: #f58997; }
 .arena-recovery .queue-sigil[data-error=true]::after { border-block-start-color: #f99da1; border-inline-end-color: #ec8787; }
-.arena-recovery button { padding-inline: 6px; font-size: .74rem; }
+.arena-recovery button { padding-inline: 6px; font-size: 0.75rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .queue-sigil::before, .queue-sigil::after { animation: none; }

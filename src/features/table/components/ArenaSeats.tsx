@@ -56,7 +56,7 @@ export function ArenaSeats({ seats }: { seats: ArenaSeat[] }) {
         <strong>{seat.name}</strong>
         <PlayerTitle playerId={seat.playerId} />
         {(seat.characterName || matchCharacter(seat.characterId)?.name) && <small>{seat.characterName ?? matchCharacter(seat.characterId)?.name}</small>}
-        <small>{seat.status === 'escaped' ? 'Escaped' : seat.status === 'forfeited' ? 'Forfeited' : seat.count + ' cards'}</small>
+        <small>{seat.status === 'escaped' ? 'Escaped' : seat.status === 'forfeited' ? 'Forfeited' : seat.count + (seat.count === 1 ? ' card' : ' cards')}</small>
         {seat.status === 'turn' ? <span>Playing</span> : seat.bot && <span>Bot</span>}
         {seat.voids?.size ? <span className="arena-seat-voids" aria-label={'Out of ' + [...seat.voids].join(', ').toLowerCase()}>
           {[...seat.voids].map(suit => <span key={suit} data-red={suit === 'Hearts' || suit === 'Diamonds'}>{suits[suit]}</span>)}
@@ -77,7 +77,7 @@ export function PlayerPortrait({ playerId, portrait, name, count, active, playab
   return <details className="arena-identity" data-player-frame={frame} data-active={active}>
     <summary>
       {art}
-      <span><strong>{label ? name + ' · ' + label : name}</strong><small>{count} cards{playable !== undefined ? ' · ' + playable + ' playable' : ''}</small><PlayerTitle playerId={playerId} /></span>
+      <span><strong>{label ? name + ' · ' + label : name}</strong><small>{count} {count === 1 ? 'card' : 'cards'}{playable !== undefined ? ' · ' + playable + ' playable' : ''}</small><PlayerTitle playerId={playerId} /></span>
       <PlayerLoadout compact />
       <span className="arena-character-label">Character</span>
     </summary>

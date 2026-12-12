@@ -1,0 +1,130 @@
+/* Pre-rendered FX clips. Only opacity and transform move, so they stay cheap on phones. */
+
+.fx-clip {
+  pointer-events: none;
+}
+
+/* A one-shot clip centred above the table. Only one is shown at a time. */
+.fx-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+}
+
+.fx-overlay .fx-media {
+  width: min(72vw, 420px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.fx-clip[data-leaving='true'] {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+/* An opaque loop that sits behind the content of its .fx-host. */
+.fx-loop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fx-host {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.fx-host > :not(.fx-loop) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The poster stands in when the clip is not played. */
+.fx-poster {
+  animation: fx-in 420ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-poster {
+    animation: fx-fade 200ms linear both;
+  }
+
+  .fx-loop.fx-poster {
+    animation: none;
+  }
+}
+
+/* The table backdrop: a faint loop behind the felt that cross-fades when the led suit changes. */
+.fx-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.fx-backdrop .fx-loop {
+  opacity: 0.35;
+}
+
+.fx-backdrop .fx-in {
+  animation: fx-fade-in 600ms ease-out both;
+}
+
+.fx-backdrop .fx-out {
+  animation: fx-fade-out 600ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-backdrop .fx-in,
+  .fx-backdrop .fx-out {
+    animation: none;
+  }
+
+  .fx-backdrop .fx-out {
+    display: none;
+  }
+}
+
+@keyframes fx-in {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fx-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fx-fade-in {
+  from { opacity: 0; }
+  to { opacity: 0.35; }
+}
+
+@keyframes fx-fade-out {
+  from { opacity: 0.35; }
+  to { opacity: 0; }
+}
+
+/* A heading strip with a loop behind its title. */
+.fx-hero {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+}
+
+.fx-hero .fx-loop {
+  opacity: 0.4;
+}
+
+.fx-hero h3 {
+  margin: 0;
+}

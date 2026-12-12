@@ -18,6 +18,7 @@ import type { CampaignDuel, StoryEntry } from '../../features/story/types';
 import { CloverHeading } from '../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
+import { FxClip } from '../../shared/ui/FxClip';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
 import { asStoryAttempt } from '../helpers/storyAttempt';
 
@@ -39,7 +40,11 @@ export function ResultScreen({ game, session, duel, practice, onDuel, onNextChap
     : view?.outcome?.reason === 'donkey' && view.outcome.seat === 0 ? 'You were the Donkey'
     : view?.escape_order.includes(0) ? 'You escaped' : 'Match finished';
   const donkey = view?.outcome?.reason === 'donkey' && view.outcome.seat === 0;
+  // The Donkey reveal plays once for this result, above the content.
+  const [revealed, setRevealed] = useState(false);
+  const reveal = donkey && !revealed ? <FxClip name="donkey-reveal" mode="overlay" onDone={() => setRevealed(true)} /> : null;
   if (practice) return <ScrollRegion><main className="clover-page match-results" data-donkey={donkey}>
+    {reveal}
     <CloverHeading title={title} description={donkey ? 'Practice results · better luck next deal' : 'Practice results'}
       icon={donkey ? 'cards' : 'crown'} art="archive" character={donkey ? 'asta' : 'yuno'} />
     {donkey && <p className="donkey-stamp" aria-hidden="true"><span>Donkey</span></p>}
@@ -53,11 +58,13 @@ export function ResultScreen({ game, session, duel, practice, onDuel, onNextChap
     </div>
   </main></ScrollRegion>;
   if (duel) return <ScrollRegion><main className="clover-page match-results">
+    {reveal}
     <CampaignResult duel={duel} account={Boolean(session)} won={Boolean(view?.escape_order.includes(0) || view?.outcome?.reason === 'all_safe')}
       onNext={onNextChapter} onRetry={() => onDuel(duel)} onChapters={onCampaign} />
   </main></ScrollRegion>;
   return (
     <ScrollRegion><main className="clover-page match-results">
+      {reveal}
       <CloverHeading title={title} description={storyAttempt ? 'Story result' : 'Practice result'} icon="crown" art="archive" character="yuno" />
       <section className="clover-panel story-result-summary" aria-label="Result summary">
         {storyAttempt?.chapter_title && <p>{storyAttempt.chapter_title}</p>}

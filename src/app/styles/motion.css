@@ -122,3 +122,14 @@
   .realm-nav[data-compact=true] .realm-nav-label { opacity: 0; }
 }
 
+
+/* Pressed and pending states: see ExpressivePressable. */
+.ui-pressable[data-pressing]:not(:disabled) > .ui-pressable-content {
+  transform: scale(var(--press-scale, .96));
+  transition: transform 90ms var(--md-spring-fast-effects);
+}
+.ui-pressable[data-pending] > .ui-pressable-content { opacity: .72; transition: opacity var(--motion-quick) var(--motion-ease-out); }
+.ui-pressable[data-pending] { cursor: progress; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-pressable[data-pressing]:not(:disabled) > .ui-pressable-content { transform: none; }
+}

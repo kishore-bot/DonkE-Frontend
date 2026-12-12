@@ -70,22 +70,25 @@ export function onAudioUnlocked(listener: () => void) {
   else listeners.add(listener);
 }
 
+/** Starts the audio context. Browsers allow it only after the player has touched the page. */
+export function unlockAudio() {
+  const current = getMixer();
+  if (!current) return;
+  void current.context.resume().then(() => {
+    if (unlocked) return;
+    unlocked = true;
+    for (const listener of listeners) listener();
+    listeners.clear();
+  }).catch(() => {});
+}
+
 /**
  * Resumes audio on the first gesture and pauses it while the page is hidden
  * (a locked phone or another tab), so nothing plays in the background.
  */
 export function installAudio() {
   if (typeof window === 'undefined' || !window.AudioContext) return () => {};
-  const unlock = () => {
-    const current = getMixer();
-    if (!current) return;
-    void current.context.resume().then(() => {
-      if (unlocked) return;
-      unlocked = true;
-      for (const listener of listeners) listener();
-      listeners.clear();
-    }).catch(() => {});
-  };
+  const unlock = unlockAudio;
   const visibility = () => {
     if (!mixer) return;
     if (document.hidden) void mixer.context.suspend().catch(() => {});

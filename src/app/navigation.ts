@@ -11,3 +11,8 @@ export const TABS = [
 ] as const;
 
 export const isTab = (screen: Screen) => TABS.some(tab => tab.id === screen);
+
+/** The tabs that need a signed-in player. Their screens load on demand. */
+export const PLAYER_TABS = ['coach', 'progress', 'friends'] as const;
+export type PlayerTab = (typeof PLAYER_TABS)[number];
+export const isPlayerTab = (screen: string): screen is PlayerTab => (PLAYER_TABS as readonly string[]).includes(screen);

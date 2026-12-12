@@ -3,7 +3,8 @@ import { startStory as createStory } from '../../story/api/attempts';
 import type { CampaignDuel, StoryAttempt, StoryEntry } from '../../story/types';
 import type { Card, Move } from '../../../domain/match';
 import { requestId } from '../../../shared/helpers/requestId';
-import { ApiError } from '../../../shared/api/http';
+import { ApiError, isConnectionError } from '../../../shared/api/http';
+import { useRetryWhenOnline } from '../../../shared/hooks/useOnline';
 import { createPractice, hint, leavePractice, play, snapshot } from '../api/practice';
 import type { Difficulty, Practice } from '../types';
 
@@ -20,17 +21,29 @@ export function usePractice(token?: string) {
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<Move>();
   const [error, setError] = useState('');
+  // Whether the last failure was a lost connection, and the action to repeat.
+  const [offline, setOffline] = useState(false);
   const running = useRef(false);
+  const last = useRef<() => Promise<void>>(undefined);
 
   async function run(action: () => Promise<void>) {
     if (running.current) return;
     running.current = true;
+    last.current = action;
     setBusy(true);
     setError('');
+    setOffline(false);
     try { await action(); }
-    catch (failure) { setError(failure instanceof Error ? failure.message : 'Try again.'); }
+    catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Try again.');
+      setOffline(isConnectionError(failure));
+    }
     finally { running.current = false; setBusy(false); }
   }
+  /** Repeats the action that failed. A move keeps its request ID, so the server never plays it twice. */
+  const retry = () => { if (last.current) void run(last.current); };
+  // A dropped connection fixes itself: try again the moment the browser is back online.
+  useRetryWhenOnline(offline && Boolean(error), retry);
 
   function reset() {
     setSession(undefined);
@@ -41,7 +54,7 @@ export function usePractice(token?: string) {
   }
 
   return {
-    session, story, callStrike, setCallStrike, selected, setSelected, busy, pending, error,
+    session, story, callStrike, setCallStrike, selected, setSelected, busy, pending, error, offline, retry,
     start: (seats: number, level: Difficulty, duel?: CampaignDuel, chronicle = false) => run(async () => {
       release(session);
       reset();
@@ -56,23 +69,25 @@ export function usePractice(token?: string) {
       setSession(attempt);
     }),
     /** Plays `swiped`, or the selected card. An unanswered move is resent first. */
-    submit: (swiped?: Card) => run(async () => {
-      if (!session) return;
+    submit: (swiped?: Card) => {
+      // Built here, not inside the action, so a retry resends the same request ID.
       const card = swiped ?? selected;
-      const move = pending ?? (card && {
+      const move = pending ?? (session && card && {
         card,
         expected_version: session.view.version,
         request_id: requestId(),
         ...(callStrike && session.can_call_strike ? { call_strike: true } : {}),
       });
-      if (!move) return;
-      setPending(move);
-      const update = await play(session, move);
-      setSession({ ...session, ...update });
-      setCallStrike(false);
-      setPending(undefined);
-      setSelected(undefined);
-    }),
+      return run(async () => {
+        if (!session || !move) return;
+        setPending(move);
+        const update = await play(session, move);
+        setSession({ ...session, ...update });
+        setCallStrike(false);
+        setPending(undefined);
+        setSelected(undefined);
+      });
+    },
     /** Reopens a table saved before the tab was discarded, at its latest position. */
     resume: (saved: Practice | StoryAttempt, entry?: StoryEntry) => run(async () => {
       reset();

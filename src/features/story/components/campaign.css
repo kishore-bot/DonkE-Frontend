@@ -10,7 +10,7 @@
 .chapter-map .chapter-row { width: 100%; min-height: 60px; padding: 8px 12px; text-align: start; }
 .chapter-row .ui-pressable-content { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
 .chapter-row b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffd779; color: #261a30; }
-.chapter-row small { display: block; color: #d6c8b4; font-size: .74rem; }
+.chapter-row small { display: block; color: #d6c8b4; font-size: 0.75rem; }
 .chapter-row em { font-style: normal; font-weight: 800; color: #bdf0a4; font-size: .8rem; }
 .chapter-row:disabled b { background: #6a6178; }
 .chapter-row:disabled em { color: #cfc6dc; }

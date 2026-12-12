@@ -116,14 +116,14 @@ export function Online({ theme, active, session, setSession, onMatchActive, onSh
       : queued ? <QueuedPanel lobby={lobby} token={access} />
       : <>
         <CloverHeading title="Online lobby" icon="blades" character="yami" />
-        <div className="lobby-player">
-          <p className="lobby-identity">{character ? <MatchCharacterAvatar id={character.id} /> : <CloverAvatar name={setup.display_name} />}
-            <span><strong>{setup.display_name}</strong><PlayerTitle playerId={session.player.id} /><small>{session.player.mmr} MMR{character ? ' · ' + character.name : ''}</small></span></p>
-          <ExpressivePressable className="clover-button" feedback="tap" disabled={lobby.busy} onPress={() => setEditing(true)}>
-            {character ? 'Change character' : 'Choose character'}
-          </ExpressivePressable>
-        </div>
-        <LobbyMenu lobby={lobby} token={access} seasonId={setup.season_id ?? undefined} setSession={setSession} />
+        <LobbyMenu lobby={lobby} token={access} seasonId={setup.season_id ?? undefined} setSession={setSession} identity={
+          <div className="lobby-player">
+            <p className="lobby-identity">{character ? <MatchCharacterAvatar id={character.id} /> : <CloverAvatar name={setup.display_name} />}
+              <span><strong>{setup.display_name}</strong><PlayerTitle playerId={session.player.id} /><small>{session.player.mmr} MMR{character ? ' · ' + character.name : ''}</small></span></p>
+            <ExpressivePressable className="clover-button" feedback="tap" disabled={lobby.busy} onPress={() => setEditing(true)}>
+              {character ? 'Change character' : 'Choose character'}
+            </ExpressivePressable>
+          </div>} />
       </>}
     {notice && <p className="notice" role="status">{notice}</p>}
     {error && <p className="error" role="alert">{error}</p>}

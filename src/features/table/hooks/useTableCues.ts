@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { View } from '../../../domain/match';
 import { setMusicIntensity } from '../../../shared/audio/music';
 import { cue } from '../../../shared/feedback/cues';
+import type { OverlayName } from '../../../shared/helpers/fxMode';
 import type { PresentedEvent } from './useMatchEvents';
 
 /**
@@ -9,8 +10,10 @@ import type { PresentedEvent } from './useMatchEvents';
  * voice, for practice and live tables alike. Events are cued as they are shown
  * (not when they arrive), so the feedback lines up with the animation.
  */
-export function useTableCues({ view, current, playing, you, error }: {
+export function useTableCues({ view, current, playing, you, error, onFx }: {
   view?: View; current?: PresentedEvent; playing: boolean; you: number; error?: string;
+  /** Plays a one-shot clip above the table, such as the Vettu burst. */
+  onFx?: (name: OverlayName) => void;
 }) {
   const cued = useRef('');
   const lowSeats = useRef(new Set<number>());
@@ -29,9 +32,13 @@ export function useTableCues({ view, current, playing, you, error }: {
       case 'trick_discarded': cue('discard'); break;
       case 'vettu':
         cue('strike');
+        onFx?.('vettu-burst');
         if (event.receiver === you) window.setTimeout(() => cue('pickup-you'), 450);
         break;
-      case 'player_escaped': cue(event.seat === you ? 'escape-you' : 'escape-other'); break;
+      case 'player_escaped':
+        cue(event.seat === you ? 'escape-you' : 'escape-other');
+        onFx?.('escape-glow');
+        break;
       case 'game_finished': {
         const outcome = event.outcome;
         if (outcome?.reason === 'all_safe') cue('all-safe');
@@ -39,7 +46,7 @@ export function useTableCues({ view, current, playing, you, error }: {
         break;
       }
     }
-  }, [current, you]);
+  }, [current, you, onFx]);
 
   // The deal, your turn, last cards and the music's tension follow the settled view.
   useEffect(() => {

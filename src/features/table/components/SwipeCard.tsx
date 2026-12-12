@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent, type ReactNode } from 'react';
+import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 
 import { cue } from '../../../shared/feedback/cues';
 import { haptic } from '../../../shared/feedback/haptics';
@@ -12,7 +12,7 @@ const PLAY_DISTANCE = 56;
  * variable on the element instead of React state, so following a finger never
  * re-renders the hand: only the compositor moves the card.
  */
-export function SwipeCard({ onSwipe, children }: { onSwipe?: () => void; children: ReactNode }) {
+export function SwipeCard({ onSwipe, index = 0, children }: { onSwipe?: () => void; index?: number; children: ReactNode }) {
   const start = useRef<{ x: number; y: number; id: number } | undefined>(undefined);
   const dragged = useRef(false);
   const ready = useRef(false);
@@ -56,7 +56,7 @@ export function SwipeCard({ onSwipe, children }: { onSwipe?: () => void; childre
     }
   }
 
-  return <span className="swipe-card" data-swipeable={Boolean(onSwipe)} data-ready="false"
+  return <span className="swipe-card" data-swipeable={Boolean(onSwipe)} data-ready="false" style={{ '--deal': index } as CSSProperties}
     onPointerDown={begin} onPointerMove={follow} onPointerUp={end} onPointerCancel={event => end(event, true)}
     onClickCapture={event => {
       // The click that follows a drag must not also select the card.

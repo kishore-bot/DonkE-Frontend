@@ -11,8 +11,10 @@ import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { ManaAtmosphere } from '../../../shared/ui/ManaAtmosphere';
 import { ScrollRegion } from '../../../shared/ui/ScrollRegion';
 import { ArenaSeats, seatPortrait } from '../../table/components/ArenaSeats';
+import { TableBackdrop } from '../../table/components/TableBackdrop';
 import { TrickBoard } from '../../table/components/TrickBoard';
 import { matchEventLabel } from '../../table/helpers/matchEventLabel';
+import { FxClip, useFxOverlay } from '../../../shared/ui/FxClip';
 import { TableVoice } from '../../voice/components/TableVoice';
 import { useLiveMatch } from '../hooks/useLiveMatch';
 import { secondsLeft, useMatchClock } from '../hooks/useMatchClock';
@@ -56,7 +58,8 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
   const resultVisible = finished && !current;
   // Voice chat needs another person at the table; bots cannot talk.
   const company = state?.seats.some(item => !item.bot && item.player_id && item.player_id !== playerId);
-  useTableCues({ view, current, playing: showing, you: seat, error });
+  const fx = useFxOverlay();
+  useTableCues({ view, current, playing: showing, you: seat, error, onFx: fx.play });
   const voids = useSuitVoids(current, id);
   // A warning tick and call-out with ten seconds left on your own turn.
   const warned = useRef<number | null | undefined>(undefined);
@@ -105,6 +108,7 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
             voids: voids.get(index),
           }])} />
           <div className="arena-trick-zone">
+            <TableBackdrop suit={(current?.cards ?? view.table)[0]?.card.suit} />
             <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={seat} />
             {caption && <p className="match-caption" role="status">{matchEventLabel(caption, names, seat)}</p>}
             {lastReaction && emoteAge >= 0 && emoteAge < 4500 && <TableReaction key={lastReaction.id}
@@ -113,6 +117,7 @@ export function LiveTable({ id, token, playerId, theme, onExit, onShowRules }: {
           </div>
         </div>}
       </ScrollRegion>}
+      {fx.active && <FxClip key={fx.active.id} name={fx.active.name} mode="overlay" onDone={fx.done} />}
       {!finished && <HandControls playerId={playerId} gameId={id} view={view} preparing={preparing} playable={playable} pending={pending} selected={selected}
         playerName={state.seats[seat]?.bot ? 'Your seat · Bot' : 'You'} portrait={portrait}
         characterId={state.seats[seat]?.character_id} characterName={state.seats[seat]?.character_name}

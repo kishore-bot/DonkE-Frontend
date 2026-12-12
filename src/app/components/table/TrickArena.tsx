@@ -4,6 +4,7 @@ import type { Playback } from '../../../features/practice/hooks/usePracticePlayb
 import { SceneCue } from '../../../features/story/components/SceneCue';
 import { StoryScene } from '../../../features/story/components/StoryScene';
 import type { StoryAttempt } from '../../../features/story/types';
+import { TableBackdrop } from '../../../features/table/components/TableBackdrop';
 import { TrickBoard } from '../../../features/table/components/TrickBoard';
 import { matchEventLabel } from '../../../features/table/helpers/matchEventLabel';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
@@ -17,6 +18,7 @@ export function TrickArena({ view, events, playback, names, storyAttempt }: {
   const playerStrike = strike?.event === 'vettu' && strike.cutter === 0 ? strike : undefined;
   return (
     <div className="arena-trick-zone">
+      <TableBackdrop suit={(current?.cards ?? view.table)[0]?.card.suit} />
       <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={0} />
       {caption && <div className="playback-bar">
         <p className="match-caption" role="status">{matchEventLabel(caption, names, 0)}</p>

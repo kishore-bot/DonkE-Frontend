@@ -90,7 +90,7 @@ body:has(.app-shell[data-primary-nav]) {
   justify-content: center;
   gap: 1px;
   padding-inline: 1px;
-  font-size: .68rem;
+  font-size: 0.75rem;
   font-weight: 650;
   line-height: 1.15;
 }

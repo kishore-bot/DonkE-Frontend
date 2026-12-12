@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+import { asset } from '../helpers/asset';
+import { lightNetwork } from '../helpers/network';
 
 /**
  * Installed-app support: the service worker, the browser's install prompt and
@@ -21,11 +23,38 @@ export function startApp() {
   });
   window.addEventListener('appinstalled', () => { deferred = undefined; notify(); });
   document.addEventListener('fullscreenchange', notify);
+  watchIconSheet();
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/service-worker.js').catch(() => { /* the site works without it */ });
+      navigator.serviceWorker.register(asset('service-worker.js'), { scope: import.meta.env.BASE_URL })
+        .then(registration => {
+          // Ask the worker to store the rest of the app once the page is idle and the link is not slow.
+          if (!lightNetwork()) idleThen(() => void navigator.serviceWorker.ready.then(ready => ready.active?.postMessage({ type: 'warm' })));
+          // A tab left open picks up a deploy when it comes back to the front.
+          document.addEventListener('visibilitychange', () => { if (!document.hidden) void registration.update().catch(() => {}); });
+        })
+        .catch(() => { /* the site works without it */ });
     }, { once: true });
   }
+}
+
+function idleThen(work: () => void) {
+  const idle = (window as Partial<Window>).requestIdleCallback;
+  if (idle) idle.call(window, work, { timeout: 5000 });
+  else window.setTimeout(work, 3000);
+}
+
+/**
+ * Icons are one image. If it cannot load (a dropped connection, a blocked
+ * request) the page says so on <html> and the style sheet draws a plain mark
+ * in each icon's place, instead of leaving gaps. The preload in index.html has
+ * usually fetched it already, so this costs no extra download.
+ */
+function watchIconSheet() {
+  const sheet = new Image();
+  sheet.onerror = () => { document.documentElement.dataset.icons = 'missing'; };
+  sheet.onload = () => { delete document.documentElement.dataset.icons; };
+  sheet.src = asset('art/clover-icons.webp');
 }
 
 /** True when opened from the home screen or app list, not in a browser tab. */
@@ -75,10 +104,20 @@ export function hideSplash() {
   const splash = document.getElementById('boot');
   if (!splash) return;
   const shown = performance.now();
-  // Never a one-frame flash: the splash stays at least briefly, then fades.
-  const wait = Math.max(0, 450 - shown);
-  window.setTimeout(() => requestAnimationFrame(() => {
+  // Never a one-frame flash: the splash stays at least briefly (counted from the start of the page load), then fades.
+  const wait = Math.max(0, SPLASH_MIN_MS - shown);
+  const fade = () => requestAnimationFrame(() => {
     splash.dataset.done = 'true';
     window.setTimeout(() => splash.remove(), 400);
-  }), wait);
+  });
+  window.setTimeout(() => {
+    // The app's styles load beside the script (see build/styles.ts): never show the app before they apply.
+    const sheet = document.querySelector<HTMLLinkElement>('link[rel=stylesheet][media=print]:not([href*="/fonts/"])');
+    if (!sheet) return fade();
+    sheet.addEventListener('load', fade, { once: true });
+    sheet.addEventListener('error', fade, { once: true });
+  }, wait);
 }
+
+/** The least time the boot splash stays up, from the start of the page load. */
+export const SPLASH_MIN_MS = 250;

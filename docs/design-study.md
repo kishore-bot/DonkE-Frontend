@@ -84,7 +84,33 @@ Two fixes in this round came from these rules:
 | FastAPI | 0.165 | Lifespan startup, `Annotated` dependencies, Pydantic 2.13 models. |
 | Rust | edition 2024, pyo3 0.29 | `py.detach` releases the GIL around engine work. |
 
-## 5. Code review fixes in this round
+## 5. Liquid Glass pass and adaptive layouts (December 2026)
+
+**Glass stays on floating chrome.** The dock, the home header capsule, the table HUD, sheets and dialogs carry the glass. The finals panel gets the same light (bevel, rim, gold halo) on a solid fill, because it holds reading text. Cards, the table and lists never sit on blur.
+
+How the look is built, in `src/app/styles/liquid.css`:
+- **Depth:** three stacked shadows (contact, body, ambient) plus a violet or gold halo.
+- **Edge light:** `--bevel` puts a bright rim on top, a coloured bounce at the bottom and a soft inner shade on the sides. The edge reads as refracting light without a filter.
+- **Lens:** one `::after` highlight is drawn once on each glass element. It gives a gentle refraction highlight inside the same blur budget (at most two layers, 8 px). A `brightness()` backdrop filter was tried and dropped because it caused a layout shift in Lighthouse.
+- **Fallbacks:** a solid fill stays the base. Translucency is added only inside `@supports (backdrop-filter)` and `prefers-reduced-transparency: no-preference`. Reduced transparency and forced colours also hide the lens.
+
+**Cards and table.** Card stock has a rim, a diagonal sheen and a layered shadow. Playable cards glow green, the picked card lifts, and the trick is a felt oval with a gilt rim that turns red on a Strike.
+
+**Motion between components, all on the existing spring tokens, transform and opacity only:**
+- **Dealing:** the hand flies in from the deck, 38 ms apart (`--deal` on `.swipe-card`).
+- **Play:** a card you play springs from its place in your hand to its place on the table (FLIP, `cardFlight.ts`). An opponent's card lands from above.
+- **Staggers:** seats, lobby choices, the two columns of a split screen, standings and roster rows arrive one after another, 45 ms apart.
+- **Press:** `data-pressing` also brightens the control, so a press answers with light as well as scale.
+- **No page transitions.** Reduced motion lands every change at once.
+
+**Adaptive layout rules.**
+- **Landscape phones (560 px and wider):** full-bleed, with the field on the left and the hand on the right. Turn-your-phone overlay removed.
+- **From 720 px:** a framed shell up to 1440 px; results, lobby and finals room use two columns.
+- **Tablet portrait (768 px):** keeps the stacked table with larger cards.
+- **Touch and type:** every tap target is at least 44 px (the compact dock capsule scales to 0.9, so its items start at 49 px), and no text is under 12 px.
+- **Header:** at 430 px and below, the wordmark gives way to the back button, so the header never overlaps.
+
+## 6. Code review fixes in this round
 
 - **Live match socket:**
   - A reconnect now retires the old socket and removes its handlers before the new one starts.

@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import type { View } from '../../../domain/match';
+import type { OverlayName } from '../../../shared/helpers/fxMode';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
+import { FxClip } from '../../../shared/ui/FxClip';
 import { ArchivedMatch } from '../../replay/components/ArchivedMatch';
 import type { ArenaPlayerPortrait } from '../../table/components/ArenaSeats';
 import { MatchPlacements } from '../../table/components/MatchPlacements';
@@ -17,8 +20,14 @@ export function OnlineResult({ id, token, theme, view, seats, playerSeat, player
 
   const season = [result?.admission?.season_title, result?.admission?.finals && 'Finals match'].filter(Boolean).join(' · ');
   const title = result?.status === 'settled' ? resultTitle(result) : 'Match finished';
+  // A Donkey reveal, or the crown for a finals win. Each plays once for this result.
+  const settled = result?.status === 'settled' ? result : undefined;
+  const clip: OverlayName | undefined = settled?.placement === 'donkey' ? 'donkey-reveal'
+    : settled?.admission?.finals && settled.placement === 'escaped' && settled.place === 1 ? 'finals-crown' : undefined;
+  const [played, setPlayed] = useState<OverlayName>();
   return <section className={view ? 'match-results-body' : 'panel'} aria-label="Match result">
-    {view ? <CloverHeading title={title} description={season || 'Live match results'} icon="crown" art="archive" character="yuno" />
+    {clip && played !== clip && <FxClip key={clip} name={clip} mode="overlay" onDone={() => setPlayed(clip)} />}
+    {view ?<CloverHeading title={title} description={season || 'Live match results'} icon="crown" art="archive" character="yuno" />
       : <h2>{title}</h2>}
     {!view && season && <p>{season}</p>}
     {view && seats && playerSeat !== undefined && <MatchPlacements view={view} playerSeat={playerSeat} playerPortrait={playerPortrait}

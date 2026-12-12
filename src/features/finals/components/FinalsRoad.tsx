@@ -5,6 +5,7 @@ import type { Session } from '../../auth/types';
 import { createFinalsRoom } from '../../online/api/rooms';
 import { canCreateFinalsTable, finalsSchedule, qualification, standingRows } from '../helpers/finals';
 import { useFinals } from '../hooks/useFinals';
+import { FxClip } from '../../../shared/ui/FxClip';
 import { FinalsTableForm } from './FinalsTableForm';
 import { PlayerTitle } from './PlayerTitles';
 import './finals.css';
@@ -25,11 +26,24 @@ export function FinalsRoad({ seasonId, session, onOpenLobby }: {
     return () => window.clearInterval(timer);
   }, []);
 
+  // The crown plays once per season and browser session, for a player who holds the title.
+  const crownKey = 'donke:finals-crown:' + seasonId;
+  const [crowned, setCrowned] = useState(false);
+  const holds = Boolean(session && finals?.standings.some(entry => entry.player_id === session.player.id && entry.champion));
+  const crown = holds && !crowned && !sessionStorage.getItem(crownKey);
+
   // Nothing shows until the season is known to have finals.
   if (session && !finals && !failed) return null;
 
   return <section className="season-panel finals-road" aria-labelledby="finals-road-title">
-    <h3 id="finals-road-title">Your road to Wizard King</h3>
+    {crown && <FxClip name="finals-crown" mode="overlay" onDone={() => {
+      sessionStorage.setItem(crownKey, '1');
+      setCrowned(true);
+    }} />}
+    <header className="fx-host fx-hero">
+      <FxClip name="grimoire-idle" mode="loop" />
+      <h3 id="finals-road-title">Your road to Wizard King</h3>
+    </header>
     {!session || !token ? <>
       <p>Sign in to track your qualification and play the finals.</p>
       <button className="clover-button" onClick={onOpenLobby}>Sign in</button>
