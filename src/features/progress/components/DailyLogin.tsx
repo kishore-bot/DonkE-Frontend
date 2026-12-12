@@ -1,3 +1,4 @@
+import { playSound } from '../../../shared/audio/sfx';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
@@ -39,7 +40,7 @@ export function DailyLoginProvider({ token, children }: { token?: string; childr
         setResult({ token: accountToken, receipt });
         // Only the claim that credits today's coins is celebrated; later
         // claims the same day return credited: false.
-        if (receipt.credited) setCelebration({ ...receipt, token: accountToken });
+        if (receipt.credited) { setCelebration({ ...receipt, token: accountToken }); playSound('coin'); }
         // A reset at or before the server time (clock skew, a stale receipt)
         // must not fire at once and claim again in a tight loop.
         const delay = Math.max(MIN_RECLAIM_MS, Date.parse(receipt.resets_at) - Date.parse(receipt.server_time));

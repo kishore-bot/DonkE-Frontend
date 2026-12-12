@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 
+import { dragHum, playSound } from '../../../shared/audio/sfx';
 import { cue } from '../../../shared/feedback/cues';
 import { haptic } from '../../../shared/feedback/haptics';
 import { launchFrom } from '../helpers/cardFlight';
@@ -62,7 +63,11 @@ export function SwipeCard({ onSwipe, blocked = false, inert = false, index = 0, 
       { opacity: 0, transform: `translate(${dx}px, ${dy}px) rotate(-12deg) scale(.5)` },
       { opacity: 1, transform: 'none' },
     ], { duration: 420, delay: Math.min(index, 12) * 45, easing: 'cubic-bezier(.2, .9, .3, 1.08)', fill: 'backwards' });
+    // A soft deal sound on every third card, so a fan of twelve is not a wall of noise.
+    if (index % 3 === 0) window.setTimeout(() => playSound('deal'), Math.min(index, 12) * 45);
   }, [dealId, cardKey, index]);
+
+  useEffect(() => () => dragHum(false), []);
 
   const place = (held: Drag, x: number, y: number) => {
     const dx = x - held.start.x;
@@ -86,9 +91,12 @@ export function SwipeCard({ onSwipe, blocked = false, inert = false, index = 0, 
     element.dataset.held = '';
     element.setPointerCapture?.(held.id);
     haptic('select');
+    cue('lift');
+    dragHum(true);
   }
 
   function release(element: HTMLSpanElement, held: Drag) {
+    dragHum(false);
     delete element.dataset.held;
     document.querySelector('.arena-trick-zone')?.removeAttribute('data-drop');
     const ghost = held.ghost;
@@ -119,7 +127,7 @@ export function SwipeCard({ onSwipe, blocked = false, inert = false, index = 0, 
       return;
     }
     if (blocked || !onSwipe) {
-      if (held.trail.length > 1) { cue('error'); }
+      if (held.trail.length > 1) { cue('invalid'); }
       home(true);
     } else home(false);
   }

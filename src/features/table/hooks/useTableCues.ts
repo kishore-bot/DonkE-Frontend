@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { installAudio } from '../../../shared/audio/engine';
 import type { View } from '../../../domain/match';
+import { preloadSamples } from '../../../shared/audio/samples';
 import { setMusicIntensity } from '../../../shared/audio/music';
 import { cue } from '../../../shared/feedback/cues';
 import type { OverlayName } from '../../../shared/helpers/fxMode';
@@ -22,6 +23,8 @@ export function useTableCues({ view, current, playing, you, error, onFx }: {
   const started = useRef<number | undefined>(undefined);
   // The table listens for the first touch itself, so the announcer is never waiting on the lazy audio chunk.
   useEffect(() => installAudio(), []);
+  // The table's sounds are fetched as it mounts, the result sounds right after; slow connections skip this.
+  useEffect(() => { preloadSamples('table'); preloadSamples('result'); }, []);
 
   // One cue per shown event.
   useEffect(() => {

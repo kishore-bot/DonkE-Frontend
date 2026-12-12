@@ -1,14 +1,16 @@
-import { liveMixer, type Mixer } from './engine';
+import { duckMusic, liveMixer, type Mixer } from './engine';
+import { holdHum, playSample, variant, type SampleName } from './samples';
 
 /**
- * Sound effects synthesized with Web Audio: no files to download and no
- * licensing. Each cue is a few oscillators and filtered noise, shaped to the
+ * Sound effects. Most cues play the original sound pack (samples.ts) once it is loaded; each also has a
+ * synthesized twin, a few oscillators and filtered noise, shaped to the
  * game's fantasy-arena mood (paper cards, anti-magic slashes, chimes).
  */
 export type SoundCue =
   | 'tap' | 'select' | 'confirm' | 'card' | 'play-card' | 'deal' | 'discard'
   | 'your-turn' | 'strike' | 'pickup' | 'escape' | 'last-card'
-  | 'win' | 'lose' | 'error' | 'tick' | 'impact' | 'clash';
+  | 'win' | 'lose' | 'error' | 'tick' | 'impact' | 'clash'
+  | 'lift' | 'invalid' | 'fanfare' | 'crown' | 'donkey' | 'pop' | 'coin' | 'open' | 'close';
 
 type Voice = { type?: OscillatorType; from: number; to?: number; at?: number; length: number; level: number; attack?: number };
 
@@ -152,6 +154,18 @@ const cues: Record<SoundCue, (mix: Mixer, now: number) => void> = {
     tone(mix, now, { type: 'square', from: 130, at: 0.12, length: 0.12, level: 0.07 });
   },
   tick: (mix, now) => tone(mix, now, { type: 'square', from: 2100, length: 0.025, level: 0.05, attack: 0.001 }),
+  lift: (mix, now) => tone(mix, now, { from: 330, to: 620, length: 0.12, level: 0.1 }),
+  invalid: (mix, now) => tone(mix, now, { type: 'square', from: 120, to: 90, length: 0.12, level: 0.07 }),
+  fanfare: (mix, now) => cues.win(mix, now),
+  crown: (mix, now) => cues.win(mix, now),
+  donkey: (mix, now) => cues.lose(mix, now),
+  pop: (mix, now) => tone(mix, now, { from: 500, to: 900, length: 0.08, level: 0.1 }),
+  coin: (mix, now) => {
+    tone(mix, now, { type: 'triangle', from: 1320, length: 0.1, level: 0.1 });
+    tone(mix, now, { type: 'triangle', from: 1760, at: 0.07, length: 0.25, level: 0.1 });
+  },
+  open: (mix, now) => tone(mix, now, { from: 520, to: 780, length: 0.1, level: 0.07 }),
+  close: (mix, now) => tone(mix, now, { from: 780, to: 520, length: 0.08, level: 0.07 }),
   // A card slammed on the felt: a short thump with a paper crack.
   impact: (mix, now) => {
     tone(mix, now, { from: 160, to: 60, length: 0.16, level: 0.34 });
@@ -167,9 +181,41 @@ const cues: Record<SoundCue, (mix: Mixer, now: number) => void> = {
   },
 };
 
+/** The original pack's file for a cue, where it has one. Cues without a file stay synthesized. */
+const files: Partial<Record<SoundCue, () => SampleName>> = {
+  deal: () => variant('card-deal', 3),
+  'play-card': () => variant('card-slam', 3),
+  impact: () => variant('card-slam', 3),
+  clash: () => 'trick-sweep',
+  strike: () => 'strike',
+  escape: () => 'escape',
+  'your-turn': () => 'turn-yours',
+  tick: () => 'turn-tick',
+  lift: () => 'card-pickup',
+  invalid: () => 'card-invalid',
+  fanfare: () => 'mvp-fanfare',
+  crown: () => 'crown',
+  donkey: () => 'donkey-reveal',
+  pop: () => 'emote-pop',
+  coin: () => 'coin',
+  open: () => 'ui-open',
+  close: () => 'ui-close',
+  error: () => 'error',
+  tap: () => 'ui-tap',
+  select: () => 'ui-tap',
+};
+
 /** Plays a cue now. Silent before the first touch, while hidden, or with effects off. */
 export function playSound(cue: SoundCue) {
   const mix = liveMixer();
   if (!mix) return;
+  const file = files[cue];
+  // The result stingers are the moment: the menu theme stays under them.
+  if (cue === 'fanfare' || cue === 'crown' || cue === 'donkey') duckMusic(3.5, 0.25);
+  // The synthesized cue covers a file that is still loading or that this browser cannot play.
+  if (file && playSample(mix, file())) return;
   cues[cue](mix, mix.context.currentTime + 0.005);
 }
+
+/** The hum under a dragged card. */
+export const dragHum = holdHum;

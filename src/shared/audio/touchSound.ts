@@ -1,7 +1,7 @@
 import { playSound } from './sfx';
 
 /** The control sounds. A control picks one with `data-touch-sound`, or `off` for none. */
-export type TouchCue = 'tap' | 'select' | 'confirm' | 'card' | 'play-card';
+export type TouchCue = 'tap' | 'select' | 'confirm' | 'card' | 'play-card' | 'coin';
 
 export function touchCueFor(target: EventTarget | null, event: 'click' | 'change'): TouchCue | undefined {
   if (!(target instanceof Element) || target.closest('[data-touch-sound="off"], [inert], [aria-disabled="true"]')) return;
@@ -10,7 +10,7 @@ export function touchCueFor(target: EventTarget | null, event: 'click' | 'change
     : target.closest('select, input[type="radio"], input[type="checkbox"]');
   if (!control || control.matches(':disabled')) return;
   const cue = control.getAttribute('data-touch-sound');
-  if (cue === 'card' || cue === 'play-card' || cue === 'confirm' || cue === 'select') return cue;
+  if (cue === 'card' || cue === 'play-card' || cue === 'coin' || cue === 'confirm' || cue === 'select') return cue;
   if (control instanceof HTMLButtonElement && control.type === 'submit' && control.form) return 'confirm';
   if (event === 'change' || control.hasAttribute('aria-pressed') || control.hasAttribute('aria-current')) return 'select';
   return 'tap';

@@ -12,12 +12,15 @@ let loading: Promise<void> | undefined;
 let scene: MusicScene = 'home';
 let gestured = false;
 let stop: (() => void) | undefined;
+let stopDialogs: (() => void) | undefined;
 
 function load() {
   loading ??= import('./runtime').then(module => {
     runtime = module;
     stop = module.installAudio();
     module.preloadAnnouncer();
+    module.preloadSamples('ui');
+    stopDialogs = module.watchDialogs();
     module.setMusicScene(scene);
     // The browser keeps the first touch's permission to play, so resume now if it already happened.
     if (gestured) module.unlockAudio();
@@ -37,6 +40,7 @@ export function startAudio() {
     window.removeEventListener('keydown', touch, { capture: true });
     if (idle) window.cancelIdleCallback?.(handle); else window.clearTimeout(handle);
     stop?.();
+    stopDialogs?.();
   };
 }
 

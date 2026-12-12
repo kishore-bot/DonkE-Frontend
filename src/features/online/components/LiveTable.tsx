@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { playSound } from '../../../shared/audio/sfx';
 import { cue } from '../../../shared/feedback/cues';
 import { useTableCues } from '../../table/hooks/useTableCues';
 import { useSuitVoids } from '../../table/hooks/useSuitVoids';
@@ -96,6 +97,10 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
     warned.current = deadline;
     cue('warning');
   }, [ownTurn, preparing, finished, remaining, deadline]);
+  // A soft tick each second of the last five on your own turn.
+  useEffect(() => {
+    if (ownTurn && !preparing && !finished && remaining !== undefined && remaining > 0 && remaining <= 5) playSound('tick');
+  }, [ownTurn, preparing, finished, remaining]);
   return <main className="arena-match" data-preparing={preparing} data-finished={resultVisible}>
     {view && !preparing && <TurnBanner turn={finished ? null : turn} settled={connected && !showing} own={ownTurn}
       label={ownTurn ? 'Your turn' : (turnName ?? 'Next player') + '’s turn'} />}

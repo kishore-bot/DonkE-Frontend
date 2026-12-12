@@ -89,6 +89,8 @@
   .app-shell .arena-dock .hand-hint { display: block; }
   .app-shell .arena-dock > .arena-dock-actions { margin-top: auto; padding-top: 6px; flex-wrap: nowrap; }
   .app-shell .arena-dock .arena-dock-actions .arena-play { flex: 1 1 auto; }
+  /* The finished match's View result button sits directly in the column: keep it a button, not a stretched pill. */
+  .app-shell .arena-dock > .arena-play { flex: 0 0 auto; margin-block: auto 0; }
 
   /* The character card opens downward and stays inside the side panel (the identity sits at its top). */
   .app-shell .arena-dock .arena-character { top: calc(100% + 7px); bottom: auto; inset-inline: 0 auto; width: min(320px, 100%); }

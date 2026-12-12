@@ -6,7 +6,7 @@ import { haptic, type HapticKind } from './haptics';
 export type GameCue =
   | 'match-start' | 'your-turn' | 'play-card' | 'card' | 'discard' | 'strike'
   | 'pickup-you' | 'last-card' | 'escape-you' | 'escape-other'
-  | 'win' | 'donkey-you' | 'donkey-other' | 'all-safe' | 'error' | 'warning' | 'impact' | 'clash';
+  | 'win' | 'donkey-you' | 'donkey-other' | 'all-safe' | 'error' | 'warning' | 'impact' | 'clash' | 'lift' | 'invalid';
 
 const moments: Record<GameCue, { sound?: SoundCue; feel?: HapticKind; say?: AnnouncerLine }> = {
   'match-start': { sound: 'deal', say: 'match-start' },
@@ -15,6 +15,8 @@ const moments: Record<GameCue, { sound?: SoundCue; feel?: HapticKind; say?: Anno
   card: { sound: 'card' },
   impact: { sound: 'impact', feel: 'card' },
   clash: { sound: 'clash', feel: 'confirm' },
+  lift: { sound: 'lift' },
+  invalid: { sound: 'invalid', feel: 'error' },
   discard: { sound: 'discard' },
   strike: { sound: 'strike', feel: 'strike', say: 'strike' },
   'pickup-you': { sound: 'pickup', feel: 'pickup', say: 'pickup-you' },
