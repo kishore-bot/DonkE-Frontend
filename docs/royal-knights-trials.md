@@ -217,25 +217,25 @@ Each beat sheet shows **0–0.25 s / 0.25–0.65 s / 0.65–1.00 s**. Use the ex
 | `asta_steady_grip_emote` | Steady Grip | `resolve` | Standard | Grip tightens / one ember rises / heel settles. |
 | `asta_blade_tap_emote` | Blade Tap | `salute` | Standard | Thumb touches guard / tilt it toward the table / lower with a grin. |
 | `asta_deck_sparks_emote` | Deck Sparks | `flourish` | Standard | Empty hand opens / ash curls into a fan / sparks dim together. |
-| `asta_cut_clean_emote` | Cut Clean | `resolve` | Vettu | Shoulder dips / a narrow red arc stops short / the card-sized afterimage softens. |
+| `asta_cut_clean_emote` | Cut Clean | `resolve` | Strike | Shoulder dips / a narrow red arc stops short / the card-sized afterimage softens. |
 | `asta_extra_practice_emote` | Extra Practice | `salute` | Donkey taunt | Eyes widen at own stack / sheepish salute / return to ready stance. |
 | `yuno_still_center_emote` | Still Center | `resolve` | Standard | Shoulder squares / jade wind draws a corner / the corner dissolves. |
 | `yuno_small_nod_emote` | Small Nod | `salute` | Standard | Eyes lift / a single measured nod / eyes return to the hand. |
 | `yuno_paper_vane_emote` | Paper Vane | `flourish` | Standard | Thumb flicks paper up / it rolls once / catch it on a finger. |
-| `yuno_crosswind_emote` | Crosswind | `flourish` | Vettu | Palm tips sideways / a diagonal ribbon crosses the portrait / the tail settles. |
+| `yuno_crosswind_emote` | Crosswind | `flourish` | Strike | Palm tips sideways / a diagonal ribbon crosses the portrait / the tail settles. |
 | `yuno_more_to_sort_emote` | More to Sort | `salute` | Donkey taunt | Look at own stack / raise an eyebrow and square it / offer a tiny shrug. |
 | `noelle_steady_tide_emote` | Steady Tide | `resolve` | Standard | A bead gathers / balance it on one knuckle / close the hand gently. |
 | `noelle_court_bow_emote` | Court Bow | `salute` | Standard | Hand touches collar / make a crisp seated bow / straighten and smile. |
 | `noelle_tide_ring_emote` | Tide Ring | `flourish` | Standard | Two fingers circle / a pearl wave completes one ring / it settles into a bead. |
-| `noelle_breakwater_emote` | Breakwater | `resolve` | Vettu | Wrist draws back / water folds into a short crest / the crest flattens. |
+| `noelle_breakwater_emote` | Breakwater | `resolve` | Strike | Wrist draws back / water folds into a short crest / the crest flattens. |
 | `noelle_room_for_more_emote` | Room for More | `salute` | Donkey taunt | Inspect own stack / make room with royal composure / let a tiny laugh escape. |
 | `yami_hold_the_line_emote` | Hold the Line | `resolve` | Standard | Lean in / an ink line firms beneath the hand / return to a loose stance. |
 | `yami_captains_nod_emote` | Captain’s Nod | `salute` | Standard | Look up from table / tip the chin once / allow a half smile. |
 | `yami_lantern_check_emote` | Lantern Check | `flourish` | Standard | Lift a closed lantern / rotate it to show one amber pane / set it down. |
-| `yami_ink_cut_emote` | Ink Cut | `resolve` | Vettu | Raise two fingers / chop a narrow ink line / gather the trail into a dot. |
+| `yami_ink_cut_emote` | Ink Cut | `resolve` | Strike | Raise two fingers / chop a narrow ink line / gather the trail into a dot. |
 | `yami_keeping_these_emote` | I’m Keeping These | `salute` | Donkey taunt | Draw own stack close / pat it with mock solemnity / lean back and grin. |
 
-**Assumption:** Vettu emotes preview manually and become eligible on a confirmed Strike. Donkey taunts are opt-in from the result screen for the player who finished as donkey. Register SKU, label and motion with the ownership and display paths before offering the items. Vettu and result triggers are new wiring. [Season emote registry](../../DonkE-Backend/app/modules/progression/services/emotes.py), [table reaction](../src/features/table/components/TableReaction.tsx).
+**Assumption:** Strike emotes preview manually and become eligible on a confirmed Strike. Donkey taunts are opt-in from the result screen for the player who finished as donkey. Register SKU, label and motion with the ownership and display paths before offering the items. Strike and result triggers are new wiring. [Season emote registry](../../DonkE-Backend/app/modules/progression/services/emotes.py), [table reaction](../src/features/table/components/TableReaction.tsx).
 
 ### Festival items
 

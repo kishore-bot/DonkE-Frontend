@@ -132,3 +132,20 @@ How the look is built, in `src/app/styles/liquid.css`:
 - **Refresh token:** it is kept in `localStorage`. Move it to an `HttpOnly`, `SameSite=Strict` cookie, which needs backend and frontend changes together.
 - **Engine restore:** a corrupted Redis snapshot can make the Rust engine panic, which surfaces as a 500. Add an invariant check after deserialising in `engine/py/src/online.rs`.
 - **Haptics:** feedback fires on click. Moving it to press-down would make it fire on scroll gestures too, so it stays on click.
+
+## 7. Liquid glass on every surface (December 2026)
+
+**This replaces the rule in sections 2 and 5 that kept glass on floating chrome only.** Panels, sheets, the lobby list, menus, results, story and finals cards, the store and the profile all use the same transparent liquid glass material, defined at the end of `src/app/styles/liquid.css`:
+- **Blur:** `backdrop-filter: blur(8px) saturate(1.6)` on big surfaces.
+- **Tint:** a translucent dark violet, `--panel-fill-glass` (0.78 opacity), so text keeps at least 4.5:1 over the brightest art. Where text sits on a lighter area, darken the tint, not the text.
+- **Specular edge and glow:** a bright 1 px top highlight, a violet bounce at the bottom and a soft inner glow (`--panel-specular`, `--panel-glow`).
+- **Depth:** three stacked shadows (`--panel-depth`).
+
+**Performance rule: one blur layer per stacking level.** A big surface blurs. A row or chip inside it (list rows, stat tiles, store items, placements) takes only the tint and shadow. A blurred surface nested in another drops its blur. The dock, a sheet or a dialog sits on top as its own level. Never put `will-change` on glass.
+
+**Fallbacks:**
+- No `backdrop-filter`: the tint stays at 0.95 opacity, close to solid.
+- `prefers-reduced-transparency`: a solid fill and no blur.
+- Forced colours: system colours, no shadow.
+
+**Match result.** The result screen follows the same material and adds a full-screen MVP sequence (README, "Match result"). It animates only transform and opacity, shows nothing animated under reduced motion, and is skipped by a tap.

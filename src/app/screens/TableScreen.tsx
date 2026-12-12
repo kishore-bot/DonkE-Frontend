@@ -3,6 +3,7 @@ import { usePracticePlayback } from '../../features/practice/hooks/usePracticePl
 import { findDuel } from '../../features/story/helpers/campaignProgress';
 import type { CampaignDuel } from '../../features/story/types';
 import { ArenaSeats, portraitName, seatPortrait } from '../../features/table/components/ArenaSeats';
+import { TurnBanner } from '../../features/table/components/TurnBanner';
 import { matchEventLabel } from '../../features/table/helpers/matchEventLabel';
 import { seatsBefore } from '../../features/table/helpers/rewind';
 import { useTableCues } from '../../features/table/hooks/useTableCues';
@@ -47,6 +48,8 @@ export function TableScreen({ theme, game, tableKind, duel, showEvents, onToggle
     : view.outcome ? 'Match complete' : view.turn === 0 ? 'Your turn' : 'Waiting for the table';
   return (
     <main className="arena-match">
+      {view && <TurnBanner turn={view.outcome ? null : view.turn} settled={!playback.playing} own={view.turn === 0}
+        label={view.turn === 0 ? 'Your turn' : (view.turn != null ? names[view.turn] : '') + '’s turn'} />}
       <header className="arena-hud">
         <div><span className="arena-hall-title">{tableKind === 'practice' && <CloverIcon name="spade" />}DonKE Match</span><span className="arena-kicker">{title}</span>
           <h1 aria-live="polite" data-own-turn={!playback.playing && view?.turn === 0}>{status}</h1></div>

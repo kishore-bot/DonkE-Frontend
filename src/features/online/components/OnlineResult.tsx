@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { View } from '../../../domain/match';
 import type { OverlayName } from '../../../shared/helpers/fxMode';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
@@ -7,7 +7,11 @@ import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { FxClip } from '../../../shared/ui/FxClip';
 import { ArchivedMatch } from '../../replay/components/ArchivedMatch';
 import type { ArenaPlayerPortrait } from '../../table/components/ArenaSeats';
-import { MatchPlacements } from '../../table/components/MatchPlacements';
+import { MvpResult } from '../../result/components/MvpResult';
+import { addEvents, emptyTally, type Tally } from '../../result/helpers/standings';
+import { archivedEvents } from '../../replay/api/replay';
+import { characterArt } from '../../table/components/MatchCharacterAvatar';
+import { portraitAsset, seatPortrait } from '../../table/components/ArenaSeats';
 import { resultTitle } from '../helpers/resultTitle';
 import { useMatchResult } from '../hooks/useMatchResult';
 import type { Seat } from '../types';
@@ -25,13 +29,28 @@ export function OnlineResult({ id, token, theme, view, seats, playerSeat, player
   const clip: OverlayName | undefined = settled?.placement === 'donkey' ? 'donkey-reveal'
     : settled?.admission?.finals && settled.placement === 'escaped' && settled.place === 1 ? 'finals-crown' : undefined;
   const [played, setPlayed] = useState<OverlayName>();
+  // Strikes and plays per seat, from the archived events once the match is settled. Best effort.
+  const [tally, setTally] = useState<Tally>();
+  const seatCount = seats?.length ?? 0;
+  useEffect(() => {
+    if (!settled || !seatCount) return;
+    let cancelled = false;
+    archivedEvents(id, token).then(events => { if (!cancelled) setTally(addEvents(emptyTally(seatCount), events)); }, () => {});
+    return () => { cancelled = true; };
+  }, [id, token, settled, seatCount]);
   return <section className={view ? 'match-results-body' : 'panel'} aria-label="Match result">
-    {clip && played !== clip && <FxClip key={clip} name={clip} mode="overlay" onDone={() => setPlayed(clip)} />}
+    {clip && !view && played !== clip && <FxClip key={clip} name={clip} mode="overlay" onDone={() => setPlayed(clip)} />}
     {view ?<CloverHeading title={title} description={season || 'Live match results'} icon="crown" art="archive" character="yuno" />
       : <h2>{title}</h2>}
     {!view && season && <p>{season}</p>}
-    {view && seats && playerSeat !== undefined && <MatchPlacements view={view} playerSeat={playerSeat} playerPortrait={playerPortrait}
-      seats={seats.map(seat => ({ playerId: seat.player_id, name: seat.display_name, bot: seat.bot, forfeited: seat.forfeited, characterId: seat.character_id }))} />}
+    {view && seats && playerSeat !== undefined && <MvpResult view={view} hand={view.hand} tally={tally} finals={Boolean(settled?.admission?.finals)}
+      points={settled?.rewards ? (settled.rewards.season_points || settled.rewards.coins) : undefined}
+      seats={seats.map((seat, index) => ({
+        name: seat.display_name, own: index === playerSeat, forfeited: seat.forfeited,
+        art: (seat.character_id && characterArt(seat.character_id))
+          || (seat.bot ? portraitAsset(seatPortrait((index - playerSeat + seats.length) % seats.length, playerPortrait)) : undefined),
+      }))}
+      rematchLabel="Rematch" onRematch={() => onExit?.()} shareText={view.escape_order[0] === playerSeat ? 'I escaped first and took the MVP in DonkE.' : 'Can you beat me in DonkE?'} />}
     {result?.status === 'settled' ? <>
       {result.place !== null && <p>Escape place {result.place}</p>}
       {result.rewards && <ul className="player-list" aria-label="Settled rewards">

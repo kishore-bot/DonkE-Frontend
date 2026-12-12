@@ -6,6 +6,7 @@ import { requestId } from '../../../shared/helpers/requestId';
 import { ApiError, isConnectionError } from '../../../shared/api/http';
 import { useRetryWhenOnline } from '../../../shared/hooks/useOnline';
 import { createPractice, hint, leavePractice, play, snapshot } from '../api/practice';
+import { addEvents, emptyTally, type Tally } from '../../result/helpers/standings';
 import type { Difficulty, Practice } from '../types';
 
 /** Ends an unfinished plain practice match on the server; story duels keep their saved state. */
@@ -21,6 +22,8 @@ export function usePractice(token?: string) {
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<Move>();
   const [error, setError] = useState('');
+  // Strikes and plays per seat since this match began. Unknown after a resume, so the result hides them.
+  const [tally, setTally] = useState<Tally>();
   // Whether the last failure was a lost connection, and the action to repeat.
   const [offline, setOffline] = useState(false);
   const running = useRef(false);
@@ -51,14 +54,17 @@ export function usePractice(token?: string) {
     setPending(undefined);
     setCallStrike(false);
     setStory(undefined);
+    setTally(undefined);
   }
 
   return {
-    session, story, callStrike, setCallStrike, selected, setSelected, busy, pending, error, offline, retry,
+    session, story, tally, callStrike, setCallStrike, selected, setSelected, busy, pending, error, offline, retry,
     start: (seats: number, level: Difficulty, duel?: CampaignDuel, chronicle = false) => run(async () => {
       release(session);
       reset();
-      setSession(await createPractice(seats, level, chronicle ? undefined : token, chronicle ? undefined : duel));
+      const created = await createPractice(seats, level, chronicle ? undefined : token, chronicle ? undefined : duel);
+      setSession(created);
+      setTally(addEvents(emptyTally(seats), created.events));
     }),
     startStory: (entry: StoryEntry) => run(async () => {
       reset();
@@ -83,6 +89,7 @@ export function usePractice(token?: string) {
         setPending(move);
         const update = await play(session, move);
         setSession({ ...session, ...update });
+        setTally(value => value && addEvents(value, update.events));
         setCallStrike(false);
         setPending(undefined);
         setSelected(undefined);

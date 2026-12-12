@@ -21,8 +21,10 @@ function readEnvironment(): Environment {
 const preloaded = new Set<string>();
 
 /**
- * Asks the browser for the overlay clips a table will need. Runs only on a
- * good link with motion allowed. Each file is requested once.
+ * Warms the cache with the overlay clips a table will need. Runs only on a
+ * good link with motion allowed. Each file is requested once. (A
+ * `<link rel=preload as=video>` is not supported by browsers, so this is a
+ * plain low-priority fetch; the service worker stores the answer.)
  */
 export function preloadOverlays(names: readonly OverlayName[] = ['vettu-burst', 'escape-glow']) {
   if (typeof document === 'undefined') return;
@@ -32,12 +34,7 @@ export function preloadOverlays(names: readonly OverlayName[] = ['vettu-burst', 
     const href = asset(`/videos/fx/${name}.webm`);
     if (preloaded.has(href)) continue;
     preloaded.add(href);
-    const link = document.createElement('link');
-    link.rel = 'preload';
-    link.as = 'video';
-    link.type = 'video/webm';
-    link.href = href;
-    document.head.append(link);
+    void fetch(href, { priority: 'low' } as RequestInit).then(response => response.arrayBuffer()).catch(() => preloaded.delete(href));
   }
 }
 

@@ -12,7 +12,14 @@ import { secondsLeft, useMatchClock, useReached } from '../hooks/useMatchClock';
 import type { Room } from '../types';
 import { ChatPanel } from './ChatPanel';
 
-export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; session: Session }) {
+/** Bots take the cast's art, in the order the table gives it, so a room previews the table. */
+const botCharacter = ['yuno', 'noelle', 'yami', 'luck'] as const;
+
+export function RoomPanel({ lobby, room, session, characterId }: {
+  lobby: Lobby; room: Room; session: Session;
+  /** The character this player chose, for their own seat while the room's seat data has none. */
+  characterId?: string | null;
+}) {
   const { busy, act, setRoom, share, setShare, chatOpen, setChatOpen, friendId, setFriendId, inviteStatus, setInviteStatus } = lobby;
   const token = session.access_token;
   const mySeat = room.seats.find(seat => seat.player_id === session.player.id);
@@ -51,8 +58,11 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
       {deadline && !locked && room.ready_locks_at_ms && <small>Unready closes in {secondsLeft(room.ready_locks_at_ms, now)}s</small>}
       {deadline && locked && <small>Hand preparation begins at zero.</small>}
     </div>
-    <ul className="room-roster" aria-label="Seats">{room.seats.map((seat, index) => <li key={seat.player_id ?? index} data-ready={seat.ready || seat.bot}>
-      {seat.character_id ? <MatchCharacterAvatar id={seat.character_id} />
+    <ul className="room-roster" aria-label="Seats">{room.seats.map((seat, index) => {
+      const art = seat.character_id ?? (seat.player_id === session.player.id ? characterId : undefined)
+        ?? (seat.bot ? botCharacter[room.seats.slice(0, index).filter(other => other.bot).length % botCharacter.length] : undefined);
+      return <li key={seat.player_id ?? index} data-ready={seat.ready || seat.bot}>
+      {art ? <MatchCharacterAvatar id={art} />
         : <CloverAvatar name={seat.display_name} player={seat.player_id === session.player.id} />}
       <strong>{seat.player_id === session.player.id ? 'You' : seat.display_name}<PlayerTitle playerId={seat.player_id} /></strong>
       <span>{seat.bot ? 'Bot' : seat.ready ? 'Ready' : 'Waiting'}</span>
@@ -60,7 +70,8 @@ export function RoomPanel({ lobby, room, session }: { lobby: Lobby; room: Room; 
         <button className="clover-danger" disabled={busy} onClick={() => void act(async () => {
           setRoom(await kick(token, room.id, seat.player_id!));
         })}>Remove {seat.display_name}</button>}
-    </li>)}</ul>
+    </li>;
+    })}</ul>
     </div>
     <div className="split-side">
     {mySeat && !playing && <button className={'clover-button ' + (mySeat.ready ? '' : 'clover-positive')} disabled={busy || locked || acceptanceClosed} onClick={() => void act(async () => {

@@ -8,7 +8,7 @@ import { liveMixer, type Mixer } from './engine';
 export type SoundCue =
   | 'tap' | 'select' | 'confirm' | 'card' | 'play-card' | 'deal' | 'discard'
   | 'your-turn' | 'strike' | 'pickup' | 'escape' | 'last-card'
-  | 'win' | 'lose' | 'error' | 'tick';
+  | 'win' | 'lose' | 'error' | 'tick' | 'impact' | 'clash';
 
 type Voice = { type?: OscillatorType; from: number; to?: number; at?: number; length: number; level: number; attack?: number };
 
@@ -152,6 +152,19 @@ const cues: Record<SoundCue, (mix: Mixer, now: number) => void> = {
     tone(mix, now, { type: 'square', from: 130, at: 0.12, length: 0.12, level: 0.07 });
   },
   tick: (mix, now) => tone(mix, now, { type: 'square', from: 2100, length: 0.025, level: 0.05, attack: 0.001 }),
+  // A card slammed on the felt: a short thump with a paper crack.
+  impact: (mix, now) => {
+    tone(mix, now, { from: 160, to: 60, length: 0.16, level: 0.34 });
+    hiss(mix, now, { length: 0.07, level: 0.3, from: 2800, q: 0.8 });
+  },
+  // The trick is won and swept away: a metallic clash over a whoosh.
+  clash: (mix, now) => {
+    const out = echo(mix, 0.07, 0.25);
+    tone(mix, now, { type: 'square', from: 1560, to: 1500, length: 0.18, level: 0.07 }, out);
+    tone(mix, now, { type: 'square', from: 2340, to: 2250, at: 0.01, length: 0.14, level: 0.05 }, out);
+    hiss(mix, now, { length: 0.28, level: 0.28, filter: 'highpass', from: 3500, to: 1200, q: 0.6 }, out);
+    hiss(mix, now, { at: 0.08, length: 0.3, level: 0.22, from: 600, to: 3000, q: 0.7 });
+  },
 };
 
 /** Plays a cue now. Silent before the first touch, while hidden, or with effects off. */

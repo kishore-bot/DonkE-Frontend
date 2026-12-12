@@ -148,7 +148,7 @@
   .app-shell .online-entry:has(> .split-layout), .app-shell .online-entry:has(.split-layout) { max-width: 1160px; }
 
   /* Results: the heading is a tall banner beside the places. */
-  .app-shell .match-results:has(> .match-placements) {
+  .app-shell .match-results:has(> :is(.match-placements, .mvp)) {
     flex: 1 0 auto;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     grid-template-rows: auto auto auto 1fr;
@@ -156,7 +156,7 @@
     align-content: center;
     max-width: 1160px;
   }
-  .app-shell .match-results:has(> .match-placements) > .clover-heading {
+  .app-shell .match-results:has(> :is(.match-placements, .mvp)) > .clover-heading {
     grid-column: 1;
     grid-row: 1 / 5;
     align-self: start;
@@ -166,13 +166,13 @@
     margin-top: 12px;
     align-content: end;
   }
-  .app-shell .match-results:has(> .match-placements) > :not(.clover-heading) { grid-column: 2; }
-  .app-shell .match-results:has(> .match-placements) > .match-placements { margin-top: 12px; gap: 10px; }
-  .app-shell .match-results:has(> .match-placements) > .donkey-stamp { margin: 22px 0 8px; }
+  .app-shell .match-results:has(> :is(.match-placements, .mvp)) > :not(.clover-heading) { grid-column: 2; }
+  .app-shell .match-results:has(> :is(.match-placements, .mvp)) > .match-placements { margin-top: 12px; gap: 10px; }
+  .app-shell .match-results:has(> :is(.match-placements, .mvp)) > .donkey-stamp { margin: 22px 0 8px; }
   .app-shell .match-results .match-placements > li { min-height: 60px; font-size: 1.06rem; }
   .app-shell .match-results .match-result-actions .clover-button { min-height: 52px; }
-  .app-shell .match-results:not(:has(> .match-placements)) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; max-width: 1160px; }
-  .app-shell .match-results:not(:has(> .match-placements)) > :is(.clover-heading, .story-result-actions, .match-result-actions, .match-results-body) { grid-column: 1 / -1; }
+  .app-shell .match-results:not(:has(> :is(.match-placements, .mvp))) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; max-width: 1160px; }
+  .app-shell .match-results:not(:has(> :is(.match-placements, .mvp))) > :is(.clover-heading, .story-result-actions, .match-result-actions, .match-results-body) { grid-column: 1 / -1; }
   .app-shell .match-results-body { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(16px, 3cqw, 36px); }
   .app-shell .match-results-body > .clover-heading { grid-column: 1; grid-row: 1 / 7; min-height: min(56dvh, 520px); }
   .app-shell .match-results-body > :not(.clover-heading) { grid-column: 2; }
@@ -185,8 +185,8 @@
   .app-shell[data-screen=practice_setup] .clover-page { max-width: 760px; }
 }
 @media (min-width: 720px) and (max-height: 520px) {
-  .app-shell .match-results:has(> .match-placements) { align-content: start; }
-  .app-shell .match-results:has(> .match-placements) > .clover-heading { min-height: 0; height: calc(100dvh - 100px); }
+  .app-shell .match-results:has(> :is(.match-placements, .mvp)) { align-content: start; }
+  .app-shell .match-results:has(> :is(.match-placements, .mvp)) > .clover-heading { min-height: 0; height: calc(100dvh - 100px); }
   .app-shell .match-results .match-placements > li { min-height: 48px; }
   .app-shell .clover-page .clover-heading { min-height: 96px; }
 }

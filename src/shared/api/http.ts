@@ -49,7 +49,7 @@ export function plainFailure(failure: unknown): unknown {
   return failure;
 }
 
-async function requestResponse(path: string, token?: string, body?: object, method = body ? "POST" : "GET"): Promise<Response> {
+export async function requestResponse(path: string, token?: string, body?: object, method = body ? "POST" : "GET"): Promise<Response> {
   let response = await send(path, token, body, method);
   // A 401 means the server rejected the request before acting on it, so one retry is safe.
   if (response.status === 401 && token && renewer) {

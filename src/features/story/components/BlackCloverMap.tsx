@@ -43,8 +43,8 @@ export function BlackCloverMap({ manifest, token, opening, aside, onStory }: {
   const reading = isPlayable(row) && script ? { row, script } : undefined;
   useEffect(() => { if (reading) scene.current?.focus(); }, [reading?.row.chapter_id]);
 
-  // The aside keeps its place while the map loads, so it is not mounted twice.
-  const beside = (map: ReactNode) => <>{aside}{map}</>;
+  // The map comes first (the main action), then the finals panel. The aside keeps its place while the map loads, so it is not mounted twice.
+  const beside = (map: ReactNode) => <>{map}{aside}</>;
   if (error) return beside(<div role="alert">Could not load the story map. <button onClick={() => setRetry(value => value + 1)}>Retry</button></div>);
   if (!chapters) return beside(<p role="status">Loading the story map…</p>);
 

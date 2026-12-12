@@ -17,7 +17,6 @@ export function LobbyMenu({ lobby, token, seasonId, setSession, identity }: {
   const { busy, act, setQueue, setRoom, inviteCode, setInviteCode } = lobby;
   return <div className="split-layout">
     <div className="split-main">
-    {identity}
     <div className="lobby-modes">{(['classic', 'ranked'] as const).map(mode => <ExpressivePressable
       key={mode} className={'clover-button clover-choice lobby-mode-' + mode} label={'Find ' + mode + ' match'} disabled={busy} feedback="confirm" onPress={() => void act(async () => {
         setQueue(await joinQueue(token, mode));
@@ -29,6 +28,7 @@ export function LobbyMenu({ lobby, token, seasonId, setSession, identity }: {
         setRoom(await createRoom(token));
       })}><CloverIcon name="lock" /><span><strong>Create private room</strong><small>Play with friends</small></span><span aria-hidden="true">›</span></ExpressivePressable>
     </div>
+    {identity}
     </div>
     <div className="split-side">
     {canCreateFinalsTable(finals) && <section className="clover-panel" aria-label="Season finals">
