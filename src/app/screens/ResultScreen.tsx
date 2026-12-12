@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import type { Session } from '../../features/auth/types';
 import type { usePractice } from '../../features/practice/hooks/usePractice';
+import { AstaVoice } from '../../features/story/components/AstaVoice';
 import { CampaignResult } from '../../features/story/components/CampaignResult';
 import { SceneCue } from '../../features/story/components/SceneCue';
 import { ShareChallenge } from '../../features/story/components/ShareChallenge';
@@ -7,7 +9,9 @@ import { StandoutStrike } from '../../features/story/components/StandoutStrike';
 import { StoryCoach } from '../../features/story/components/StoryCoach';
 import { StoryReceipt } from '../../features/story/components/StoryReceipt';
 import { StoryScene } from '../../features/story/components/StoryScene';
-import { ROYAL_TRIALS_PACK, royalTrial } from '../../features/story/content/royalTrials';
+import { BLACK_CLOVER_PACK } from '../../features/story/content/blackClover';
+import { nextBlackCloverChapter } from '../../features/story/helpers/blackCloverMap';
+import { storyOutcome } from '../../features/story/helpers/storyOutcome';
 import { portraitName, seatPortrait } from '../../features/table/components/ArenaSeats';
 import { MatchPlacements } from '../../features/table/components/MatchPlacements';
 import type { CampaignDuel, StoryEntry } from '../../features/story/types';
@@ -17,17 +21,18 @@ import { ExpressivePressable } from '../../shared/ui/ExpressivePressable';
 import { ScrollRegion } from '../../shared/ui/ScrollRegion';
 import { asStoryAttempt } from '../helpers/storyAttempt';
 
-export function ResultScreen({ game, session, duel, practice, onDuel, onNextChapter, onStory, onPlayAgain, onCampaign, onHome }: {
+export function ResultScreen({ game, session, duel, practice, onDuel, onNextChapter, onStoryChapter, onStory, onPlayAgain, onCampaign, onHome }: {
   game: ReturnType<typeof usePractice>; session?: Session; duel?: CampaignDuel; practice: boolean;
-  onDuel: (duel: CampaignDuel) => void; onNextChapter: (duel: CampaignDuel) => void;
+  onDuel: (duel: CampaignDuel) => void; onNextChapter: (duel: CampaignDuel) => void; onStoryChapter: (chapterId: string) => void;
   onStory: (entry: StoryEntry) => void; onPlayAgain: () => void; onCampaign: () => void; onHome: () => void;
 }) {
   const view = game.session?.view;
   const storyAttempt = asStoryAttempt(game.session);
-  const trial = storyAttempt?.pack_key === ROYAL_TRIALS_PACK ? royalTrial(storyAttempt.chapter_id) : undefined;
-  const trialEscaped = Boolean(view?.escape_order.includes(0));
-  const trialCleared = trialEscaped && storyAttempt?.objective?.met === true;
-  const trialLines = trial && (!trialEscaped ? trial.lose : trialCleared ? trial.win : undefined);
+  const outcome = storyAttempt && storyOutcome(storyAttempt, Boolean(view?.escape_order.includes(0)));
+  // The duel whose clear the server has confirmed. The next chapter stays locked until then.
+  const [confirmed, setConfirmed] = useState<string>();
+  const nextChapter = storyAttempt?.pack_key === BLACK_CLOVER_PACK && confirmed === storyAttempt.game_id
+    ? nextBlackCloverChapter(storyAttempt.chapter_id) : undefined;
   const story = game.story;
   const comparison = story && 'comparison' in story ? story.comparison : undefined;
   const title = view?.outcome?.reason === 'all_safe' ? 'Everyone escaped'
@@ -60,10 +65,14 @@ export function ResultScreen({ game, session, duel, practice, onDuel, onNextChap
           <StoryScene scene={storyAttempt} signature={view.version} motion="victory" />
           <SceneCue attempt={storyAttempt} scene="victory" />
         </div>}
-        {storyAttempt && <StoryReceipt attempt={storyAttempt} token={session?.access_token} challenge={Boolean(comparison)} archived={Boolean(story && 'archive' in story)} />}
+        {storyAttempt && <StoryReceipt attempt={storyAttempt} token={session?.access_token} challenge={Boolean(comparison)} archived={Boolean(story && 'archive' in story)}
+          onCleared={comparison || (story && 'archive' in story) ? undefined : () => setConfirmed(storyAttempt.game_id)} />}
       </section>
-      {trialLines && <section className="clover-panel story-result-summary" aria-label={trialCleared ? 'Trial clear dialogue' : 'Trial loss dialogue'}>
-        {trialLines.map(line => <p key={line.text}><strong>{line.who === 'Narrator' ? '' : line.who + ' · '}</strong>{line.text}</p>)}
+      {outcome && <section className="clover-panel story-result-summary" aria-label={outcome.label}>
+        {outcome.lines.map(line => <div key={line.text}>
+          <p><strong>{line.who === 'Narrator' ? '' : line.who + ' · '}</strong>{line.text}</p>
+          {line.voice && <AstaVoice clip={line.voice} />}
+        </div>)}
       </section>}
       {storyAttempt && view && comparison && <section className="season-panel">
         <h2>Challenge comparison</h2>
@@ -76,8 +85,10 @@ export function ResultScreen({ game, session, duel, practice, onDuel, onNextChap
       <div className="story-result-actions">
         <ExpressivePressable className="clover-button clover-quiet" feedback="tap" onPress={onHome}>Home</ExpressivePressable>
         {storyAttempt && <ExpressivePressable className="clover-button" feedback="tap" onPress={onCampaign}>Story mode</ExpressivePressable>}
-        <ExpressivePressable className="clover-button clover-primary" feedback="confirm"
+        <ExpressivePressable className={'clover-button ' + (nextChapter ? 'clover-quiet' : 'clover-primary')} feedback="confirm"
           onPress={story ? () => onStory(story) : onPlayAgain}>{storyAttempt ? 'Rematch rival' : 'Play again'}</ExpressivePressable>
+        {nextChapter && <ExpressivePressable className="clover-button clover-primary" feedback="confirm"
+          onPress={() => onStoryChapter(nextChapter)}>Next chapter</ExpressivePressable>}
       </div>
     </main></ScrollRegion>
   );

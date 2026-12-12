@@ -1,5 +1,6 @@
 import { suits } from '../../../domain/cards';
 import type { Card } from '../../../domain/match';
+import { PlayerTitle } from '../../finals/components/PlayerTitles';
 import { asset } from '../../../shared/helpers/asset';
 import { characterArt, MatchCharacterAvatar, matchCharacter } from './MatchCharacterAvatar';
 
@@ -35,6 +36,8 @@ export function seatPortrait(relativeSeat: number, player: ArenaPlayerPortrait =
 export type ArenaSeat = {
   /** `null` shows the seat's initial instead of artwork. */
   index: number; name: string; portrait: ArenaPortrait | null; count: number;
+  /** An online player, whose season title shows by the name. */
+  playerId?: string | null;
   characterId?: string | null; characterName?: string | null;
   status: 'turn' | 'escaped' | 'forfeited' | 'waiting'; bot?: boolean;
   /** Suits this seat is known to be out of. */
@@ -51,6 +54,7 @@ export function ArenaSeats({ seats }: { seats: ArenaSeat[] }) {
           : <span className="arena-seat-initial" aria-hidden="true">{seat.name.charAt(0)}</span>}</div>
       <div className="arena-seat-badge">
         <strong>{seat.name}</strong>
+        <PlayerTitle playerId={seat.playerId} />
         {(seat.characterName || matchCharacter(seat.characterId)?.name) && <small>{seat.characterName ?? matchCharacter(seat.characterId)?.name}</small>}
         <small>{seat.status === 'escaped' ? 'Escaped' : seat.status === 'forfeited' ? 'Forfeited' : seat.count + ' cards'}</small>
         {seat.status === 'turn' ? <span>Playing</span> : seat.bot && <span>Bot</span>}
@@ -62,9 +66,9 @@ export function ArenaSeats({ seats }: { seats: ArenaSeat[] }) {
   </ul>;
 }
 
-export function PlayerPortrait({ portrait, name, count, active, playable, characterId, characterName }: {
+export function PlayerPortrait({ playerId, portrait, name, count, active, playable, characterId, characterName }: {
   portrait: ArenaPortrait; name: string; count: number; active: boolean; playable?: number;
-  characterId?: string | null; characterName?: string | null;
+  playerId?: string; characterId?: string | null; characterName?: string | null;
 }) {
   const frame = usePlayerFrame();
   const character = matchCharacter(characterId);
@@ -73,7 +77,7 @@ export function PlayerPortrait({ portrait, name, count, active, playable, charac
   return <details className="arena-identity" data-player-frame={frame} data-active={active}>
     <summary>
       {art}
-      <span><strong>{label ? name + ' · ' + label : name}</strong><small>{count} cards{playable !== undefined ? ' · ' + playable + ' playable' : ''}</small></span>
+      <span><strong>{label ? name + ' · ' + label : name}</strong><small>{count} cards{playable !== undefined ? ' · ' + playable + ' playable' : ''}</small><PlayerTitle playerId={playerId} /></span>
       <PlayerLoadout compact />
       <span className="arena-character-label">Character</span>
     </summary>

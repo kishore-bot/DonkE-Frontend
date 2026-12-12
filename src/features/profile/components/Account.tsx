@@ -4,6 +4,7 @@ import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
 import { ApiError } from '../../../shared/api/http';
 import { logout, me } from '../../auth/api/auth';
 import type { Session } from '../../auth/types';
+import { PlayerTitle } from '../../finals/components/PlayerTitles';
 
 import { PlayerLoadout, usePlayerFrame } from '../../progress/components/PlayerEquipment';
 
@@ -19,7 +20,7 @@ export function Account({ session, setSession, signIn }: {
 
   return <section className="panel">
     <div className="account-identity" data-player-frame={frame}><CloverAvatar name={name} player />
-      <div><h2>{name}</h2><p>{session ? session.player.mmr + ' MMR' : 'Guest profile'}</p>{session && <PlayerLoadout />}</div>
+      <div><h2>{name}</h2><PlayerTitle playerId={session?.player.id} /><p>{session ? session.player.mmr + ' MMR' : 'Guest profile'}</p>{session && <PlayerLoadout />}</div>
     </div>
     {session ? <>
       <label>Player ID<input ref={playerId} readOnly value={session.player.id} onFocus={event => event.target.select()} /></label>

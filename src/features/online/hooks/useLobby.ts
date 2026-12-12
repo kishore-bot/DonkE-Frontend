@@ -7,6 +7,14 @@ import { browserInvite } from '../helpers/invite';
 import { clearLiveMatch, rememberLiveMatch } from '../helpers/matchPreferences';
 import type { Queue, Room } from '../types';
 
+/**
+ * The server deletes a finals table that fails its check at the start. A table
+ * still waiting for players may instead have lost this player to the host.
+ */
+const closedFinalsNotice = ({ status }: Room) => status === 'ready'
+  ? 'Your finals table closed before the match started: the finals have closed, or someone at the table no longer qualifies.'
+  : 'You are no longer at that finals table. The host may have removed you, the finals may have closed, or someone at the table no longer qualifies.';
+
 /** Lobby state. While active it polls the queue or the room, and one action runs at a time. */
 export function useLobby(session: Session | undefined, active: boolean) {
   const [queue, setQueue] = useState<Queue>();
@@ -24,6 +32,9 @@ export function useLobby(session: Session | undefined, active: boolean) {
   const [busy, setBusy] = useState(false);
   const [clockOffset, setClockOffset] = useState(0);
   const operating = useRef(false);
+  // What the last read said, to explain a room that then disappears.
+  const lastRoom = useRef<Room>(undefined);
+  useEffect(() => { if (room) lastRoom.current = room; }, [room]);
 
   function syncClock(response?: { server_now_ms?: number | null }) {
     if (typeof response?.server_now_ms === 'number') setClockOffset(response.server_now_ms - Date.now());
@@ -101,7 +112,9 @@ export function useLobby(session: Session | undefined, active: boolean) {
           setError('');
           setSetupCheck(value => value + 1);
           const searching = next.status === 'queued' || next.status === 'matching' || next.status === 'matched';
-          setNotice(searching ? 'Previous room closed. You’re back in matchmaking.' : 'That room closed. You can search again.');
+          const last = lastRoom.current?.id === roomId ? lastRoom.current : undefined;
+          setNotice(last?.finals ? closedFinalsNotice(last)
+            : searching ? 'Previous room closed. You’re back in matchmaking.' : 'That room closed. You can search again.');
         }
         if (next.room_id) {
           const assigned = await readRoom(next.room_id);

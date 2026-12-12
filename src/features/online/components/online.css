@@ -122,7 +122,7 @@
 .room-roster li > span:last-of-type { color: var(--clover-muted); font-size: .72rem; }
 .room-roster [data-ready=true] > span:last-of-type { color: var(--clover-green); }
 .room-roster [data-ready=true] :is(.clover-avatar, .match-character-avatar) { border-color: #9fe8a3; box-shadow: 0 0 7px #6fba6f6b; }
-.room-roster li > button { grid-column: 2 / -1; justify-self: start; }
+.room-roster li > button { grid-column: 2 / -1; justify-self: start; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 
 .arena-match[data-preparing=true] { overflow-y: auto; background: radial-gradient(ellipse at 50% 60%, #213b37, #101123 76%); }
 .arena-match[data-preparing=true] .clover-heading { min-height: clamp(105px, 21dvh, 185px); margin: 0; }

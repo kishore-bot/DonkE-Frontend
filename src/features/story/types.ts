@@ -61,6 +61,9 @@ export type ChapterStatus = 'ready' | 'cleared' | 'scheduled' | 'sign_in' | 'pre
 export type Chapter = {
   chapter_id: string; act: number; title: string; opens_at: string; requires: string | null;
   coins: number; points: number; status: ChapterStatus;
+  rival?: string;
+  /** The chapter's fixed objective. Null when the player chooses, absent from older APIs. */
+  route?: StoryRoute | null;
 };
 
 export type DuelEvidence = {

@@ -12,6 +12,7 @@ import type { Difficulty } from '../features/practice/types';
 import { GuideTour } from '../features/guide/components/GuideTour';
 import { guideSeen, markGuideSeen } from '../features/guide/helpers/guideSeen';
 import { HOME_GUIDE } from '../features/guide/steps';
+import { PlayerTitles } from '../features/finals/components/PlayerTitles';
 import { StoryChallenge } from '../features/story/components/StoryChallenge';
 import { isRoyalTrialsPreview } from '../features/story/content/royalTrials';
 import { beginDuel, findDuel } from '../features/story/helpers/campaignProgress';
@@ -86,7 +87,7 @@ export default function App() {
   const [showEvents, setShowEvents] = useState(false);
   const [tableKind, setTableKind] = useState<TableKind>(resuming?.kind ?? 'practice');
   const [duel, setDuel] = useState<CampaignDuel | undefined>(resuming?.duel);
-  const [campaignEntry, setCampaignEntry] = useState<{ opening?: CampaignDuel; season: boolean }>({ season: false });
+  const [campaignEntry, setCampaignEntry] = useState<{ opening?: CampaignDuel; chapter?: string; season: boolean }>({ season: false });
   const game = usePractice(session?.access_token);
 
   useEffect(() => {
@@ -112,7 +113,7 @@ export default function App() {
   }
 
   const goHome = () => setScreen('home');
-  function showCampaign(entry: { opening?: CampaignDuel; season: boolean }) {
+  function showCampaign(entry: { opening?: CampaignDuel; chapter?: string; season: boolean }) {
     setCampaignEntry(entry);
     setScreen('campaign');
   }
@@ -144,6 +145,7 @@ export default function App() {
   return (
     <DailyLoginProvider token={session?.access_token}>
     <PlayerEquipment token={session?.access_token}>
+    <PlayerTitles token={session?.access_token}>
     <div onClick={event => playControlSound(event.nativeEvent, 'click')}
       onChange={event => playControlSound(event.nativeEvent, 'change')} data-screen={screen} data-primary-nav={primaryNav || undefined} data-table-kind={screen === 'table' || screen === 'result' ? tableKind : undefined}
       className={'app-shell' + (realm ? ' realm-shell' : '') + (screen === 'table' || (screen === 'live_online' && matchActive) ? ' arena-shell' : '')}
@@ -165,7 +167,7 @@ export default function App() {
           onSetup={() => setScreen('practice_setup')} onReplay={() => setScreen('replay')} onCampaign={openCampaign}
           onShowRules={() => setShowRules(true)} onOpenLobby={openLobby} />}
         {screen === 'campaign' && <Suspense fallback={<ScreenSkeleton label="Loading campaign" />}><CampaignScreen session={session} opening={campaignEntry.opening}
-          showSeason={campaignEntry.season} onDuel={startDuel} onStory={startStory} /></Suspense>}
+          chapter={campaignEntry.chapter} showSeason={campaignEntry.season} onDuel={startDuel} onStory={startStory} onOpenLobby={openLobby} /></Suspense>}
 
         {screen === 'challenge' && challengeCode && <ScrollRegion>
           <StoryChallenge code={challengeCode} onPlay={startStory} />
@@ -181,6 +183,7 @@ export default function App() {
         {screen === 'result' && <ResultScreen game={game} session={session}
           duel={tableKind === 'campaign' ? duel : undefined} practice={tableKind === 'practice'}
           onDuel={startDuel} onNextChapter={next => showCampaign({ opening: next, season: false })}
+          onStoryChapter={chapter => showCampaign({ chapter, season: false })}
           onStory={startStory} onPlayAgain={startPracticeGame} onCampaign={openCampaign} onHome={goHome} />}
 
         {screen === 'replay' && <ScrollRegion><main className="clover-page">
@@ -204,6 +207,7 @@ export default function App() {
         onPlay={() => setScreen('practice_setup')} />}
       <DailyRewardPopup paused={atTable || screen === 'result' || (guideOpen && screen === 'home')} />
     </div>
+    </PlayerTitles>
     </PlayerEquipment>
     </DailyLoginProvider>
   );

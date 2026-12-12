@@ -15,14 +15,14 @@ export function OnlineResult({ id, token, theme, view, seats, playerSeat, player
 }) {
   const { result, error, waiting, retry } = useMatchResult(id, token);
 
-  const season = result?.admission?.season_title;
+  const season = [result?.admission?.season_title, result?.admission?.finals && 'Finals match'].filter(Boolean).join(' · ');
   const title = result?.status === 'settled' ? resultTitle(result) : 'Match finished';
   return <section className={view ? 'match-results-body' : 'panel'} aria-label="Match result">
-    {view ? <CloverHeading title={title} description={season ?? 'Live match results'} icon="crown" art="archive" character="yuno" />
+    {view ? <CloverHeading title={title} description={season || 'Live match results'} icon="crown" art="archive" character="yuno" />
       : <h2>{title}</h2>}
     {!view && season && <p>{season}</p>}
     {view && seats && playerSeat !== undefined && <MatchPlacements view={view} playerSeat={playerSeat} playerPortrait={playerPortrait}
-      seats={seats.map(seat => ({ name: seat.display_name, bot: seat.bot, forfeited: seat.forfeited, characterId: seat.character_id }))} />}
+      seats={seats.map(seat => ({ playerId: seat.player_id, name: seat.display_name, bot: seat.bot, forfeited: seat.forfeited, characterId: seat.character_id }))} />}
     {result?.status === 'settled' ? <>
       {result.place !== null && <p>Escape place {result.place}</p>}
       {result.rewards && <ul className="player-list" aria-label="Settled rewards">

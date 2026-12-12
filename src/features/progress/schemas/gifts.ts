@@ -5,7 +5,7 @@ function isGift(raw: unknown): raw is Gift {
   return isRecord(raw) && (raw.kind === 'tiers' || raw.kind === 'weekly' || raw.kind === 'bonus')
     && typeof raw.key === 'string' && typeof raw.title === 'string'
     && (raw.week === null || (isDateString(raw.week) && /^\d{4}-\d{2}-\d{2}$/.test(raw.week)))
-    && (raw.act === null || (isNonNegativeInteger(raw.act) && raw.act >= 1 && raw.act <= 3))
+    && (raw.act === null || (isNonNegativeInteger(raw.act) && raw.act >= 1))
     && isNonNegativeInteger(raw.coins) && isNonNegativeInteger(raw.points)
     && (raw.cosmetic === null || typeof raw.cosmetic === 'string') && typeof raw.claimed === 'boolean';
 }

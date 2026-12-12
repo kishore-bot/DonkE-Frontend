@@ -93,3 +93,10 @@
   border-radius: 14px;
   background: #292035;
 }
+
+/* The season story map groups the scorecard rows by act. */
+.story-map > p { margin: 0; color: #eadfca; }
+.story-map > label { display: flex; align-items: center; gap: .4rem; min-block-size: 44px; color: #fff6e9; }
+.story-map summary { min-block-size: 44px; align-content: center; cursor: pointer; font: 400 1.2rem/1.18 var(--font-display); color: var(--trials-brass); }
+.story-map summary small { display: block; color: #d8c9da; font: var(--type-footnote); }
+.story-map h4, .story-map li > div { overflow-wrap: anywhere; }
