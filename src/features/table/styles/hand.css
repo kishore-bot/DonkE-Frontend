@@ -14,7 +14,8 @@
 /* The slot stays while its card is in the finger. */
 .swipe-card[data-held] .face { opacity: .16; transition: none; }
 
-.drag-ghost {
+/* .face sets position: relative later in the cascade, so the ghost names both classes to stay fixed. */
+.face.drag-ghost {
   position: fixed;
   z-index: 80;
   margin: 0;

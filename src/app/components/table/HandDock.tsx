@@ -76,8 +76,8 @@ export function HandDock({ view, game, portrait, name, playing, practice, onView
         </ScrollRegion>
         <p className="hand-hint">Drag a card onto the table to play it</p>
         <div className="arena-dock-actions">
-          {game.pending && <ExpressivePressable className="arena-play" feedback="confirm" sound="play-card"
-            pending={game.busy} disabled={playing} onPress={() => play()}>Retry move</ExpressivePressable>}
+          {game.pending && !game.busy && <ExpressivePressable className="arena-play" feedback="confirm" sound="play-card"
+            disabled={playing} onPress={() => play()}>Retry move</ExpressivePressable>}
           <ExpressivePressable className="arena-control arena-icon-action" feedback="tap" disabled={locked || !legalCards.size}
             onPress={game.askHint}>{practice && <CloverIcon name="hint" />}Hint</ExpressivePressable>
           {game.pending && !game.busy && <ExpressivePressable className="arena-control" onPress={game.resync}>Refresh table</ExpressivePressable>}

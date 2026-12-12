@@ -538,6 +538,8 @@
 /* Emotes and chat open beside the rail without taking the table away: the clock and the cards stay in view. */
 .arena-popover {
   position: absolute;
+  /* The browser's dialog style pins left: 0; without releasing it the popover opens rightwards, off the table, and scrolls the field. */
+  left: auto;
   right: calc(100% + 8px);
   top: 50%;
   z-index: 8;

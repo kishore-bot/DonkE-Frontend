@@ -54,9 +54,9 @@ export function MvpResult({ view, seats, hand, tally, points, finals, rematchLab
     return () => window.clearTimeout(timer);
   }, [phase]);
   useEffect(() => {
-    if (phase === 'mvp') playSound(board.some(item => item.own && item.state === 'escaped') ? 'win' : 'confirm');
-    else if (phase === 'order') playSound('escape');
-    else if (phase === 'donkey') playSound(ownDonkey ? 'lose' : 'strike');
+    if (phase === 'mvp') playSound('fanfare');
+    else if (phase === 'order') playSound('crown');
+    else if (phase === 'donkey') playSound(ownDonkey ? 'donkey' : 'strike');
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [tauntIndex, setTauntIndex] = useState(0);

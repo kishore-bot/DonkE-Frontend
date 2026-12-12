@@ -54,7 +54,7 @@ function StoreItem({ item, coins, busy, storyEmotes, seasonKnown, onBuy, onEquip
         ? <button type="button" onClick={onCampaign}>Story loadout</button>
         : item.owned
           ? <button type="button" disabled={busy || (item.slot === 'emote' && !seasonKnown)} onClick={onEquip}>Equip</button>
-          : item.available && <button type="button" className="store-price" aria-label={'Buy ' + item.label}
+          : item.available && <button type="button" className="store-price" data-touch-sound="coin" aria-label={'Buy ' + item.label}
             disabled={busy || shortfall !== 0} onClick={onBuy}><CloverIcon name="coin" />{coinsText(item.price)}</button>)}
     </div>
     {preview > 0 && <div className="store-preview" aria-label="Table reaction preview">

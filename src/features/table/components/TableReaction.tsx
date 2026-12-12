@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { playSound } from '../../../shared/audio/sfx';
 import { cosmeticEmoteLabel, eventReward } from '../../../domain/eventEmotes';
 import { collectionEmote } from '../../../domain/characterCollections';
 import { EventShowcase } from '../../season/components/EventShowcase';
@@ -7,6 +9,7 @@ import './collection-reaction.css';
 export function TableReaction({ sku, character, performer, player, label }: {
   sku: string; character?: string | null; performer?: string | null; player: string; label?: string;
 }) {
+  useEffect(() => { playSound('pop'); }, []);
   const performance = collectionEmote(sku);
   if (performance) return <div className="collection-reaction" role="status"
     data-collection-hero={performance.hero} data-accent={performance.accent}>

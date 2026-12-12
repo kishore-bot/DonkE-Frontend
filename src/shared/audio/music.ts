@@ -1,6 +1,8 @@
 import { asset } from '../helpers/asset';
 import { getMixer, liveMixer, onAudioUnlocked, type Mixer } from './engine';
 import { musicTracks } from './musicTracks';
+import { loadSample, startLoop, type Loop } from './samples';
+import { lightNetwork } from '../helpers/network';
 
 /**
  * Original background music, composed in code: a heroic D-minor loop
@@ -30,6 +32,11 @@ let step = 0;
 let sceneGain: GainNode | undefined;
 let recording: { scene: MusicScene; element: HTMLAudioElement; node: MediaElementAudioSourceNode } | undefined;
 let audition: symbol | undefined;
+// The pack's menu theme (home) and battle ambience (table): seamless buffer loops that cross-fade with the synth score.
+let menuLoop: Loop | undefined;
+let menuPending = false;
+let ambience: Loop | undefined;
+const MENU_FADE = 1.6;
 
 function note(mix: Mixer, out: AudioNode, { type, at, length, level, hz, attack = 0.01, release = length, filter }: {
   type: OscillatorType; at: number; length: number; level: number; hz: number; attack?: number; release?: number; filter?: number;
@@ -145,6 +152,38 @@ function stopRecording() {
   recording = undefined;
 }
 
+function stopLoops() {
+  menuLoop?.stop(MENU_FADE);
+  menuLoop = undefined;
+  menuPending = false;
+  ambience?.stop(MENU_FADE);
+  ambience = undefined;
+}
+
+/** The pack's menu theme on the music bus; the synth score covers a browser that cannot play it. */
+function startMenuLoop() {
+  if (menuLoop || menuPending) return;
+  menuPending = true;
+  void loadSample('music-menu-loop').then(buffer => {
+    if (!menuPending) return;
+    menuPending = false;
+    const mix = liveMixer();
+    if (scene !== 'home' || audition || !mix || menuLoop) return;
+    if (buffer) menuLoop = startLoop(mix, 'music-menu-loop', mix.music, 1, MENU_FADE);
+    if (!menuLoop) startSynth(mix);
+  });
+}
+
+/** Quiet battle ambience under the table's score, on the effects bus. */
+function startAmbience() {
+  if (ambience) return;
+  void loadSample('ambience-battle').then(() => {
+    const mix = liveMixer();
+    if (scene !== 'table' || audition || !mix || ambience) return;
+    ambience = startLoop(mix, 'ambience-battle', mix.effects, 0.16, MENU_FADE);
+  });
+}
+
 function start() {
   const mix = getMixer();
   if (!mix || scene === 'off' || audition || document.hidden) return;
@@ -161,6 +200,12 @@ function start() {
     void element.play().catch(() => {});
     return;
   }
+  if (scene === 'table') startAmbience();
+  if (scene === 'home' && !lightNetwork()) { startMenuLoop(); return; }
+  startSynth(mix);
+}
+
+function startSynth(mix: Mixer) {
   if (timer !== undefined) return;
   sceneGain = mix.context.createGain();
   sceneGain.gain.setValueAtTime(0.0001, mix.context.currentTime);
@@ -179,6 +224,7 @@ export function setMusicScene(next: MusicScene) {
   scene = next;
   stopSynth(mix);
   stopRecording();
+  stopLoops();
   if (next !== 'off') onAudioUnlocked(start);
 }
 
@@ -188,6 +234,7 @@ export function pauseAmbientForAudition() {
   audition = ticket;
   stopSynth(getMixer());
   stopRecording();
+  stopLoops();
   return () => {
     if (audition !== ticket) return;
     audition = undefined;
