@@ -143,8 +143,8 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
             turnClock: view.turn === index ? turnClock : undefined,
           }])} />
           <div className="arena-field">
-          <div className="arena-trick-zone">
-            <TableBackdrop suit={(current?.cards ?? view.table)[0]?.card.suit} />
+          <div className="arena-trick-zone screen-bg-parent">
+            <TableBackdrop />
             <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={seat} />
             {caption && <p className="match-caption" role="status">{matchEventLabel(caption, names, seat)}</p>}
             {reaction && <TableReaction key={reaction.id}

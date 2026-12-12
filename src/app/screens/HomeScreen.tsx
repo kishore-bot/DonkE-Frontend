@@ -1,4 +1,6 @@
 import { lazy, Suspense } from 'react';
+
+const ScreenBackdrop = lazy(() => import('../../shared/ui/ScreenBackdrop').then(module => ({ default: module.ScreenBackdrop })));
 import { DailyLoginStatus } from '../../features/progress/components/DailyLogin';
 import type { Session } from '../../features/auth/types';
 import { CloverIcon, type CloverMark } from '../../shared/ui/CloverIcon';
@@ -42,7 +44,8 @@ export function HomeScreen({ notice, seats, session, onSetup, onReplay, onCampai
   const [bannerRef, bannerSeen] = useSeen<HTMLElement>();
   const bannerArt = bannerSeen || (settled && !lightNetwork());
   return <ScrollRegion>
-    <main className="realm-home">
+    <main className="realm-home screen-bg-parent">
+      <Suspense fallback={null}><ScreenBackdrop name="bg-home" /></Suspense>
       <section className="realm-hero" aria-labelledby="realm-title">
         <div ref={target} className="hero-blade-fire" aria-hidden="true">
           {visible && settled && !lightNetwork() && richGraphics() && <SceneBoundary fallback={null}><Suspense fallback={null}><SwordBackdrop /></Suspense></SceneBoundary>}

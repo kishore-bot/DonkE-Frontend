@@ -1,0 +1,25 @@
+/* Full-bleed background loops. The parent gets .screen-bg-parent, so the loop stays behind its content. */
+.screen-bg-parent {
+  position: relative;
+  isolation: isolate;
+}
+
+.screen-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.screen-bg .fx-loop {
+  object-fit: cover;
+}
+
+.screen-bg-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, #0b0816d9 0%, #0b081699 45%, #0b0816e6 100%);
+}

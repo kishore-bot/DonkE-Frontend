@@ -27,7 +27,7 @@ export function OnlineResult({ id, token, theme, view, seats, playerSeat, player
   // A Donkey reveal, or the crown for a finals win. Each plays once for this result.
   const settled = result?.status === 'settled' ? result : undefined;
   const clip: OverlayName | undefined = settled?.placement === 'donkey' ? 'donkey-reveal'
-    : settled?.admission?.finals && settled.placement === 'escaped' && settled.place === 1 ? 'finals-crown' : undefined;
+    : settled?.admission?.finals && settled.placement === 'escaped' && settled.place === 1 ? 'finals-crown-v2' : undefined;
   const [played, setPlayed] = useState<OverlayName>();
   // Strikes and plays per seat, from the archived events once the match is settled. Best effort.
   const [tally, setTally] = useState<Tally>();

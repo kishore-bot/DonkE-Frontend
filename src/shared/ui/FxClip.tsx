@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { asset } from '../helpers/asset';
-import { FADE_MS, POSTER_HOLD_MS, fxPlayback, holdMs, shouldPreloadOverlays, type FxMode, type FxName, type OverlayName } from '../helpers/fxMode';
+import { FADE_MS, POSTER_HOLD_MS, fxPlayback, holdMs, shouldPreloadOverlays, type BgName, type FxMode, type FxName, type OverlayName } from '../helpers/fxMode';
 import { mediaWatchdog, watchdogHandlers } from '../helpers/mediaWatchdog';
 import type { Connection } from '../helpers/network';
 import './fx-clip.css';
@@ -26,7 +26,7 @@ const preloaded = new Set<string>();
  * `<link rel=preload as=video>` is not supported by browsers, so this is a
  * plain low-priority fetch; the service worker stores the answer.)
  */
-export function preloadOverlays(names: readonly OverlayName[] = ['vettu-burst', 'escape-glow']) {
+export function preloadOverlays(names: readonly OverlayName[] = ['vettu-burst-v2', 'escape-glow-v2']) {
   if (typeof document === 'undefined') return;
   const env = readEnvironment();
   if (!shouldPreloadOverlays(env.connection, env.reducedMotion)) return;
@@ -45,7 +45,7 @@ export function preloadOverlays(names: readonly OverlayName[] = ['vettu-burst', 
  * play. Callers key this by `name`, so a new clip starts from scratch.
  */
 export function FxClip({ name, mode, onDone, className = '' }: {
-  name: FxName; mode: FxMode; onDone?: () => void; className?: string;
+  name: FxName | BgName; mode: FxMode; onDone?: () => void; className?: string;
 }) {
   const [env] = useState(readEnvironment);
   const [failed, setFailed] = useState(false);

@@ -2,35 +2,29 @@ import { isLightConnection, type Connection } from './network';
 
 /** The pre-rendered clips in public/videos/fx. Each has a .webm and a .webp poster. */
 export const FX_NAMES = [
-  'vettu-burst', 'escape-glow', 'donkey-reveal', 'finals-crown', 'grimoire-idle',
-  'backdrop-spade', 'backdrop-heart', 'backdrop-diamond', 'backdrop-club',
+  'vettu-burst-v2', 'escape-glow-v2', 'donkey-reveal', 'finals-crown-v2', 'grimoire-idle',
 ] as const;
 export type FxName = (typeof FX_NAMES)[number];
 
 /** Transparent clips played once above the table. The others are opaque loops. */
-export const OVERLAY_NAMES = ['vettu-burst', 'escape-glow', 'donkey-reveal', 'finals-crown'] as const;
+export const OVERLAY_NAMES = ['vettu-burst-v2', 'escape-glow-v2', 'donkey-reveal', 'finals-crown-v2'] as const;
 export type OverlayName = (typeof OVERLAY_NAMES)[number];
+
+/** Opaque background loops in public/videos/bg. Each is shown by its own screen, never at startup. */
+export const BG_NAMES = ['bg-table', 'bg-home', 'bg-story', 'bg-lobby'] as const;
+export type BgName = (typeof BG_NAMES)[number];
+
 export type FxMode = 'overlay' | 'loop';
 export type FxPlayback = 'video' | 'poster';
 
 /** These clips end on a held frame, so they stay for this long before fading. */
-const HELD: ReadonlySet<string> = new Set(['donkey-reveal', 'finals-crown']);
+const HELD: ReadonlySet<string> = new Set(['donkey-reveal', 'finals-crown-v2']);
 export const HOLD_MS = 600;
 export const FADE_MS = 200;
 /** How long a poster stands in for an overlay before it fades. */
 export const POSTER_HOLD_MS = 900;
 
-export const holdMs = (name: FxName) => (HELD.has(name) ? HOLD_MS : 0);
-
-/** The backdrop clip for a led suit. Unknown or missing suits use spades. */
-export function backdropFor(suit?: string): FxName {
-  switch (suit) {
-    case 'Hearts': return 'backdrop-heart';
-    case 'Diamonds': return 'backdrop-diamond';
-    case 'Clubs': return 'backdrop-club';
-    default: return 'backdrop-spade';
-  }
-}
+export const holdMs = (name: FxName | BgName) => (HELD.has(name) ? HOLD_MS : 0);
 
 /** Safari (and every iOS browser, which uses WebKit) cannot decode WebM alpha. */
 export function isWebKitSafari(ua: string, touchPoints = 0): boolean {
@@ -71,6 +65,3 @@ export function fxPlayback(facts: FxFacts): FxPlayback {
 export function shouldPreloadOverlays(connection: Connection | undefined, reducedMotion: boolean): boolean {
   return !reducedMotion && !isLightConnection(connection);
 }
-
-/** The backdrop only plays on tablets and desktops; phones get the poster. */
-export const BACKDROP_MIN_WIDTH = 768;

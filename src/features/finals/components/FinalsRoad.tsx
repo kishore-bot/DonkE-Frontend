@@ -36,7 +36,7 @@ export function FinalsRoad({ seasonId, session, onOpenLobby }: {
   if (session && !finals && !failed) return null;
 
   return <section className="season-panel finals-road" aria-labelledby="finals-road-title">
-    {crown && <FxClip name="finals-crown" mode="overlay" onDone={() => {
+    {crown && <FxClip name="finals-crown-v2" mode="overlay" onDone={() => {
       sessionStorage.setItem(crownKey, '1');
       setCrowned(true);
     }} />}

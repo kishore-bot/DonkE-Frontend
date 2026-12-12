@@ -1,3 +1,4 @@
+import { ScreenBackdrop } from '../../shared/ui/ScreenBackdrop';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Session } from '../../features/auth/types';
 import { FinalsRoad } from '../../features/finals/components/FinalsRoad';
@@ -46,7 +47,8 @@ export function CampaignScreen({ session, opening, chapter, showSeason, onDuel, 
     </main></ScrollRegion>;
   }
   return <ScrollRegion>
-    <main className="realm-campaign">
+    <main className="realm-campaign screen-bg-parent">
+      <ScreenBackdrop name="bg-story" />
       <CloverHeading title="Black Clover Story" icon="book" character="asta" />
       {session && <ResumeStory key={'resume:' + session.player.id} token={session.access_token}
         onResume={() => onStory({ resumeToken: session.access_token })} />}
