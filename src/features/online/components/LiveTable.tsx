@@ -3,6 +3,7 @@ import { playSound } from '../../../shared/audio/sfx';
 import { cue } from '../../../shared/feedback/cues';
 import { useTableCues } from '../../table/hooks/useTableCues';
 import { useSuitVoids } from '../../table/hooks/useSuitVoids';
+import { heroMvp, heroPortrait, isHero } from '../../season/heroes';
 import { matchCharacter } from '../../table/components/MatchCharacterAvatar';
 import { TableReaction } from '../../table/components/TableReaction';
 import { donkeyEmoteArt } from '../../../domain/emotes';
@@ -68,6 +69,9 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
   const seenEmote = useRef<string>(undefined);
   const sentAt = useRef(0);
   useEffect(() => { if (connected && !joinedAt.current) joinedAt.current = Date.now(); }, [connected]);
+  // Warm the heroes' victory poses so the MVP screen paints them the moment the match ends.
+  const seatHeroes = (state?.seats ?? []).map(item => item.character_id).filter(isHero).join(",");
+  useEffect(() => { for (const hero of seatHeroes ? seatHeroes.split(",") : []) if (isHero(hero)) { const image = new Image(); image.src = heroMvp(hero); } }, [seatHeroes]);
   useEffect(() => {
     if (!latestEmote || seenEmote.current === latestEmote.id) return;
     seenEmote.current = latestEmote.id;
@@ -109,7 +113,11 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
   useEffect(() => {
     if (ownTurn && !preparing && !finished && remaining !== undefined && remaining > 0 && remaining <= 5) playSound('tick');
   }, [ownTurn, preparing, finished, remaining]);
-  return <main className="arena-match" data-preparing={preparing} data-finished={resultVisible}>
+  // The table art has a Black Clover character baked in; a free hero is drawn over it.
+  const ownCharacter = state?.seats[seat]?.character_id ?? chosenCharacter;
+  const heroArt = isHero(ownCharacter) ? heroPortrait(ownCharacter) : undefined;
+  return <main className="arena-match" data-preparing={preparing} data-finished={resultVisible} data-hero={heroArt && !preparing && !resultVisible || undefined}>
+    {heroArt && !preparing && !resultVisible && <img className="arena-hero-art" src={heroArt} alt="" aria-hidden="true" decoding="async" />}
     {view && !preparing && <TurnBanner turn={finished ? null : turn} settled={connected && !showing} own={ownTurn}
       label={ownTurn ? 'Your turn' : (turnName ?? 'Next player') + '’s turn'} />}
     <header className="arena-hud">
@@ -136,7 +144,8 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
     </section>}
     {connected && error && !finished && <p className="error" role="alert">{error}</p>}
     {state && view && <>
-      {preparing ? <CloverHeading title="Hand preparation" character={portrait === 'storm' ? 'yuno' : 'asta'} description="Choose how to arrange your cards" icon="cards" />
+      {preparing ? <CloverHeading title="Hand preparation" character={portrait === 'storm' ? 'yuno' : 'asta'} description="Choose how to arrange your cards" icon="cards"
+        characterArt={heroArt} />
         : <ScrollRegion>
         {resultVisible ? <div className="clover-page match-results">
           <OnlineResult id={id} token={token} playerId={playerId} onRematchStart={onRematchStart} theme={theme} view={view} seats={state.seats} playerSeat={seat} playerPortrait={portrait} onExit={leave} />

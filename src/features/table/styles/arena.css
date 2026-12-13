@@ -104,6 +104,12 @@
   filter: drop-shadow(0 3px 7px #060a11a0);
   mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
 }
+/* A hero's square face sits in the turn ring as a circle. */
+.arena-seat-art > img.arena-seat-face {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: auto; height: 86%; aspect-ratio: 1; border-radius: 50%;
+  object-fit: cover; object-position: center 24%; mask-image: none;
+}
 .match-character-avatar {
   display: grid;
   flex: none;
