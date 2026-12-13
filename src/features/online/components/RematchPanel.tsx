@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../../shared/api/http';
+import { cue } from '../../../shared/feedback/cues';
 import { CloverAvatar } from '../../../shared/ui/CloverAvatar';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { MatchCharacterAvatar } from '../../table/components/MatchCharacterAvatar';
@@ -25,6 +26,7 @@ export function RematchPanel({ initial, token, playerId, onStart, onClose }: {
     setRoom(current => (next.revision ?? 0) < (current.revision ?? 0) ? current : next);
     if (next.status === 'playing' && next.game_id && !started.current) {
       started.current = true;
+      cue('rematch');
       onStart(next.game_id);
     }
   }

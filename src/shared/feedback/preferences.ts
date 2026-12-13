@@ -8,6 +8,8 @@ export type Feel = {
   /** The announcer's call-outs at the table. */
   voice: boolean;
   haptics: boolean;
+  /** The language of the character voice lines. */
+  voiceLang: 'en' | 'ja';
   /** Master volume, 0 to 1. */
   volume: number;
   /** How fast other players' moves are shown. */
@@ -15,7 +17,7 @@ export type Feel = {
 };
 
 const KEY = 'donke.feel';
-export const defaultFeel: Feel = { effects: true, music: true, voice: true, haptics: true, volume: 0.8, speed: 1 };
+export const defaultFeel: Feel = { effects: true, music: true, voice: true, haptics: true, voiceLang: 'en', volume: 0.8, speed: 1 };
 const speeds = new Set([1, 1.5, 2]);
 
 let raw: string | null | undefined;
@@ -30,7 +32,8 @@ function parse(text: string | null): Feel {
       typeof value[key] === 'boolean' ? value[key] as boolean : defaultFeel[key];
     const volume = typeof value.volume === 'number' && value.volume >= 0 && value.volume <= 1 ? value.volume : defaultFeel.volume;
     const speed = speeds.has(value.speed as number) ? value.speed as Feel['speed'] : defaultFeel.speed;
-    return { effects: flag('effects'), music: flag('music'), voice: flag('voice'), haptics: flag('haptics'), volume, speed };
+    const voiceLang = value.voiceLang === 'ja' ? 'ja' : 'en';
+    return { effects: flag('effects'), music: flag('music'), voice: flag('voice'), haptics: flag('haptics'), voiceLang, volume, speed };
   } catch {
     return defaultFeel;
   }

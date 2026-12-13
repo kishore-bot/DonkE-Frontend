@@ -32,6 +32,14 @@ export function FeelSettings() {
           }} />
       </label>;
     })}
+    <fieldset className="feel-speed">
+      <legend>Voice language</legend>
+      <div role="group" aria-label="Voice language">
+        {(['en', 'ja'] as const).map(voiceLang => <button key={voiceLang} type="button" className="clover-button" aria-pressed={feel.voiceLang === voiceLang}
+          onClick={() => save({ voiceLang })}>{voiceLang === 'en' ? 'English' : 'Japanese'}</button>)}
+      </div>
+      <small>The language of the character voice lines.</small>
+    </fieldset>
     <label className="feel-setting feel-volume" data-touch-sound="off">
       <span><strong>Volume</strong><small>{Math.round(feel.volume * 100)}%</small></span>
       <input type="range" min={0} max={100} step={5} value={Math.round(feel.volume * 100)}
