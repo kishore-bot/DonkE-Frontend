@@ -1,4 +1,5 @@
 import { collectionEmote, type CharacterOutfit } from './characterCollections';
+import { donkeyEmoteLabel } from './emotes';
 
 export const eventRewards = [
   { kind: 'tiers', prefix: 'tier', key: '25', style: 'mantle', title: 'Crest mantle', requirement: 'Reach event tier 25' },
@@ -26,6 +27,6 @@ export function eventReward(sku?: string | null) {
 }
 
 export function cosmeticEmoteLabel(sku: string) {
-  return collectionEmote(sku)?.label ?? eventReward(sku)?.title
+  return collectionEmote(sku)?.label ?? donkeyEmoteLabel(sku) ?? eventReward(sku)?.title
     ?? ({ 'grimoire_fan:emote': 'Grimoire Fan', 'duelist_salute:emote': 'Duelist Salute' } as Record<string,string>)[sku];
 }

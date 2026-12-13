@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
+import { donkeyEmoteArt } from '../../../domain/emotes';
+import { asset } from '../../../shared/helpers/asset';
 import { canPerform, cosmeticEmoteLabel } from '../../../domain/eventEmotes';
 import { usePlayerCatalog } from '../../progress/components/PlayerEquipment';
 import { MAX_CHAT } from '../helpers/chatLimit';
@@ -89,8 +91,10 @@ export function TableSocial({ feed, seats, character, connected, turnSeconds, er
           </form>
         </> : <>{!!owned?.length && <section aria-label="Collected emotes"><h3>Collected emotes</h3>
           <div className="arena-emotes">{owned.map(item =>
-            <ExpressivePressable key={item.sku} className="arena-control" disabled={!connected || sending} feedback="tap"
-              onPress={() => void send({ action: 'emote', emote: item.sku })}>{cosmeticEmoteLabel(item.sku) ?? item.label}</ExpressivePressable>)}</div>
+            <ExpressivePressable key={item.sku} className="arena-control" label={cosmeticEmoteLabel(item.sku) ?? item.label} disabled={!connected || sending} feedback="tap"
+              onPress={() => void send({ action: 'emote', emote: item.sku })}>{donkeyEmoteArt(item.sku)
+              ? <><img className="emote-art" src={asset(donkeyEmoteArt(item.sku)!)} alt="" /><small>{cosmeticEmoteLabel(item.sku) ?? item.label}</small></>
+              : cosmeticEmoteLabel(item.sku) ?? item.label}</ExpressivePressable>)}</div>
           </section>}
           {catalog.error && <button onClick={catalog.refresh}>Retry collected emotes</button>}
           <div className="arena-emotes emote-grid">{Object.entries(tableEmotes).map(([emote, label]) =>

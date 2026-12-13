@@ -158,8 +158,18 @@ export function useLobby(session: Session | undefined, active: boolean) {
     setQueue(undefined);
   }
 
+  /** Moves straight into another game, such as the one a rematch room starts. */
+  function startGame(next: string) {
+    if (!session) return;
+    rememberLiveMatch(session.player.id);
+    setExitedGame(game);
+    setRoom(undefined);
+    setQueue(undefined);
+    setGame(next);
+  }
+
   return {
-    queue, setQueue: rememberQueue, room, setRoom: rememberRoom, game, exitGame, inviteCode, setInviteCode, share, setShare,
+    queue, setQueue: rememberQueue, room, setRoom: rememberRoom, game, exitGame, startGame, inviteCode, setInviteCode, share, setShare,
     chatOpen, setChatOpen, friendId, setFriendId, inviteStatus, setInviteStatus, error, notice, busy, act, clockOffset, setupCheck,
   };
 }

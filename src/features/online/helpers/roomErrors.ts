@@ -16,3 +16,21 @@ export function explainRoomError(failure: unknown, finals = false) {
     : messages[failure.code ?? ''] ?? (finals && failure.status === 422 ? seatsMessage : undefined);
   return message ? new ApiError(message, failure.status, failure.code) : failure;
 }
+
+const rematchMessages: Record<string, string> = {
+  rematch_started: 'That rematch has already started. Go back to the lobby to find a new match.',
+  game_not_finished: 'That match is not over yet.',
+  game_not_found: 'You were not at that match, so there is no rematch for you.',
+};
+const finalsRematch = 'This table cannot be rematched here. Season finals tables follow the finals rules, so open a new finals table from the lobby.';
+
+/** Puts a refused rematch in plain words: not at that game (404), finals rules (403 or 409), or already started. */
+export function explainRematchError(failure: unknown) {
+  if (!(failure instanceof ApiError)) return failure;
+  const known = rematchMessages[failure.code ?? ''];
+  // A 409 that names its own plain reason (such as being in another room) keeps the server's words.
+  const message = known ?? (failure.status === 404 ? rematchMessages.game_not_found
+    : failure.status === 403 || (failure.status === 409 && !failure.code?.match(/^(player_busy|room_full|game_in_progress|room_locked)$/)) ? finalsRematch
+    : undefined);
+  return message ? new ApiError(message, failure.status, failure.code) : failure;
+}
