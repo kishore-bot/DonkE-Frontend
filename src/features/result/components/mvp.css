@@ -108,3 +108,11 @@
   .mvp-slam li { width: 40px; }
 }
 .mvp-stage { background-color: #0d0816; background-image: radial-gradient(ellipse at 50% 38%, #3b2a58, #0d0816 74%); }
+
+/* Original Donkey mascot art beside the mocking banner. Plain image, no motion of its own, so it is safe with reduced motion. */
+.mvp-donkey-art { display: block; width: auto; height: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 12px #000a); }
+.mvp-donkey > .mvp-donkey-art { grid-row: 2; align-self: center; max-height: min(34dvh, 260px); aspect-ratio: 512 / 704; z-index: 0; }
+.mvp-banner-static { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.mvp-banner-static > .mvp-donkey-art { grid-row: 1 / span 2; width: 64px; max-height: none; }
+.mvp-banner-static > :not(.mvp-donkey-art) { grid-column: 2; }
+@media (max-height: 460px) { .mvp-donkey > .mvp-donkey-art { max-height: 30dvh; } }

@@ -100,3 +100,12 @@
 .story-map summary { min-block-size: 44px; align-content: center; cursor: pointer; font: 400 1.2rem/1.18 var(--font-display); color: var(--trials-brass); }
 .story-map summary small { display: block; color: #d8c9da; font: var(--type-footnote); }
 .story-map h4, .story-map li > div { overflow-wrap: anywhere; }
+
+/* Act headers sit on key art; a gradient scrim keeps the title and counts readable. */
+.story-map summary { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: end; min-block-size: clamp(88px, 22vw, 120px); padding: 8px 12px; border-radius: 12px; background: #1d1626; }
+.story-map summary::-webkit-details-marker { display: none; }
+.story-map summary::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #120c1af2 6%, #120c1a99 48%, #120c1a2e); }
+.story-act-art { position: absolute; inset: 0; z-index: -2; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.story-map summary > span { text-shadow: 0 1px 6px #000c; }
+.story-map summary small { text-shadow: 0 1px 4px #000c; }
+.story-map details[open] > summary { margin-block-end: 8px; }

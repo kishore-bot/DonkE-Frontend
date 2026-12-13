@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { storyRouteLabels } from '../../../domain/story';
+import { asset } from '../../../shared/helpers/asset';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { FxClip } from '../../../shared/ui/FxClip';
 import type { Manifest } from '../../season/types';
@@ -11,6 +12,8 @@ import type { Chapter, StoryEntry } from '../types';
 import { DialogueScene } from './DialogueScene';
 import './campaign.css';
 import './trials.css';
+
+const ACT_ART: Record<number, string> = { 1: 'tower', 2: 'arena', 3: 'ruins' };
 
 /** The season's one story: three acts, unlocked and cleared on the server. */
 export function BlackCloverMap({ manifest, token, opening, aside, onStory }: {
@@ -78,7 +81,11 @@ export function BlackCloverMap({ manifest, token, opening, aside, onStory }: {
         const next = event.currentTarget.open;
         if (next !== open) setToggled(previous => ({ ...previous, [act]: next }));
       }}>
-        <summary>Act {act}
+        <summary>
+          {ACT_ART[act] && <img className="story-act-art" src={asset(`art/story-act-${ACT_ART[act]}-v1.webp`)}
+            srcSet={`${asset(`art/story-act-${ACT_ART[act]}-v1-sm.webp`)} 640w, ${asset(`art/story-act-${ACT_ART[act]}-v1.webp`)} 1280w`}
+            sizes="(max-width: 640px) 50vw, 640px" width={1280} height={720} alt="" loading="lazy" decoding="async" draggable={false} />}
+          <span>Act {act}</span>
           <small>{rows.filter(item => item.status === 'cleared').length} of {rows.length} cleared{scheduled && ' · ' + opensLabel(scheduled.opens_at)}</small>
         </summary>
         <ol>{rows.map(chapter => {
