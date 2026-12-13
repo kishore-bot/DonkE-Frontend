@@ -90,7 +90,7 @@ export function Online({ theme, active, session, setSession, onMatchActive, onSh
 
   const access = session.access_token;
   if (game) return <LiveTable key={game} id={game} token={access} playerId={session.player.id} theme={theme} characterId={setup?.character_id}
-    onExit={exitGame} onShowRules={onShowRules} />;
+    onExit={exitGame} onRematchStart={lobby.startGame} onShowRules={onShowRules} />;
   if (!setup) return <main className="clover-page online-entry">
     <CloverHeading title="Play online" icon="blades" character="yami" />
     {loadError ? <><p role="alert">{loadError}</p><button className="clover-button" onClick={() => {

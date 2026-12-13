@@ -1,5 +1,5 @@
 import { request } from '../../../shared/api/http';
-import { explainRoomError } from '../helpers/roomErrors';
+import { explainRematchError, explainRoomError } from '../helpers/roomErrors';
 import type { FinalsSeats, Room } from '../types';
 
 const explained = (finals = false) => (failure: unknown): never => { throw explainRoomError(failure, finals); };
@@ -19,3 +19,8 @@ export const inviteFriend = (token: string, roomId: string, friendId: string) =>
   request<void>('/rooms/' + encodeURIComponent(roomId) + '/invites/' + encodeURIComponent(friendId), token, {});
 export const kick = (token: string, roomId: string, playerId: string) =>
   request<Room>('/rooms/' + encodeURIComponent(roomId) + '/members/' + encodeURIComponent(playerId), token, undefined, 'DELETE');
+
+/** Opens (or joins) the rematch room of a finished match. Idempotent per player; there is no body. */
+export const rematch = (token: string, gameId: string) =>
+  request<Room>('/games/' + encodeURIComponent(gameId) + '/rematch', token, undefined, 'POST')
+    .catch((failure: unknown): never => { throw explainRematchError(failure); });

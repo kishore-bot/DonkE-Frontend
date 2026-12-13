@@ -22,3 +22,9 @@
   background-size: cover, auto;
   background-position: center;
 }
+/* Store crest backs: one rule per SKU (cardback-crest-<suit>), stripes stay under the art if it fails. Unknown SKUs keep the default above. */
+.player-card-back[data-sku=cardback-crest-spade] { background-image: url(/art/cardbacks/spade-sm.webp), repeating-linear-gradient(45deg,#58457c 0 3px,#293048 3px 6px); }
+.player-card-back[data-sku=cardback-crest-heart] { background-image: url(/art/cardbacks/heart-sm.webp), repeating-linear-gradient(45deg,#58457c 0 3px,#293048 3px 6px); }
+.player-card-back[data-sku=cardback-crest-diamond] { background-image: url(/art/cardbacks/diamond-sm.webp), repeating-linear-gradient(45deg,#58457c 0 3px,#293048 3px 6px); }
+.player-card-back[data-sku=cardback-crest-club] { background-image: url(/art/cardbacks/club-sm.webp), repeating-linear-gradient(45deg,#58457c 0 3px,#293048 3px 6px); }
+.player-card-back[data-sku^=cardback-crest-] { background-size: cover, auto; background-position: center; }

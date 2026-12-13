@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { rematch } from '../api/rooms';
+import { RematchPanel } from './RematchPanel';
 import type { View } from '../../../domain/match';
 import type { OverlayName } from '../../../shared/helpers/fxMode';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
@@ -14,11 +16,13 @@ import { characterArt } from '../../table/components/MatchCharacterAvatar';
 import { portraitAsset, seatPortrait } from '../../table/components/ArenaSeats';
 import { resultTitle } from '../helpers/resultTitle';
 import { useMatchResult } from '../hooks/useMatchResult';
-import type { Seat } from '../types';
+import type { Room, Seat } from '../types';
 
-export function OnlineResult({ id, token, theme, view, seats, playerSeat, playerPortrait, onExit }: {
-  id: string; token: string; theme: ThemeId; view?: View; seats?: Seat[]; playerSeat?: number;
+export function OnlineResult({ id, token, playerId, theme, view, seats, playerSeat, playerPortrait, onExit, onRematchStart }: {
+  id: string; token: string; playerId?: string; theme: ThemeId; view?: View; seats?: Seat[]; playerSeat?: number;
   playerPortrait?: ArenaPlayerPortrait; onExit?: () => void;
+  /** Joins the game a rematch room starts. */
+  onRematchStart?: (gameId: string) => void;
 }) {
   const { result, error, waiting, retry } = useMatchResult(id, token);
 
@@ -31,6 +35,17 @@ export function OnlineResult({ id, token, theme, view, seats, playerSeat, player
   const [played, setPlayed] = useState<OverlayName>();
   // Strikes and plays per seat, from the archived events once the match is settled. Best effort.
   const [tally, setTally] = useState<Tally>();
+  const [rematchRoom, setRematchRoom] = useState<Room>();
+  const [rematchError, setRematchError] = useState('');
+  const [rematchBusy, setRematchBusy] = useState(false);
+  async function askRematch() {
+    if (rematchBusy) return;
+    setRematchBusy(true);
+    setRematchError('');
+    try { setRematchRoom(await rematch(token, id)); }
+    catch (failure) { setRematchError(failure instanceof Error ? failure.message : 'Could not open the rematch room.'); }
+    finally { setRematchBusy(false); }
+  }
   const seatCount = seats?.length ?? 0;
   useEffect(() => {
     if (!settled || !seatCount) return;
@@ -43,14 +58,17 @@ export function OnlineResult({ id, token, theme, view, seats, playerSeat, player
     {view ?<CloverHeading title={title} description={season || 'Live match results'} icon="crown" art="archive" character="yuno" />
       : <h2>{title}</h2>}
     {!view && season && <p>{season}</p>}
-    {view && seats && playerSeat !== undefined && <MvpResult view={view} hand={view.hand} tally={tally} finals={Boolean(settled?.admission?.finals)}
+    {rematchRoom && playerId && <RematchPanel initial={rematchRoom} token={token} playerId={playerId}
+      onStart={gameId => onRematchStart?.(gameId)} onClose={() => setRematchRoom(undefined)} />}
+    {!rematchRoom && view && seats && playerSeat !== undefined && <MvpResult view={view} hand={view.hand} tally={tally} finals={Boolean(settled?.admission?.finals)}
       points={settled?.rewards ? (settled.rewards.season_points || settled.rewards.coins) : undefined}
       seats={seats.map((seat, index) => ({
         name: seat.display_name, own: index === playerSeat, forfeited: seat.forfeited,
         art: (seat.character_id && characterArt(seat.character_id))
           || (seat.bot ? portraitAsset(seatPortrait((index - playerSeat + seats.length) % seats.length, playerPortrait)) : undefined),
       }))}
-      rematchLabel="Rematch" onRematch={() => onExit?.()} shareText={view.escape_order[0] === playerSeat ? 'I escaped first and took the MVP in DonkE.' : 'Can you beat me in DonkE?'} />}
+      rematchLabel={rematchBusy ? 'Opening…' : 'Rematch'} onRematch={() => void askRematch()} shareText={view.escape_order[0] === playerSeat ? 'I escaped first and took the MVP in DonkE.' : 'Can you beat me in DonkE?'} />}
+    {rematchError && <p className="error" role="alert">{rematchError}</p>}
     {result?.status === 'settled' ? <>
       {result.place !== null && <p>Escape place {result.place}</p>}
       {result.rewards && <ul className="player-list" aria-label="Settled rewards">

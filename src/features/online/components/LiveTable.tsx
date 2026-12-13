@@ -27,8 +27,10 @@ import { OnlineResult } from './OnlineResult';
 import { TableSocial, emoteLabel } from './TableSocial';
 import type { TableFeedEntry } from '../types';
 
-export function LiveTable({ id, token, playerId, theme, characterId: chosenCharacter, onExit, onShowRules }: {
+export function LiveTable({ id, token, playerId, theme, characterId: chosenCharacter, onExit, onShowRules, onRematchStart }: {
   id: string; token: string; playerId: string; theme: ThemeId; onExit: () => void; onShowRules: () => void;
+  /** Joins the game a rematch room starts. */
+  onRematchStart?: (gameId: string) => void;
   /** The character this player chose, used for their own seat while the table's seat data has none. */
   characterId?: string | null;
 }) {
@@ -131,7 +133,7 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
       {preparing ? <CloverHeading title="Hand preparation" character={portrait === 'storm' ? 'yuno' : 'asta'} description="Choose how to arrange your cards" icon="cards" />
         : <ScrollRegion>
         {resultVisible ? <div className="clover-page match-results">
-          <OnlineResult id={id} token={token} theme={theme} view={view} seats={state.seats} playerSeat={seat} playerPortrait={portrait} onExit={leave} />
+          <OnlineResult id={id} token={token} playerId={playerId} onRematchStart={onRematchStart} theme={theme} view={view} seats={state.seats} playerSeat={seat} playerPortrait={portrait} onExit={leave} />
         </div> : <div className="arena-battlefield">
           <ManaAtmosphere character={portrait === 'storm' ? 'yuno' : 'asta'} />
           <ArenaSeats seats={state.seats.flatMap((item, index) => index === seat ? [] : [{
@@ -147,7 +149,7 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
             <TableBackdrop />
             <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={seat} />
             {caption && <p className="match-caption" role="status">{matchEventLabel(caption, names, seat)}</p>}
-            {reaction && <TableReaction key={reaction.id}
+            {reaction && <TableReaction key={reaction.id} own={reaction.seat === seat}
               sku={reaction.value} character={sender?.character_id ?? (reaction.seat === seat ? chosenCharacter : undefined)} performer={performer} player={player}
               label={emoteLabel(reaction.value)} />}
           </div>

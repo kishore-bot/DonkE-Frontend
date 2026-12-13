@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { donkeyEmoteArt } from '../../../domain/emotes';
 import { asset } from '../../../shared/helpers/asset';
 import { useApiAction } from '../../../shared/hooks/useApiAction';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
@@ -22,6 +23,7 @@ function ItemArt({ item }: { item: Item }) {
   return <span className="store-item-art" data-slot={item.slot} aria-hidden="true">
     {item.slot === 'card_back' ? <span className="player-card-back" data-sku={item.sku} />
       : item.slot === 'card_skin' ? <CardFace card={{ rank: 'Ace', suit: 'Spades' }} skin={item.sku} />
+      : item.slot === 'emote' && donkeyEmoteArt(item.sku) ? <img className="store-emote-art" src={asset(donkeyEmoteArt(item.sku)!)} alt="" loading="lazy" decoding="async" />
       : item.slot === 'frame' ? <span className="store-frame-swatch" data-player-frame={item.sku}><CloverIcon name={icon} /></span>
       : <CloverIcon name={icon} />}
   </span>;
