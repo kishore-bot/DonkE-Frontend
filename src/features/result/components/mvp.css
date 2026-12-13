@@ -116,3 +116,7 @@
 .mvp-banner-static > .mvp-donkey-art { grid-row: 1 / span 2; width: 64px; max-height: none; }
 .mvp-banner-static > :not(.mvp-donkey-art) { grid-column: 2; }
 @media (max-height: 460px) { .mvp-donkey > .mvp-donkey-art { max-height: 30dvh; } }
+
+/* A hero's full victory pose, in place of the round portrait. */
+.mvp-pose { width: auto; max-width: min(78vw, 300px); height: min(46dvh, 400px); object-fit: contain; filter: drop-shadow(0 0 28px #ffc94a88); animation: mvp-pop .7s var(--md-spring-slow-spatial, ease-out) .1s both; }
+@media (max-height: 520px) { .mvp-pose { height: min(52dvh, 230px); } }

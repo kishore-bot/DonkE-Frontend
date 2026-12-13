@@ -7,6 +7,8 @@ export type Character = {
   title: string;
   stage_theme: 'crimson' | 'tempest';
   model_url: string;
+  /** A free original hero, drawn from 2D art only. */
+  free?: boolean;
 };
 
 export type Manifest = {

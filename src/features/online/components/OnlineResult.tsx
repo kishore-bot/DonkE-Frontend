@@ -12,6 +12,7 @@ import type { ArenaPlayerPortrait } from '../../table/components/ArenaSeats';
 import { MvpResult } from '../../result/components/MvpResult';
 import { addEvents, emptyTally, type Tally } from '../../result/helpers/standings';
 import { archivedEvents } from '../../replay/api/replay';
+import { heroFace, heroMvp, isHero } from '../../season/heroes';
 import { characterArt } from '../../table/components/MatchCharacterAvatar';
 import { portraitAsset, seatPortrait } from '../../table/components/ArenaSeats';
 import { resultTitle } from '../helpers/resultTitle';
@@ -64,7 +65,8 @@ export function OnlineResult({ id, token, playerId, theme, view, seats, playerSe
       points={settled?.rewards ? (settled.rewards.season_points || settled.rewards.coins) : undefined}
       seats={seats.map((seat, index) => ({
         name: seat.display_name, own: index === playerSeat, forfeited: seat.forfeited,
-        art: (seat.character_id && characterArt(seat.character_id))
+        pose: isHero(seat.character_id) ? heroMvp(seat.character_id) : undefined,
+        art: (isHero(seat.character_id) ? heroFace(seat.character_id) : seat.character_id && characterArt(seat.character_id))
           || (seat.bot ? portraitAsset(seatPortrait((index - playerSeat + seats.length) % seats.length, playerPortrait)) : undefined),
       }))}
       rematchLabel={rematchBusy ? 'Opening…' : 'Rematch'} onRematch={() => void askRematch()} shareText={view.escape_order[0] === playerSeat ? 'I escaped first and took the MVP in DonkE.' : 'Can you beat me in DonkE?'} />}

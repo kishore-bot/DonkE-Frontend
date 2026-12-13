@@ -169,3 +169,4 @@
 @media (prefers-reduced-motion: reduce) {
   .queue-sigil::before, .queue-sigil::after { animation: none; }
 }
+.online-character-card .hero-free { justify-self: start; padding: 0 6px; border-radius: 999px; background: #3f7a4a; color: #f2ffe9; font-size: .68rem; font-style: normal; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
