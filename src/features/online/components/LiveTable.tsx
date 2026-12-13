@@ -5,6 +5,7 @@ import { useTableCues } from '../../table/hooks/useTableCues';
 import { useSuitVoids } from '../../table/hooks/useSuitVoids';
 import { matchCharacter } from '../../table/components/MatchCharacterAvatar';
 import { TableReaction } from '../../table/components/TableReaction';
+import { donkeyEmoteArt } from '../../../domain/emotes';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
@@ -84,6 +85,11 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
   const performer = sender?.character_name ?? matchCharacter(sender?.character_id)?.name ?? sender?.character_id;
   const player = reaction?.seat === seat ? 'You' : sender?.display_name ?? 'A player';
   const resultVisible = finished && !current;
+  // Another player's Donkey picture pops over their seat art, never over the name badge or the trick.
+  const seatEmote = reaction && reaction.seat !== seat && donkeyEmoteArt(reaction.value) ? reaction : undefined;
+  const reactionNode = reaction && <TableReaction key={reaction.id} own={reaction.seat === seat} place={seatEmote ? 'seat' : undefined}
+    sku={reaction.value} character={sender?.character_id ?? (reaction.seat === seat ? chosenCharacter : undefined)} performer={performer} player={player}
+    label={emoteLabel(reaction.value)} />;
   // Voice chat needs another person at the table; bots cannot talk.
   const company = state?.seats.some(item => !item.bot && item.player_id && item.player_id !== playerId);
   const fx = useFxOverlay();
@@ -136,7 +142,7 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
           <OnlineResult id={id} token={token} playerId={playerId} onRematchStart={onRematchStart} theme={theme} view={view} seats={state.seats} playerSeat={seat} playerPortrait={portrait} onExit={leave} />
         </div> : <div className="arena-battlefield">
           <ManaAtmosphere character={portrait === 'storm' ? 'yuno' : 'asta'} />
-          <ArenaSeats seats={state.seats.flatMap((item, index) => index === seat ? [] : [{
+          <ArenaSeats reaction={seatEmote && { seat: seatEmote.seat, node: reactionNode }} seats={state.seats.flatMap((item, index) => index === seat ? [] : [{
             index, playerId: item.player_id, name: item.display_name, portrait: seatPortrait((index - seat + state.seats.length) % state.seats.length, portrait),
             characterId: item.character_id, characterName: item.character_name,
             count: view.card_counts[index] ?? 0, bot: item.bot,
@@ -149,9 +155,7 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
             <TableBackdrop />
             <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={seat} />
             {caption && <p className="match-caption" role="status">{matchEventLabel(caption, names, seat)}</p>}
-            {reaction && <TableReaction key={reaction.id} own={reaction.seat === seat}
-              sku={reaction.value} character={sender?.character_id ?? (reaction.seat === seat ? chosenCharacter : undefined)} performer={performer} player={player}
-              label={emoteLabel(reaction.value)} />}
+            {!seatEmote && reactionNode}
           </div>
           <aside className="arena-rail" aria-label="Emotes and chat">
             <TableSocial character={state.seats[seat]?.character_id ?? chosenCharacter} feed={feed} seats={state.seats} connected={connected}

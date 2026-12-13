@@ -94,7 +94,7 @@ export function MvpResult({ view, seats, hand, tally, points, finals, rematchLab
         <span className="mvp-spotlight" aria-hidden="true" />
         <span className="mvp-confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ '--i': index } as React.CSSProperties} />)}</span>
         <CloverIcon name="crown" />
-        <Portrait item={mvp} />
+        {mvp.pose ? <img className="mvp-pose" src={mvp.pose} width={512} height={704} alt="" decoding="async" draggable={false} /> : <Portrait item={mvp} />}
         <p className="mvp-stamp">MVP</p>
         <strong className="mvp-name">{mvp.own ? 'You' : mvp.name}</strong>
         <Chips chips={chips} />

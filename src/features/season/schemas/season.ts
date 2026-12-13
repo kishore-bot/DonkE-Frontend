@@ -9,6 +9,7 @@ export function isCharacter(value: unknown): value is Character {
     && typeof value.name === 'string'
     && typeof value.title === 'string'
     && (value.stage_theme === 'crimson' || value.stage_theme === 'tempest')
+    && (value.free === undefined || typeof value.free === 'boolean')
     && typeof value.model_url === 'string'
     && /^\/models\/[a-z0-9_-]+\.glb$/i.test(value.model_url);
 }

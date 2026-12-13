@@ -16,9 +16,9 @@ export function addEvents(tally: Tally, events: readonly MatchEvent[]): Tally {
   return { strikes, plays };
 }
 
-export type SeatInfo = { name: string; art?: string; forfeited?: boolean; own?: boolean };
+export type SeatInfo = { name: string; art?: string; /** The victory pose, for a hero. */ pose?: string; forfeited?: boolean; own?: boolean };
 export type Standing = {
-  seat: number; name: string; art?: string; own: boolean; place?: number;
+  seat: number; name: string; art?: string; pose?: string; own: boolean; place?: number;
   state: 'escaped' | 'donkey' | 'holding' | 'out'; cardsLeft: number; strikes?: number; plays?: number;
 };
 
@@ -36,7 +36,7 @@ export function standings(view: View, seats: readonly SeatInfo[], tally?: Tally)
     if (!info) return [];
     const place = escaped.get(seat);
     return [{
-      seat, name: info.name, art: info.art, own: Boolean(info.own), place,
+      seat, name: info.name, art: info.art, pose: info.pose, own: Boolean(info.own), place,
       state: info.forfeited ? 'out' : place ? 'escaped' : seat === donkey ? 'donkey' : 'holding',
       cardsLeft: view.card_counts[seat] ?? 0, strikes: tally?.strikes[seat], plays: tally?.plays[seat],
     } satisfies Standing];

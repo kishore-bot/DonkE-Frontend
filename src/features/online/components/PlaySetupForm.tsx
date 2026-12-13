@@ -7,19 +7,22 @@ import type { PlaySetup } from '../api/playSetup';
 import { MatchCharacterAvatar, matchCharacter } from '../../table/components/MatchCharacterAvatar';
 
 const squads = ['Black Bulls', 'Golden Dawn', 'Other leads'] as const;
-type Group = (typeof squads)[number] | 'Season cast';
+type Group = (typeof squads)[number] | 'Season cast' | 'Free heroes';
 
 export function PlaySetupForm({ setup, saving, onSave, onCancel }: {
   setup: PlaySetup; saving: boolean; onSave: (characterId: string, name?: string) => void; onCancel?: () => void;
 }) {
   const [username, setUsername] = useState('');
   const [chosen, setChosen] = useState(setup.character_id);
-  const groups: Group[] = setup.season_cast.length ? ['Season cast', ...squads] : [...squads];
+  const free = setup.season_cast.filter(item => item.free);
+  const season = setup.season_cast.filter(item => !item.free);
+  const groups: Group[] = [...(free.length ? ['Free heroes' as const] : []), ...(season.length ? ['Season cast' as const] : []), ...squads];
   const [group, setGroup] = useState<Group>(() => {
-    if (setup.season_cast.some(item => item.id === chosen)) return 'Season cast';
+    if (free.some(item => item.id === chosen)) return 'Free heroes';
+    if (season.some(item => item.id === chosen)) return 'Season cast';
     return squads.find(squad => storyRoster[squad].some(item => item.id === chosen)) ?? groups[0];
   });
-  const options = group === 'Season cast' ? setup.season_cast : storyRoster[group];
+  const options = group === 'Free heroes' ? free : group === 'Season cast' ? season : storyRoster[group];
   const current = matchCharacter(chosen) ?? setup.season_cast.find(item => item.id === chosen);
   const missingName = setup.display_name_required && Array.from(username.trim()).length < 2;
 
@@ -38,7 +41,8 @@ export function PlaySetupForm({ setup, saving, onSave, onCancel }: {
       <div key={group} className="online-character-grid" role="group" aria-label={group + ' characters'}>
         {options.map(item => <ExpressivePressable key={item.id} className="clover-button online-character-card" feedback="tap"
           label={item.name} pressed={item.id === chosen} disabled={saving} onPress={() => setChosen(item.id)}>
-          <MatchCharacterAvatar id={item.id} /><span><strong>{item.name}</strong><small>{'role' in item ? item.role : 'title' in item ? item.title : undefined}</small></span>
+          <MatchCharacterAvatar id={item.id} /><span><strong>{item.name}</strong><small>{'role' in item ? item.role : 'title' in item ? item.title : undefined}</small>
+            {'free' in item && item.free && <em className="hero-free">Free</em>}</span>
         </ExpressivePressable>)}
       </div>
       <p className="setup-selection" aria-live="polite">{current ? 'Selected · ' + current.name : 'Choose a character to continue.'}</p>

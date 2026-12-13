@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { suits } from '../../../domain/cards';
 import type { Card } from '../../../domain/match';
 import { PlayerTitle } from '../../finals/components/PlayerTitles';
@@ -47,11 +48,12 @@ export type ArenaSeat = {
   voids?: ReadonlySet<Card['suit']>;
 };
 
-export function ArenaSeats({ seats }: { seats: ArenaSeat[] }) {
+/** `reaction` is an emote picture shown over the art of the seat that sent it, clear of the name badge and the trick. */
+export function ArenaSeats({ seats, reaction }: { seats: ArenaSeat[]; reaction?: { seat: number; node: ReactNode } }) {
   return <ul className="arena-seats" aria-label="Opponents">
     {seats.map(seat => <li key={seat.index} data-seat={seat.index} data-status={seat.status}
       data-low={seat.count > 0 && seat.count <= 2 && seat.status !== 'escaped' && seat.status !== 'forfeited'}>
-      <div className="arena-seat-art">{seat.status === 'turn' && seat.turnClock && <TurnRing key={seat.turnClock.key} clock={seat.turnClock} />}{seat.characterId
+      <div className="arena-seat-art">{reaction?.seat === seat.index && reaction.node}{seat.status === 'turn' && seat.turnClock && <TurnRing key={seat.turnClock.key} clock={seat.turnClock} />}{seat.characterId
         ? characterArt(seat.characterId) ? <img decoding="async" src={characterArt(seat.characterId)} alt="" /> : <MatchCharacterAvatar id={seat.characterId} />
         : seat.portrait ? <img decoding="async" src={portraitAsset(seat.portrait)} alt="" />
           : <span className="arena-seat-initial" aria-hidden="true">{seat.name.charAt(0)}</span>}</div>

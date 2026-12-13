@@ -661,6 +661,29 @@ describe('signed-in player', () => {
     expect(backend.called('PUT /auth/me/play-setup {"season_id":"season","character_id":"yuno","display_name":"Mira"}')).toBe(true);
   });
 
+  test('offers the free heroes with their 2D portrait, never a 3D rig', async () => {
+    const heroes = [['spade-shadow', 'Spade Shadow'], ['heart-flame', 'Heart Flame'], ['diamond-crystal', 'Diamond Crystal'], ['club-thorn', 'Club Thorn']]
+      .map(([id, name]) => ({ id, name, title: 'Free hero', stage_theme: 'tempest', model_url: '/models/tempest.glb', free: true }));
+    let setup = { display_name: me.display_name, display_name_required: false, character_id: null as string | null,
+      season_id: 'season', season_title: 'Season One', season_cast: [...heroes, character] };
+    const backend = open({ signedIn: true, overrides: [
+      [/^GET \/auth\/me\/play-setup$/, () => setup],
+      [/^PUT \/auth\/me\/play-setup$/, () => { setup = { ...setup, character_id: 'heart-flame' }; return setup; }],
+    ] });
+    await click('Play Online: enter lobby');
+    await see('Choose a character');
+    const cards = document.querySelectorAll('.online-character-card');
+    expect(cards.length).toBe(4);
+    expect(document.querySelectorAll('.online-character-card .hero-free').length).toBe(4);
+    expect(document.querySelector('.online-character-card img')?.getAttribute('src')).toContain('/art/heroes/hero-spade-shadow-face-v1.webp');
+    expect(document.querySelector('canvas')).toBeNull();
+    await click('Heart Flame');
+    await click('Save and enter lobby');
+    await see('1200 MMR');
+    expect(backend.called('PUT /auth/me/play-setup {"season_id":"season","character_id":"heart-flame"}')).toBe(true);
+    expect(document.querySelector('.lobby-identity img')?.getAttribute('src')).toContain('hero-heart-flame-face-v1.webp');
+  });
+
   test('asks a returning player for a fresh season character without asking for a username', async () => {
     let setup = { display_name: me.display_name, display_name_required: false, character_id: null as string | null,
       season_id: 'new-season', season_title: 'New Season', season_cast: [character] };
