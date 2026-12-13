@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { cue } from '../../../shared/feedback/cues';
 import type { FinalsSeats } from '../../online/types';
 import './finals.css';
 
@@ -7,6 +8,7 @@ export function FinalsTableForm({ busy, onCreate }: { busy: boolean; onCreate: (
   const [seats, setSeats] = useState<FinalsSeats>(4);
   return <form className="finals-table-form" aria-label="New finals table" onSubmit={event => {
     event.preventDefault();
+    cue('finals-start');
     onCreate(seats);
   }}>
     <label>Finals seats

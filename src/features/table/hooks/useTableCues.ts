@@ -37,7 +37,7 @@ export function useTableCues({ view, current, playing, you, error, onFx }: {
       case 'card_played': cue('impact'); break;
       case 'trick_discarded': cue('clash'); break;
       case 'vettu':
-        cue('strike');
+        cue(event.cutter === you ? 'strike-you' : 'strike');
         onFx?.('vettu-burst-v2');
         if (event.receiver === you) window.setTimeout(() => cue('pickup-you'), 450);
         break;

@@ -33,15 +33,16 @@ const buffers = new Map<string, Promise<AudioBuffer | undefined>>();
 let speaking: AudioBufferSourceNode | undefined;
 let busyUntil = 0;
 
-function load(name: string) {
-  let pending = buffers.get(name);
+function load(name: string, folder = 'announcer') {
+  const key = folder + '/' + name;
+  let pending = buffers.get(key);
   if (!pending) {
-    pending = fetch(asset('/audio/announcer/' + name + '.ogg'))
+    pending = fetch(asset('/audio/' + key + '.ogg'))
       .then(response => response.ok ? response.arrayBuffer() : Promise.reject(new Error(String(response.status))))
       .then(data => liveMixer()?.context.decodeAudioData(data))
       // A browser without Opus support, or offline: the table stays silent.
-      .catch(() => { buffers.delete(name); return undefined; });
-    buffers.set(name, pending);
+      .catch(() => { buffers.delete(key); return undefined; });
+    buffers.set(key, pending);
   }
   return pending;
 }
@@ -49,7 +50,9 @@ function load(name: string) {
 /** Fetches the common lines after the first touch, while the player is still on the menus. */
 export function preloadAnnouncer() {
   onAudioUnlocked(() => {
-    const warm = () => { for (const name of ['your-turn', 'strike-1-v2', 'match-start', 'escape-you']) void load(name); };
+    const warm = () => { for (const name of ['your-turn', 'strike-1-v2', 'match-start', 'escape-you']) void load(name);
+      for (const moment of ['your-turn', 'strike-you'] as const) for (let n = 1; n <= voiceCounts[moment]; n += 1) void load(voiceName(moment, n), voiceFolder());
+    };
     const idle = (window as Partial<Window>).requestIdleCallback;
     if (idle) idle.call(window, warm, { timeout: 3000 });
     else globalThis.setTimeout(warm, 1200);
@@ -83,6 +86,54 @@ export function announce(line: AnnouncerLine, retried = false): boolean {
     speaking = source;
     busyUntil = current.context.currentTime + buffer.duration;
     duckMusic(buffer.duration + 0.2);
+    source.onended = () => { if (speaking === source) speaking = undefined; };
+  });
+  return true;
+}
+
+/**
+ * Original emotional character lines (see donke-art/voice), English or Japanese
+ * per the saved voice language. Variants are picked at random. They never talk
+ * over the announcer: a line waits for the current clip to end (up to 1.5 s,
+ * else it is dropped) unless it is a big moment that may cut in.
+ */
+export type VoiceMoment = 'strike-you' | 'struck' | 'your-turn' | 'escape' | 'donkey' | 'mvp' | 'finals' | 'rematch';
+const voiceCounts: Record<VoiceMoment, number> = {
+  'strike-you': 3, struck: 3, 'your-turn': 3, escape: 3, donkey: 3, mvp: 3, finals: 1, rematch: 1,
+};
+const cutsIn = new Set<VoiceMoment>(['donkey', 'mvp']);
+const MAX_WAIT = 1.5;
+function voiceFolder() { return 'voice/' + feel().voiceLang; }
+function voiceName(moment: VoiceMoment, n: number) { return moment + '-' + n + (moment === 'strike-you' && n === 2 ? '-v2' : '-v1'); }
+
+export function speak(moment: VoiceMoment, retried = false): boolean {
+  if (!feel().voice) return false;
+  const mix = liveMixer();
+  if (!mix) {
+    if (retried) return false;
+    const asked = performance.now();
+    onAudioUnlocked(() => { if (performance.now() - asked < 4000) speak(moment, true); });
+    return false;
+  }
+  const now = mix.context.currentTime;
+  const cut = cutsIn.has(moment);
+  if (!cut && busyUntil - now > MAX_WAIT) return false;
+  const name = voiceName(moment, 1 + Math.floor(Math.random() * voiceCounts[moment]));
+  const queuedAt = Math.max(now, busyUntil);
+  busyUntil = queuedAt + 0.3;
+  void load(name, voiceFolder()).then(buffer => {
+    const current = liveMixer();
+    if (!buffer || !current) return;
+    const at = cut ? current.context.currentTime : Math.max(current.context.currentTime, queuedAt);
+    if (at - current.context.currentTime > MAX_WAIT) return;
+    if (cut) speaking?.stop();
+    const source = current.context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(current.voice);
+    source.start(at);
+    speaking = source;
+    busyUntil = at + buffer.duration;
+    duckMusic(at - current.context.currentTime + buffer.duration + 0.2);
     source.onended = () => { if (speaking === source) speaking = undefined; };
   });
   return true;
