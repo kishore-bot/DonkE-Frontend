@@ -53,7 +53,6 @@
     grid-template-rows: auto auto minmax(0, 1fr) auto;
   }
   .app-shell .arena-match > .arena-hud { grid-column: 1 / -1; grid-row: 1; }
-  .app-shell .arena-match > .arena-live-tools { grid-column: 2; grid-row: 2; justify-content: flex-start; border-radius: 0; }
   .app-shell .arena-match > .ui-scroll { grid-column: 1; grid-row: 2 / 4; min-height: 0; }
   .app-shell .arena-match[data-finished=true] > .ui-scroll { grid-column: 1 / -1; }
   .app-shell .arena-match > .table-event-log { grid-column: 1; grid-row: 4; max-height: min(22dvh, 9rem); }
@@ -93,22 +92,13 @@
   .app-shell .arena-dock > .arena-play { flex: 0 0 auto; margin-block: auto 0; }
 
   /* The character card opens downward and stays inside the side panel (the identity sits at its top). */
-  .app-shell .arena-dock .arena-character { top: calc(100% + 7px); bottom: auto; inset-inline: 0 auto; width: min(320px, 100%); }
 
   /* A bigger table in the field, on a calmer backdrop: the artwork's own ring recedes behind the felt. */
   .app-shell .arena-battlefield {
     background: linear-gradient(180deg, #0a0f18d9 0%, #0a1219c4 55%, #070b10f2 100%), var(--arena-art) center / cover no-repeat;
   }
   .app-shell .arena-battlefield { padding-inline: clamp(14px, 3cqw, 44px); gap: clamp(8px, 2dvh, 20px); }
-  .app-shell .arena-seats { gap: clamp(8px, 1.6cqw, 22px); }
-  .app-shell .arena-seats li { max-width: 280px; }
-  .app-shell .arena-seat-art, .app-shell .arena-seats:has(> :nth-child(4)) .arena-seat-art { height: clamp(72px, 19dvh, 220px); }
-  .app-shell .arena-practice-trick, .app-shell .arena-match .live-trick, .app-shell .arena-battlefield .narration { width: min(100%, 760px); }
-  .app-shell .arena-practice-trick .table, .app-shell .arena-match .live-trick { min-height: clamp(120px, 34dvh, 420px); }
-  .app-shell .arena-practice-trick .stage { height: clamp(120px, 34dvh, 420px); }
-  .app-shell .live-pile .face, .app-shell .played .face { --card-width: clamp(52px, 6.2cqw, 112px); }
-  .app-shell[data-table-kind=practice] .arena-practice-trick, .app-shell .arena-shell[data-screen=live_online] .arena-trick-zone { transform: none; }
-  .app-shell .arena-trick-zone { width: 100%; justify-self: center; }
+  .app-shell .arena-battlefield .narration { width: min(100%, 760px); }
 }
 
 /* A landscape phone: the field and hand split the height, so every extra row goes. */
@@ -121,14 +111,8 @@
   .app-shell .arena-dock .hand-hint { display: none; }
   .app-shell .arena-dock .face { --card-width: 46px; }
   .app-shell .arena-dock .ui-scroll-horizontal > .ui-scroll-content, .app-shell .arena-dock .live-hand-grid { gap: 4px !important; padding-block: 6px 4px !important; }
-  .app-shell .arena-dock .arena-identity summary { min-height: 44px; }
   .app-shell .arena-dock .hand-order { margin-block: 0; }
-  .app-shell .arena-seat-art, .app-shell .arena-seats:has(> :nth-child(4)) .arena-seat-art { height: clamp(48px, 24dvh, 96px); }
   .app-shell .arena-battlefield { padding-block: 6px 4px; gap: 4px; }
-  .app-shell .arena-practice-trick .table, .app-shell .arena-match .live-trick { min-height: 84px; }
-  .app-shell .arena-practice-trick .stage { height: 84px; }
-  .app-shell .live-pile .face, .app-shell .played .face { --card-width: 40px; }
-  .app-shell .arena-match > .arena-live-tools { padding: 2px 8px; }
 }
 
 /* ---- Tablets and desktops: two-column screens ---- */

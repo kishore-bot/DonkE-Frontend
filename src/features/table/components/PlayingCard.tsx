@@ -7,6 +7,6 @@ export function PlayingCard({ card, label, skin, selected = false, playable = tr
 }) {
   return <ExpressivePressable className={playable ? 'arena-card can-play' : 'arena-card'} onPress={onPress} label={label}
     pressed={selected} disabled={!playable || !onPress} feedback="tap" sound="card" scaleTo={0.93}>
-    <CardFace card={card} skin={skin} />
+    <CardFace card={card} skin={skin} glass />
   </ExpressivePressable>;
 }

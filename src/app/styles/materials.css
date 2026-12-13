@@ -165,7 +165,7 @@
 .app-shell .clover-replay .timeline { margin: 0; }
 .app-shell .clover-replay .timeline input[type=range] { min-height: 28px; accent-color: var(--focus-ring); }
 
-.app-shell .arena-match :is(.arena-hud, .arena-live-tools, .arena-dock) {
+.app-shell .arena-match :is(.arena-hud, .arena-dock) {
   background: var(--glass-solid);
   border-color: var(--glass-edge);
   box-shadow: var(--glass-shadow);
@@ -178,10 +178,6 @@
 
 .app-shell .arena-dock .hand-order button { min-height: 44px; }
 .app-shell .arena-dock .arena-play { min-height: 44px; text-shadow: none; }
-.app-shell .arena-match .match-clock { border-color: var(--glass-edge); background: var(--surface-inset); box-shadow: var(--control-shadow); }
-.app-shell .arena-match .match-clock[data-urgent=true] { border-color: #ff9ba0; }
-.app-shell .arena-match .arena-seat-badge { border-color: var(--surface-edge); background: var(--surface-raised); }
-.app-shell .arena-match [data-status=turn] .arena-seat-badge { border-color: #a4eea1bb; }
 .app-shell .arena-match .table-event-log { background: var(--surface-inset); border-color: var(--surface-edge); }
 .app-shell .replay-transport { border-radius: 15px; border: 1px solid var(--glass-edge); background: var(--glass-solid); padding: 5px; }
 
@@ -306,7 +302,7 @@
 /* Scrolling surfaces use an opaque tinted material. */
 .app-shell :is(.clover-page .panel,.realm-campaign .season-panel,.clover-panel,.clover-stats > div,
   .lobby-player,.realm-campaign .hero-select,.realm-campaign .chapter-map,
-  .arena-match .arena-dock,.arena-match .arena-live-tools,.replay-transport),
+  .arena-match .arena-dock,.replay-transport),
 .app-shell .realm-home .realm-tile > .ui-pressable-content {
   background: var(--glass-1-highlight), var(--glass-1-fill);
   border-color: var(--glass-1-edge);

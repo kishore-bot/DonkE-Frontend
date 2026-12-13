@@ -7,7 +7,7 @@ import { launchFrom } from '../helpers/cardFlight';
 import { playsOnRelease, overTable, startsDrag, tiltFor, type Point } from '../helpers/dragPlay';
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-const tableBox = () => document.querySelector('.arena-trick-zone')?.getBoundingClientRect();
+const tableBox = () => document.querySelector('[data-drop-zone]')?.getBoundingClientRect();
 
 /** Cards already dealt, per table, so a remounted hand does not deal again. */
 const dealt = { id: '', keys: new Set<string>() };
@@ -98,7 +98,7 @@ export function SwipeCard({ onSwipe, blocked = false, inert = false, index = 0, 
   function release(element: HTMLSpanElement, held: Drag) {
     dragHum(false);
     delete element.dataset.held;
-    document.querySelector('.arena-trick-zone')?.removeAttribute('data-drop');
+    document.querySelector('[data-drop-zone]')?.removeAttribute('data-drop');
     const ghost = held.ghost;
     if (!ghost) return;
     const current = ghost.getBoundingClientRect();
@@ -159,7 +159,7 @@ export function SwipeCard({ onSwipe, blocked = false, inert = false, index = 0, 
     const over = Boolean(onSwipe) && overTable(point, tableBox());
     if (over !== held.over) {
       held.over = over;
-      document.querySelector('.arena-trick-zone')?.toggleAttribute('data-drop', over);
+      document.querySelector('[data-drop-zone]')?.toggleAttribute('data-drop', over);
       if (over) haptic('select');
     }
   }

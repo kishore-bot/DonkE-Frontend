@@ -1,6 +1,5 @@
 /* Illustrated launch tiles, the dock, playing cards and the tour spotlight have their own surfaces. */
-:where(.app-shell, .app-boundary) button:where(:not(.realm-tile, .realm-nav-item, .arena-card, .live-hand-grid button, .guide-spot)),
-.arena-identity summary {
+:where(.app-shell, .app-boundary) button:where(:not(.realm-tile, .realm-nav-item, .arena-card, .live-hand-grid button, .guide-spot)) {
   min-block-size: var(--size-touch);
   min-inline-size: var(--size-touch);
   padding: 7px 12px;
@@ -48,7 +47,7 @@ button:where(.clover-danger) {
   --button-shadow: none;
 }
 
-:is(button, .arena-identity summary):where([aria-pressed=true], [aria-expanded=true], [aria-current=step], .arena-identity[open] summary),
+:is(button, button.ui-pressable):where([aria-pressed=true], [aria-expanded=true], [aria-current=step]),
 .clover-segments .clover-button:where([aria-pressed=true]:enabled) {
   --button-fill: var(--button-selected-fill);
   --button-edge: var(--button-selected-edge);
@@ -68,15 +67,10 @@ button:disabled {
   opacity: 1;
 }
 
-:where(.realm-header-back, .realm-profile, .realm-app-action, .realm-story-link, .realm-banner-action, .arena-control, .arena-play),
-.arena-identity summary {
+:where(.realm-header-back, .realm-profile, .realm-app-action, .realm-story-link, .realm-banner-action, .arena-control, .arena-play) {
   --button-radius: var(--radius-pill);
 }
 
-.arena-identity summary {
-  padding: 3px 9px 3px 3px;
-  font: inherit;
-}
 
 @media (hover: hover) {
   :where(.app-shell, .app-boundary) button:enabled:hover:where(:not(.realm-tile, .realm-nav-item, .arena-card, .live-hand-grid button, .guide-spot)) {
