@@ -50,6 +50,9 @@ export function MvpResult({ view, seats, hand, tally, points, finals, rematchLab
 
   // Only the phases that have something to show. A match with no Donkey skips that one.
   const phases: Phase[] = [...(mvp ? ['mvp' as const] : []), ...(board.some(item => item.place) ? ['order' as const] : []), ...(donkey ? ['donkey' as const] : [])];
+  // The victory pose is large; fetch it as the sequence is set up so it is painted when the MVP phase opens.
+  const pose = mvp?.pose;
+  useEffect(() => { if (pose) { const image = new Image(); image.decoding = 'async'; image.src = pose; void image.decode?.().catch(() => undefined); } }, [pose]);
   const [step, setStep] = useState(() => (reducedMotion() ? phases.length : 0));
   const phase = phases[step];
   const done = () => setStep(phases.length);

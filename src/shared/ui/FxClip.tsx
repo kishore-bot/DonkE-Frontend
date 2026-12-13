@@ -57,8 +57,9 @@ export function FxClip({ name, mode, onDone, className = '' }: {
   const doneRef = useRef(onDone);
   useEffect(() => { doneRef.current = onDone; });
   const playback = fxPlayback({ mode, ...env, failed });
-  const src = asset(`/videos/fx/${name}.webm`);
-  const poster = asset(`/videos/fx/${name}.webp`);
+  const folder = name.startsWith('bg-') ? 'bg' : 'fx';
+  const src = asset(`/videos/${folder}/${name}.webm`);
+  const poster = asset(`/videos/${folder}/${name}.webp`);
 
   // A stalled or missing file is abandoned for the poster.
   useEffect(() => {
@@ -93,7 +94,7 @@ export function FxClip({ name, mode, onDone, className = '' }: {
 
   if (playback === 'poster') {
     return <div className={classes} data-leaving={leavingAttr} aria-hidden="true">
-      <img className={`fx-media fx-poster ${mode === 'loop' ? 'fx-loop' : ''}`.trim()} src={poster} alt="" decoding="async" draggable={false} />
+      <img className={`fx-media fx-poster ${mode === 'loop' ? 'fx-loop' : ''}`.trim()} src={poster} alt="" decoding="async" draggable={false} onError={event => { event.currentTarget.style.display = 'none'; }} />
     </div>;
   }
 

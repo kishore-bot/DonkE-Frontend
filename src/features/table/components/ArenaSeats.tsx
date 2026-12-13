@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { suits } from '../../../domain/cards';
 import type { Card } from '../../../domain/match';
+import { heroFace, isHero } from '../../season/heroes';
 import { PlayerTitle } from '../../finals/components/PlayerTitles';
 import { asset } from '../../../shared/helpers/asset';
 import { characterArt, MatchCharacterAvatar, matchCharacter } from './MatchCharacterAvatar';
@@ -54,7 +55,8 @@ export function ArenaSeats({ seats, reaction }: { seats: ArenaSeat[]; reaction?:
     {seats.map(seat => <li key={seat.index} data-seat={seat.index} data-status={seat.status}
       data-low={seat.count > 0 && seat.count <= 2 && seat.status !== 'escaped' && seat.status !== 'forfeited'}>
       <div className="arena-seat-art">{reaction?.seat === seat.index && reaction.node}{seat.status === 'turn' && seat.turnClock && <TurnRing key={seat.turnClock.key} clock={seat.turnClock} />}{seat.characterId
-        ? characterArt(seat.characterId) ? <img decoding="async" src={characterArt(seat.characterId)} alt="" /> : <MatchCharacterAvatar id={seat.characterId} />
+        ? isHero(seat.characterId) ? <img className="arena-seat-face" decoding="async" src={heroFace(seat.characterId)} alt="" />
+        : characterArt(seat.characterId) ? <img decoding="async" src={characterArt(seat.characterId)} alt="" /> : <MatchCharacterAvatar id={seat.characterId} />
         : seat.portrait ? <img decoding="async" src={portraitAsset(seat.portrait)} alt="" />
           : <span className="arena-seat-initial" aria-hidden="true">{seat.name.charAt(0)}</span>}</div>
       <div className="arena-seat-badge">
