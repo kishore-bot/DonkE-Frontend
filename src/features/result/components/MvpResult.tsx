@@ -2,12 +2,17 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Card, View } from '../../../domain/match';
 import { playSound } from '../../../shared/audio/sfx';
+import { asset } from '../../../shared/helpers/asset';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { FxClip } from '../../../shared/ui/FxClip';
 import { CardFace } from '../../table/components/CardFace';
 import { ordinal, standings, TAUNTS, type SeatInfo, type Standing, type Tally } from '../helpers/standings';
 import './mvp.css';
+
+function DonkeyArt() {
+  return <img className="mvp-donkey-art" src={asset('art/donkey-mascot-v1.webp')} width={512} height={704} alt="" loading="lazy" decoding="async" draggable={false} />;
+}
 
 type Phase = 'mvp' | 'order' | 'donkey';
 const PHASE_MS: Record<Phase, number> = { mvp: 2200, order: 1500, donkey: 2300 };
@@ -102,6 +107,7 @@ export function MvpResult({ view, seats, hand, tally, points, finals, rematchLab
       </ol><FxClip name="escape-glow-v2" mode="overlay" /></>}
       {phase === 'donkey' && donkey && <div className="mvp-donkey">
         <p className="mvp-banner">DONKEY! {ownDonkey ? 'Stuck' : donkey.name + ' is stuck'} with {donkey.cardsLeft} card{donkey.cardsLeft === 1 ? '' : 's'}</p>
+        <DonkeyArt />
         {slam.length > 0 && <ul className="mvp-slam" aria-label="Cards left in hand">
           {slam.map((card, index) => <li key={card.suit + card.rank} style={{ '--k': index, '--tilt': (index % 2 ? 1 : -1) * (3 + index * 2) + 'deg' } as React.CSSProperties}>
             <CardFace card={card} />
@@ -121,6 +127,7 @@ export function MvpResult({ view, seats, hand, tally, points, finals, rematchLab
       <Chips chips={chips} />
     </div>}
     {donkey && <div className="mvp-banner-static" data-own={ownDonkey}>
+      <DonkeyArt />
       <strong>DONKEY! {ownDonkey ? 'Stuck' : donkey.name + ' is stuck'} with {donkey.cardsLeft} card{donkey.cardsLeft === 1 ? '' : 's'}</strong>
       <small>{taunt}</small>
     </div>}
