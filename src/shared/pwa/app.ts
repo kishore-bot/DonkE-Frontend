@@ -105,7 +105,7 @@ export function hideSplash() {
   if (!splash) return;
   const shown = performance.now();
   // Never a one-frame flash: the splash stays at least briefly (counted from the start of the page load), then fades.
-  const wait = Math.max(0, SPLASH_MIN_MS - shown);
+  const wait = Math.max(0, splashHold() - shown);
   const fade = () => requestAnimationFrame(() => {
     splash.dataset.done = 'true';
     window.setTimeout(() => splash.remove(), 400);
@@ -121,3 +121,16 @@ export function hideSplash() {
 
 /** The least time the boot splash stays up, from the start of the page load. */
 export const SPLASH_MIN_MS = 250;
+/** On opening the app (the first load of a browser session) the splash plays in full. */
+export const SPLASH_OPEN_MS = 2000;
+
+function splashHold() {
+  try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return SPLASH_MIN_MS;
+    if (sessionStorage.getItem('donke:splash')) return SPLASH_MIN_MS;
+    sessionStorage.setItem('donke:splash', '1');
+    return SPLASH_OPEN_MS;
+  } catch {
+    return SPLASH_MIN_MS;
+  }
+}
