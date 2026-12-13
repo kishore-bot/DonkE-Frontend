@@ -2,7 +2,10 @@ import type { usePractice } from '../../features/practice/hooks/usePractice';
 import { usePracticePlayback } from '../../features/practice/hooks/usePracticePlayback';
 import { findDuel } from '../../features/story/helpers/campaignProgress';
 import type { CampaignDuel } from '../../features/story/types';
-import { ArenaSeats, portraitName, seatPortrait } from '../../features/table/components/ArenaSeats';
+import { ArenaSeats, portraitName, seatPortrait, seatStageArt } from '../../features/table/components/ArenaSeats';
+import { StrikeCut } from '../../features/table/components/StrikeCut';
+import { TableBackdrop } from '../../features/table/components/TableBackdrop';
+import { useStrikeCut } from '../../features/table/hooks/useStrikeCut';
 import { TurnBanner } from '../../features/table/components/TurnBanner';
 import { matchEventLabel } from '../../features/table/helpers/matchEventLabel';
 import { seatsBefore } from '../../features/table/helpers/rewind';
@@ -40,6 +43,8 @@ export function TableScreen({ theme, game, tableKind, duel, showEvents, onToggle
   const fx = useFxOverlay();
   useTableCues({ view, current: playback.current, playing: playback.playing, you: 0, error: game.error, onFx: fx.play });
   const voids = useSuitVoids(playback.current, game.session?.game_id);
+  const cut = useStrikeCut(playback.current, 0, seat => ({ name: names[seat],
+    art: seatStageArt(undefined, seat === 0 ? portrait : chapter ? null : storyAttempt ? 'keeper' : seatPortrait(seat)) }));
   // While moves are being shown, the table points at whoever made the current one.
   const actor = playback.current?.event.seat;
   const turn = playback.playing ? actor : view?.turn;
@@ -47,7 +52,9 @@ export function TableScreen({ theme, game, tableKind, duel, showEvents, onToggle
     : playback.playing ? (actor === undefined ? 'Watch the table' : actor === 0 ? 'Your move' : names[actor] + '’s move')
     : view.outcome ? 'Match complete' : view.turn === 0 ? 'Your turn' : 'Waiting for the table';
   return (
-    <main className="arena-match">
+    <main className="arena-match screen-bg-parent">
+      <TableBackdrop />
+      <span className="stadium-vignette" aria-hidden="true" />
       {view && <TurnBanner turn={view.outcome ? null : view.turn} settled={!playback.playing} own={view.turn === 0}
         label={view.turn === 0 ? 'Your turn' : (view.turn != null ? names[view.turn] : '') + '’s turn'} />}
       <header className="arena-hud">
@@ -92,6 +99,7 @@ export function TableScreen({ theme, game, tableKind, duel, showEvents, onToggle
           practice={tableKind === 'practice'} onViewResult={onViewResult} />
       </>}
       {fx.active && <FxClip key={fx.active.id} name={fx.active.name} mode="overlay" onDone={fx.done} />}
+      <StrikeCut cut={cut} />
     </main>
   );
 }

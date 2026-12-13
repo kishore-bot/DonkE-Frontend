@@ -4,12 +4,11 @@ import type { Playback } from '../../../features/practice/hooks/usePracticePlayb
 import { SceneCue } from '../../../features/story/components/SceneCue';
 import { StoryScene } from '../../../features/story/components/StoryScene';
 import type { StoryAttempt } from '../../../features/story/types';
-import { TableBackdrop } from '../../../features/table/components/TableBackdrop';
 import { TrickBoard } from '../../../features/table/components/TrickBoard';
 import { matchEventLabel } from '../../../features/table/helpers/matchEventLabel';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 
-/** The centre of the practice table: the trick, who did what, and story progress. */
+/** The centre of the practice table: the trick on the arena, who did what, and story progress. */
 export function TrickArena({ view, events, playback, names, storyAttempt }: {
   view: View; events: MatchEvent[]; playback: Playback; names: string[]; storyAttempt?: StoryAttempt;
 }) {
@@ -17,9 +16,10 @@ export function TrickArena({ view, events, playback, names, storyAttempt }: {
   const strike = playing ? current?.event : events.findLast(event => event.event === 'vettu');
   const playerStrike = strike?.event === 'vettu' && strike.cutter === 0 ? strike : undefined;
   return (
-    <div className="arena-trick-zone screen-bg-parent">
-      <TableBackdrop />
-      <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={0} />
+    <div className="practice-field">
+      <div className="st-table" data-drop-zone>
+        <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={0} />
+      </div>
       {caption && <div className="playback-bar">
         <p className="match-caption" role="status">{matchEventLabel(caption, names, 0)}</p>
         {playing && <ExpressivePressable className="arena-control" feedback="tap" onPress={skip}>Skip</ExpressivePressable>}

@@ -29,7 +29,6 @@
 .event-rewards li > span { display: grid; }
 .event-rewards small { color: #d2cede; }
 .event-reaction { position: absolute; z-index: 5; inset: auto 6px 4px; pointer-events: none; max-width: 330px; margin-inline: auto; }
-.arena-trick-zone:has(.event-reaction) { position: relative; }
 @media (prefers-reduced-motion: no-preference) {
   .event-showcase .event-spell { animation: spell-rise 1.5s ease-out 2 alternate; }
   .event-showcase .event-clasp::after { animation: event-shine 1.4s ease-out 2; }

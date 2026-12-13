@@ -157,7 +157,7 @@ describe('guest', () => {
     const touch = (type: string, y: number) => card.dispatchEvent(new window.PointerEvent(type,
       { bubbles: true, pointerId: 1, clientX: 100, clientY: y }) as unknown as Event);
     // The felt sits at y 100 to 300 on this fake screen.
-    document.querySelector(".arena-trick-zone")!.getBoundingClientRect = () => ({ left: 0, top: 100, right: 400, bottom: 300, width: 400, height: 200, x: 0, y: 100 }) as DOMRect;
+    document.querySelector("[data-drop-zone]")!.getBoundingClientRect = () => ({ left: 0, top: 100, right: 400, bottom: 300, width: 400, height: 200, x: 0, y: 100 }) as DOMRect;
     touch("pointerdown", 600);
     touch("pointermove", 580);
     touch("pointerup", 580); // let go over the hand: springs back
@@ -915,8 +915,7 @@ describe('signed-in player', () => {
     const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
     await click('Play Online: enter lobby');
     await see('Live match');
-    await click('Character');
-    await see('Asta');
+    await waitFor(() => document.querySelector('.own-chip .chip-face')?.getAttribute('src')?.includes('asta'), 'own chip avatar');
     await click('Chat');
     await type('input[maxlength="200"]', 'Good luck at the table');
     await click('Send');
@@ -926,9 +925,32 @@ describe('signed-in player', () => {
     await click('Emote');
     await click('Applause');
     await waitFor(() => document.querySelector(".arena-reaction")?.textContent?.includes("Applause"), "the emote on the table");
+    // The sender's own character pops out of their seat beside the emote.
+    await waitFor(() => document.querySelector('.st-emote[data-own="true"] .st-emote-hero img'), 'own emote action');
     await click('Ace of Spades');
     await playPicked();
     await waitFor(() => backend.called('"action":"play_card"'), 'move after social commands');
+  });
+
+  test('shows another player’s emote as an action from their seat, and every Strike as a power cut', async () => {
+    const backend = open({ signedIn: true, overrides: [[/^GET \/matchmaking\/status$/, { status: 'matched', room_id: 'r2' }]] });
+    await click('Play Online: enter lobby');
+    await see('Your turn');
+    // The table's own chrome is slim: icon buttons with names, a turn pill, and no Character label.
+    expect(document.querySelector('.st-bar [aria-label="Leave match"]')).not.toBeNull();
+    expect(document.querySelector('.st-table')).not.toBeNull();
+    await new Promise(resolve => setTimeout(resolve, 1600));
+    backend.publish({ type: 'feed', id: Date.now() + '-5', seat: 1, kind: 'emote', value: 'gg' });
+    await waitFor(() => document.querySelector('.st-emote[data-seat="1"][data-own="false"] .st-emote-hero img'), 'a seat’s emote action');
+    expect(document.querySelector('.st-emote[data-seat="1"] .arena-reaction')?.textContent).toContain('Good game');
+    // Someone else's Strike comes from their seat; yours crosses the whole screen.
+    backend.publish({ type: 'events', sequence: 2, events: [{ event: 'vettu', cutter: 1, receiver: 0, pile: [] }] });
+    await waitFor(() => document.querySelector('.strike-cut[data-variant="seat"][data-seat="1"][data-received]'), 'a seat’s power cut');
+    expect(document.querySelector('.stadium')?.getAttribute('data-cut')).toBe('seat');
+    await waitFor(() => !document.querySelector('.strike-cut'), 'the cut to end');
+    backend.publish({ type: 'events', sequence: 3, events: [{ event: 'vettu', cutter: 0, receiver: 1, pile: [] }] });
+    await waitFor(() => document.querySelector('.strike-cut[data-variant="own"] .cut-art img'), 'your power cut');
+    expect(document.querySelector('.stadium')?.getAttribute('data-cut')).toBe('own');
   });
 
   test('celebrates a campaign clear with the chosen hero and an owned event outfit', async () => {

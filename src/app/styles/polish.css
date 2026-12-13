@@ -25,40 +25,6 @@
   .app-shell .realm-home .realm-featured .realm-arrow { display: none; }
 }
 
-/* Trick heading: the led suit read poorly against the arena railing. */
-.trick-heading > span {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #0d1b17d9;
-  color: #fff3cf;
-  box-shadow: inset 0 0 0 1px #f3d48c40;
-}
-
-/* Opponents about to escape: their card count turns red and pulses. */
-.arena-seats li[data-low=true] .arena-seat-badge { position: relative; }
-.arena-seats li[data-low=true] .arena-seat-badge small { color: #ffb4a8; font-weight: 750; }
-.arena-seats li[data-low=true] .arena-seat-badge::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  box-shadow: 0 0 0 2px #ff7a66, 0 0 14px #ff6a5a99;
-  opacity: 0;
-  pointer-events: none;
-  animation: low-card-pulse 1.4s ease-in-out infinite;
-}
-@keyframes low-card-pulse { 50% { opacity: 1; } }
-
-/* Suits a seat has shown it cannot follow, learned from strikes. */
-.arena-seat-voids { display: flex; justify-content: center; gap: 3px; margin-top: 2px; }
-.arena-seat-voids span {
-  display: inline-grid; place-items: center;
-  min-inline-size: 18px; block-size: 18px; padding-inline: 3px;
-  border-radius: 6px; background: #f7f1e8; color: #1b2033;
-  font: 400 0.75rem/1 var(--font-display); text-decoration: line-through; text-decoration-color: #c2304a;
-}
-.arena-seat-voids span[data-red=true] { color: #a21e40; }
-
 /* The hand: overlap cards once there are many, so more of the hand shows at
    once while every card keeps a 44px tap strip. Lifted cards rise above. */
 .arena-dock .ui-scroll-content:has(> .swipe-card:nth-child(7)) { gap: 0 !important; }
@@ -108,16 +74,6 @@
 }
 @keyframes stamp-in { from { opacity: 0; transform: scale(2.2); } 70% { opacity: 1; transform: scale(.94); } }
 
-/* Strike moment: a quick screen flash and shake on the table, compositor only. */
-.arena-battlefield:has(.live-trick[data-strike=true]) .arena-trick-zone {
-  animation: strike-shake .32s cubic-bezier(.36, .07, .19, .97) var(--motion-vettu-stop);
-}
-@keyframes strike-shake {
-  20% { transform: translate3d(-4px, 1px, 0); }
-  40% { transform: translate3d(4px, -1px, 0); }
-  60% { transform: translate3d(-2px, 0, 0); }
-  80% { transform: translate3d(2px, 0, 0); }
-}
 
 /* Loading placeholders that share the realm material. */
 .screen-skeleton { display: grid; gap: 12px; padding: 18px 14px; }
@@ -144,7 +100,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-iteration-count: 1 !important; }
-  .arena-seats li[data-low=true] .arena-seat-badge::after { animation: none; opacity: 1; }
   .screen-skeleton > span::after { animation: none; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
@@ -162,7 +117,6 @@
   .arena-dock .hand-order { margin-block: 1px; }
   .arena-dock .ui-scroll-horizontal > * { padding-block: 6px 4px !important; }
   .arena-dock .face { --card-width: 52px; }
-  .arena-trick-zone { gap: 3px; }
 }
 
 /* Signed-out Play online: say what signing in unlocks instead of empty space. */

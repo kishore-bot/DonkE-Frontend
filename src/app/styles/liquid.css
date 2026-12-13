@@ -111,32 +111,6 @@
     0 0 22px 1px #ffd77a99, 0 22px 22px -8px #05050ccc;
 }
 .arena-dock :is(.arena-card:not(.can-play),.live-hand-grid button[data-legal=false]):disabled .face::after { opacity: .35; }
-.live-pile .face, .played .face { box-shadow: inset 0 0 0 1px #fff, inset 0 2px 3px #ffffffcc, 0 2px #ae9f89, 0 8px 10px -2px #02060bb3, 0 16px 20px -8px #02060bb3; }
-
-/* ---- The table: a felt oval lit from above, with a gilt rim ---- */
-.arena-match .live-trick { position: relative; }
-.arena-match .live-trick::before {
-  content: '';
-  position: absolute;
-  inset: 4px 0;
-  z-index: -1;
-  border-radius: 50% / 46%;
-  background: radial-gradient(ellipse at 50% 30%, #5a9a72d9 0, #2a6049e6 46%, #10281fef 100%);
-  box-shadow:
-    inset 0 0 0 2px #f0d28a8c,
-    inset 0 0 0 6px #0b1d1566,
-    inset 0 14px 26px #ffffff26,
-    inset 0 -22px 38px #00000099,
-    0 18px 30px -12px #000000d0,
-    0 0 40px -10px #55c78a55;
-}
-.arena-match .live-trick[data-strike=true]::before {
-  background: radial-gradient(ellipse at 50% 30%, #a2503fe6 0, #5a2230ec 52%, #1d0e16f2 100%);
-  box-shadow: inset 0 0 0 2px #ffb07a99, inset 0 14px 26px #ffffff1f, inset 0 -22px 38px #00000099, 0 18px 30px -12px #000000d0, 0 0 44px -6px #f97071aa;
-}
-/* Seat badges get a little more lift. */
-.arena-seat-badge { box-shadow: inset 0 1px #fff4ca66, inset 0 -6px 10px -6px #0006, 0 8px 14px -4px #050a14c8; }
-.arena-seat-art img { filter: drop-shadow(0 6px 10px #060a11cc); }
 
 /* ---- Motion ---- */
 @media (prefers-reduced-motion: no-preference) {
@@ -146,21 +120,14 @@
     from { opacity: 0; transform: translate(0, -64px) rotate(-7deg) scale(.82); }
   }
 
-  /* An opponent's card lands on the table. Your own card flies from your hand (cardFlight.ts). */
-  .live-pile li { animation: card-land var(--md-spring-default-spatial-duration) var(--md-spring-default-spatial) both; }
-  @keyframes card-land {
-    from { opacity: 0; transform: translateY(-44px) rotate(-8deg) scale(.84); }
-  }
-  .live-pile li[data-flying] { animation: none; }
-
   /* Seats, lobby choices and the two columns of a split screen arrive in a stagger. */
-  .arena-seats > li, .lobby-modes > *, .split-main > *, .split-side > *, .finals-standings > li, .room-roster > li {
+  .lobby-modes > *, .split-main > *, .split-side > *, .finals-standings > li, .room-roster > li {
     animation: list-in var(--md-spring-default-spatial-duration) var(--md-spring-default-spatial) both;
     animation-delay: calc(min(var(--i, 0), 7) * var(--md-stagger));
   }
-  :is(.arena-seats, .lobby-modes, .split-main, .split-side, .finals-standings, .room-roster) > :nth-child(2) { --i: 1; }
-  :is(.arena-seats, .lobby-modes, .split-main, .split-side, .finals-standings, .room-roster) > :nth-child(3) { --i: 2; }
-  :is(.arena-seats, .lobby-modes, .split-main, .split-side, .finals-standings, .room-roster) > :nth-child(4) { --i: 3; }
+  :is(.lobby-modes, .split-main, .split-side, .finals-standings, .room-roster) > :nth-child(2) { --i: 1; }
+  :is(.lobby-modes, .split-main, .split-side, .finals-standings, .room-roster) > :nth-child(3) { --i: 2; }
+  :is(.lobby-modes, .split-main, .split-side, .finals-standings, .room-roster) > :nth-child(4) { --i: 3; }
   :is(.split-main, .split-side, .finals-standings, .room-roster) > :nth-child(5) { --i: 4; }
   :is(.split-main, .split-side, .finals-standings, .room-roster) > :nth-child(6) { --i: 5; }
   :is(.split-main, .split-side, .finals-standings) > :nth-child(n+7) { --i: 6; }
@@ -178,7 +145,7 @@
   .app-shell :is(.realm-nav, .store-sheet, .arena-match .arena-hud, .arena-dialog, .rules-dialog > .clover-rules, .realm-header-actions[data-glass])::after { display: none; }
 }
 @media (forced-colors: active) {
-  .face::after, .arena-match .live-trick::before { display: none; }
+  .face::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .arena-dock :is(.arena-card,.live-hand-grid button)[aria-pressed=true] .face { transform: none; }

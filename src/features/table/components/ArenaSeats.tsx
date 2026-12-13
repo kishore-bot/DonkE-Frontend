@@ -1,15 +1,17 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { suits } from '../../../domain/cards';
 import type { Card } from '../../../domain/match';
 import { heroFace, isHero } from '../../season/heroes';
 import { PlayerTitle } from '../../finals/components/PlayerTitles';
 import { asset } from '../../../shared/helpers/asset';
+import { seatSlot } from '../helpers/stage';
 import { characterArt, MatchCharacterAvatar, matchCharacter } from './MatchCharacterAvatar';
 import { TurnRing, type TurnClock } from './TurnRing';
-
 import { PlayerLoadout, usePlayerFrame } from '../../progress/components/PlayerEquipment';
+import '../styles/stadium.css';
 
 export type ArenaPlayerPortrait = 'ember' | 'storm';
+
 export type ArenaPortrait = ArenaPlayerPortrait | 'keeper' | 'yami' | 'luck';
 
 const portraits = {
@@ -49,51 +51,74 @@ export type ArenaSeat = {
   voids?: ReadonlySet<Card['suit']>;
 };
 
-/** `reaction` is an emote picture shown over the art of the seat that sent it, clear of the name badge and the trick. */
-export function ArenaSeats({ seats, reaction }: { seats: ArenaSeat[]; reaction?: { seat: number; node: ReactNode } }) {
-  return <ul className="arena-seats" aria-label="Opponents">
-    {seats.map(seat => <li key={seat.index} data-seat={seat.index} data-status={seat.status}
-      data-low={seat.count > 0 && seat.count <= 2 && seat.status !== 'escaped' && seat.status !== 'forfeited'}>
-      <div className="arena-seat-art">{reaction?.seat === seat.index && reaction.node}{seat.status === 'turn' && seat.turnClock && <TurnRing key={seat.turnClock.key} clock={seat.turnClock} />}{seat.characterId
-        ? isHero(seat.characterId) ? <img className="arena-seat-face" decoding="async" src={heroFace(seat.characterId)} alt="" />
-        : characterArt(seat.characterId) ? <img decoding="async" src={characterArt(seat.characterId)} alt="" /> : <MatchCharacterAvatar id={seat.characterId} />
-        : seat.portrait ? <img decoding="async" src={portraitAsset(seat.portrait)} alt="" />
-          : <span className="arena-seat-initial" aria-hidden="true">{seat.name.charAt(0)}</span>}</div>
-      <div className="arena-seat-badge">
-        <strong>{seat.name}</strong>
-        <PlayerTitle playerId={seat.playerId} />
-        {(seat.characterName || matchCharacter(seat.characterId)?.name) && <small>{seat.characterName ?? matchCharacter(seat.characterId)?.name}</small>}
-        <small>{seat.status === 'escaped' ? 'Escaped' : seat.status === 'forfeited' ? 'Forfeited' : seat.count + (seat.count === 1 ? ' card' : ' cards')}</small>
-        {seat.status === 'turn' ? <span>Playing</span> : seat.bot && <span>Bot</span>}
-        {seat.voids?.size ? <span className="arena-seat-voids" aria-label={'Out of ' + [...seat.voids].join(', ').toLowerCase()}>
-          {[...seat.voids].map(suit => <span key={suit} data-red={suit === 'Hearts' || suit === 'Diamonds'}>{suits[suit]}</span>)}
+/** The small round picture for a seat: the hero's face, the character's art, the seat's portrait, or an initial. */
+function SeatArt({ characterId, portrait, name }: { characterId?: string | null; portrait?: ArenaPortrait | null; name: string }) {
+  if (characterId) {
+    if (isHero(characterId)) return <img className="chip-face" decoding="async" src={heroFace(characterId)} alt="" />;
+    const art = characterArt(characterId);
+    return art ? <img className="chip-face" decoding="async" src={art} alt="" /> : <MatchCharacterAvatar id={characterId} />;
+  }
+  return portrait ? <img className="chip-face" decoding="async" src={portraitAsset(portrait)} alt="" />
+    : <span className="chip-initial" aria-hidden="true">{name.charAt(0)}</span>;
+}
+
+/** The art that pops out for an emote or a Strike: a full portrait where there is one. */
+export function seatStageArt(characterId: string | null | undefined, portrait: ArenaPortrait | null | undefined) {
+  return (characterId && characterArt(characterId)) || (portrait ? portraitAsset(portrait) : undefined);
+}
+
+/**
+ * The other players as small round chips along the top arc of the table: a
+ * ring around the avatar (it counts the turn down on the active seat), the
+ * short name and the number of cards left. `you` and the seat order place each
+ * chip; the stadium CSS reads its `--x` and `--y`.
+ */
+export function ArenaSeats({ seats, you = 0, total, arc = false }: { seats: ArenaSeat[]; you?: number; total?: number; arc?: boolean }) {
+  const count = total ?? seats.length + 1;
+  return <ul className="seat-chips" aria-label="Opponents" data-arc={arc || undefined}>
+    {seats.map(seat => {
+      const slot = seatSlot((seat.index - you + count) % count, count);
+      const out = seat.status === 'escaped' || seat.status === 'forfeited';
+      return <li key={seat.index} data-seat={seat.index} data-seat-anchor={seat.index} data-status={seat.status}
+        data-low={seat.count > 0 && seat.count <= 2 && !out}
+        style={{ '--x': slot.chip.x + '%', '--y': slot.chip.y + '%' } as CSSProperties}>
+        <div className="chip-ring">
+          {seat.status === 'turn' && seat.turnClock && <TurnRing key={seat.turnClock.key} clock={seat.turnClock} />}
+          <SeatArt characterId={seat.characterId} portrait={seat.portrait} name={seat.name} />
+          <b className="chip-count" aria-label={seat.status === 'escaped' ? 'Escaped' : seat.status === 'forfeited' ? 'Forfeited'
+            : seat.count + (seat.count === 1 ? ' card' : ' cards')}>{out ? '✓' : seat.count}</b>
+        </div>
+        <strong className="chip-name">{seat.name}</strong>
+        {(seat.bot || out || seat.voids?.size) ? <span className="chip-meta">
+          {out ? <em>{seat.status === 'escaped' ? 'Safe' : 'Out'}</em> : seat.bot && <em>Bot</em>}
+          {seat.voids?.size ? <span className="chip-voids" aria-label={'Out of ' + [...seat.voids].join(', ').toLowerCase()}>
+            {[...seat.voids].map(suit => <span key={suit} data-red={suit === 'Hearts' || suit === 'Diamonds'}>{suits[suit]}</span>)}
+          </span> : null}
         </span> : null}
-      </div>
-    </li>)}
+      </li>;
+    })}
   </ul>;
 }
 
+/** The player's own small chip beside the hand: avatar, name and how many cards are left. */
 export function PlayerPortrait({ playerId, portrait, name, count, active, playable, characterId, characterName, turnClock }: {
   portrait: ArenaPortrait; name: string; count: number; active: boolean; playable?: number;
   playerId?: string; characterId?: string | null; characterName?: string | null;
   turnClock?: TurnClock;
 }) {
   const frame = usePlayerFrame();
-  const character = matchCharacter(characterId);
-  const label = characterName ?? character?.name;
-  const art = characterId ? <MatchCharacterAvatar id={characterId} /> : <img decoding="async" alt="" src={portraitAsset(portrait)} />;
-  return <details className="arena-identity" data-player-frame={frame} data-active={active}>
-    <summary>
-      <span className="portrait-ring">{art}{active && turnClock && <TurnRing key={turnClock.key} clock={turnClock} />}</span>
-      <span><strong>{label ? name + ' · ' + label : name}</strong><small>{count} {count === 1 ? 'card' : 'cards'}{playable !== undefined ? ' · ' + playable + ' playable' : ''}</small><PlayerTitle playerId={playerId} /></span>
-      <PlayerLoadout compact />
-      <span className="arena-character-label">Character</span>
-    </summary>
-    <div className="arena-character">
-      {art}
-      <div><strong>{label ?? portraits[portrait].name}</strong>
-        {characterId ? character?.role && <p>{character.role}</p> : <p>{portraits[portrait].description}</p>}
-      </div>
-    </div>
-  </details>;
+  const label = characterName ?? matchCharacter(characterId)?.name;
+  return <div className="own-chip" data-seat-anchor="you" data-player-frame={frame} data-active={active}
+    title={label ? name + ' · ' + label : name}>
+    <span className="chip-ring">
+      {active && turnClock && <TurnRing key={turnClock.key} clock={turnClock} />}
+      <SeatArt characterId={characterId} portrait={portrait} name={name} />
+      <b className="chip-count" aria-label={count + (count === 1 ? ' card' : ' cards')}>{count}</b>
+    </span>
+    <span className="own-meta"><strong>{name}</strong>
+      <small>{playable !== undefined ? playable + ' playable' : count + (count === 1 ? ' card' : ' cards')}</small>
+      <PlayerTitle playerId={playerId} />
+    </span>
+    <PlayerLoadout compact />
+  </div>;
 }

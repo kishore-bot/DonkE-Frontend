@@ -18,12 +18,13 @@ function stockFor(skin: string | undefined) {
   return style;
 }
 
-export function CardFace({ card, skin }: { card: Card; skin?: string }) {
+/** `glass`: the see-through liquid-glass card used at the table (hand and trick). */
+export function CardFace({ card, skin, glass = false }: { card: Card; skin?: string; glass?: boolean }) {
   const rank = rankLabel(card.rank);
   const pip = suits[card.suit] + '︎';
   const style = stockFor(skin);
   return <span className={'face ' + (isRedSuit(card.suit) ? 'red' : '')} style={style}
-    role="img" aria-label={cardKey(card)} data-rank={card.rank} data-suit={card.suit} data-skin={skin}
+    role="img" aria-label={cardKey(card)} data-rank={card.rank} data-suit={card.suit} data-skin={skin} data-glass={glass || undefined}
     data-skin-art={style === cardStock ? undefined : ''}>
     <span className="card-index" aria-hidden="true">{rank}</span>
     <span className="card-suit-index" aria-hidden="true">{pip}</span>

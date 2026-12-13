@@ -64,9 +64,9 @@ export function TableSocial({ feed, seats, character, connected, turnSeconds, er
   }
 
   return <>
-    <ExpressivePressable className="arena-control arena-icon-action" feedback="tap" onPress={() => open('Emote')}><CloverIcon name="emote" />Emote</ExpressivePressable>
-    <ExpressivePressable className="arena-control arena-icon-action" feedback="tap" onPress={() => open('Chat')}><CloverIcon name="chat" />Chat</ExpressivePressable>
-    <dialog ref={dialog} className="arena-dialog arena-popover" aria-label={mode === 'Emote' ? 'Table emotes' : 'Table chat'}
+    <ExpressivePressable className="st-round st-float" label="Emote" feedback="tap" onPress={() => open('Emote')}><CloverIcon name="emote" /></ExpressivePressable>
+    <ExpressivePressable className="st-round st-float" label="Chat" feedback="tap" onPress={() => open('Chat')}><CloverIcon name="chat" /></ExpressivePressable>
+    <dialog ref={dialog} className="arena-dialog st-popover" aria-label={mode === 'Emote' ? 'Table emotes' : 'Table chat'}
       onCancel={event => { event.preventDefault(); setMode(undefined); }} onKeyDown={event => { if (event.key === 'Escape') setMode(undefined); }}>
       {mode && <div className="arena-modal">
         <header className="arena-modal-heading"><h2>{mode === 'Chat' ? 'Table chat' : 'Table emotes'}</h2>

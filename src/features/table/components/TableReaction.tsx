@@ -8,16 +8,14 @@ import { EventShowcase } from '../../season/components/EventShowcase';
 import { MatchCharacterAvatar } from './MatchCharacterAvatar';
 import './collection-reaction.css';
 
-export function TableReaction({ sku, character, performer, player, label, own, place }: {
-  /** `seat`: drawn over the sender's seat art instead of the trick area. */
-  place?: 'seat';
+export function TableReaction({ sku, character, performer, player, label, own }: {
   sku: string; character?: string | null; performer?: string | null; player: string; label?: string;
   /** True when the sender sits at the bottom of the table (the player's own seat). */
   own?: boolean;
 }) {
   useEffect(() => { playSound('pop'); }, []);
   const donkey = donkeyEmoteArt(sku);
-  if (donkey) return <div className="donkey-reaction" role="status" data-own={own ?? player === 'You'} data-place={place}>
+  if (donkey) return <div className="donkey-reaction" role="status" data-own={own ?? player === 'You'}>
     <img src={asset(donkey)} alt="" decoding="async" />
     <small>{player} · {label ?? cosmeticEmoteLabel(sku) ?? 'Emote'}</small>
   </div>;

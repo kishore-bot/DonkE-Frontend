@@ -6,14 +6,17 @@ import { useSuitVoids } from '../../table/hooks/useSuitVoids';
 import { heroMvp, heroPortrait, isHero } from '../../season/heroes';
 import { matchCharacter } from '../../table/components/MatchCharacterAvatar';
 import { TableReaction } from '../../table/components/TableReaction';
-import { donkeyEmoteArt } from '../../../domain/emotes';
+import { EmoteAction } from '../../table/components/EmoteAction';
+import { StrikeCut } from '../../table/components/StrikeCut';
+import { StadiumIcon } from '../../table/components/StadiumIcon';
+import { OWN_CHIP, seatSlot } from '../../table/helpers/stage';
+import { useStrikeCut } from '../../table/hooks/useStrikeCut';
 import type { ThemeId } from '../../../shared/theme/sceneThemes';
 import { CloverHeading } from '../../../shared/ui/CloverHeading';
 import { CloverIcon } from '../../../shared/ui/CloverIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
-import { ManaAtmosphere } from '../../../shared/ui/ManaAtmosphere';
 import { ScrollRegion } from '../../../shared/ui/ScrollRegion';
-import { ArenaSeats, seatPortrait } from '../../table/components/ArenaSeats';
+import { ArenaSeats, seatPortrait, seatStageArt } from '../../table/components/ArenaSeats';
 import { TableBackdrop } from '../../table/components/TableBackdrop';
 import { TrickBoard } from '../../table/components/TrickBoard';
 import { matchEventLabel } from '../../table/helpers/matchEventLabel';
@@ -28,6 +31,18 @@ import { HandControls } from './HandControls';
 import { OnlineResult } from './OnlineResult';
 import { TableSocial, emoteLabel } from './TableSocial';
 import type { TableFeedEntry } from '../types';
+
+/** The countdown ring around the seconds left. `total` is the longest the clock has shown for this deadline. */
+function Countdown({ seconds, total, urgent, label }: { seconds: number; total: number; urgent: boolean; label: string }) {
+  const done = Math.min(1, Math.max(0, 1 - seconds / Math.max(total, 1)));
+  return <span className="st-count" data-urgent={urgent} role="timer" title={label}>
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <circle className="st-count-track" cx="20" cy="20" r="17" />
+      <circle className="st-count-arc" cx="20" cy="20" r="17" pathLength="100" strokeDasharray="100" strokeDashoffset={Math.round(done * 100)} />
+    </svg>
+    <strong aria-label="Seconds remaining">{seconds}<small>s</small></strong>
+  </span>;
+}
 
 export function LiveTable({ id, token, playerId, theme, characterId: chosenCharacter, onExit, onShowRules, onRematchStart }: {
   id: string; token: string; playerId: string; theme: ThemeId; onExit: () => void; onShowRules: () => void;
@@ -45,6 +60,10 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
   const deadline = state?.prepare_until_ms ?? state?.turn_deadline_ms;
   const now = useMatchClock(clockOffset, Boolean(deadline && !finished), deadline);
   const remaining = deadline ? secondsLeft(deadline, now) : undefined;
+  // The ring needs the length of this clock: the most it has shown since the deadline began.
+  const span = useRef<{ deadline?: number | null; total: number }>({ total: 1 });
+  if (span.current.deadline !== deadline) span.current = { deadline, total: remaining ?? 1 };
+  if (remaining !== undefined && remaining > span.current.total) span.current.total = remaining;
   const turn = view?.turn;
   const ownTurn = turn === seat && !state?.seats[seat]?.bot;
   const activeSeat = turn == null ? undefined : state?.seats[turn];
@@ -55,6 +74,7 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
   const showing = Boolean(current);
   const playable = connected && ownTurn && !showing && !preparing && !finished && (remaining === undefined || remaining > 0);
   const names = state?.seats.map(item => item.display_name) ?? [];
+  const total = state?.seats.length ?? 0;
   const actor = current?.event.seat;
   const status = finished ? 'Match complete' : !connected ? 'Connecting to table…'
     : preparing ? 'Arrange your hand'
@@ -89,15 +109,27 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
   const performer = sender?.character_name ?? matchCharacter(sender?.character_id)?.name ?? sender?.character_id;
   const player = reaction?.seat === seat ? 'You' : sender?.display_name ?? 'A player';
   const resultVisible = finished && !current;
-  // Another player's Donkey picture pops over their seat art, never over the name badge or the trick.
-  const seatEmote = reaction && reaction.seat !== seat && donkeyEmoteArt(reaction.value) ? reaction : undefined;
-  const reactionNode = reaction && <TableReaction key={reaction.id} own={reaction.seat === seat} place={seatEmote ? 'seat' : undefined}
-    sku={reaction.value} character={sender?.character_id ?? (reaction.seat === seat ? chosenCharacter : undefined)} performer={performer} player={player}
-    label={emoteLabel(reaction.value)} />;
+  const ownCharacter = state?.seats[seat]?.character_id ?? chosenCharacter;
+  /** A seat's character art and name, for the emote and Strike actions. */
+  const stage = (index: number) => {
+    const entry = state?.seats[index];
+    const relative = (index - seat + total) % total;
+    const character = entry?.character_id ?? (index === seat ? chosenCharacter : undefined);
+    return { character, name: entry?.display_name,
+      art: seatStageArt(character, index === seat ? portrait : seatPortrait(relative, portrait)) };
+  };
+  const emoteSeat = reaction && stage(reaction.seat);
+  const reactionNode = reaction && emoteSeat && <EmoteAction key={reaction.id} id={reaction.id} sku={reaction.value} seat={reaction.seat}
+    own={reaction.seat === seat} art={emoteSeat.art}
+    spot={reaction.seat === seat ? OWN_CHIP : seatSlot((reaction.seat - seat + total) % total, total).chip}>
+    <TableReaction sku={reaction.value} character={emoteSeat.character} performer={performer} player={player}
+      own={reaction.seat === seat} label={emoteLabel(reaction.value)} />
+  </EmoteAction>;
   // Voice chat needs another person at the table; bots cannot talk.
   const company = state?.seats.some(item => !item.bot && item.player_id && item.player_id !== playerId);
   const fx = useFxOverlay();
   useTableCues({ view, current, playing: showing, you: seat, error, onFx: fx.play });
+  const cut = useStrikeCut(current, seat, stage);
   const voids = useSuitVoids(current, id);
   const turnClock = useTurnClock(state?.turn_deadline_ms, Boolean(connected && !preparing && !finished && !showing), clockOffset);
   useCommentaryVoice(id, token, current);
@@ -113,72 +145,66 @@ export function LiveTable({ id, token, playerId, theme, characterId: chosenChara
   useEffect(() => {
     if (ownTurn && !preparing && !finished && remaining !== undefined && remaining > 0 && remaining <= 5) playSound('tick');
   }, [ownTurn, preparing, finished, remaining]);
-  // The table art has a Black Clover character baked in; a free hero is drawn over it.
-  const ownCharacter = state?.seats[seat]?.character_id ?? chosenCharacter;
   const heroArt = isHero(ownCharacter) ? heroPortrait(ownCharacter) : undefined;
-  return <main className="arena-match" data-preparing={preparing} data-finished={resultVisible} data-hero={heroArt && !preparing && !resultVisible || undefined}>
-    {heroArt && !preparing && !resultVisible && <img className="arena-hero-art" src={heroArt} alt="" aria-hidden="true" decoding="async" />}
+  return <main className="stadium screen-bg-parent" data-preparing={preparing} data-finished={resultVisible} data-cut={cut ? (cut.own ? 'own' : 'seat') : undefined}>
+    <TableBackdrop />
+    <span className="stadium-vignette" aria-hidden="true" />
+    <header className="st-bar">
+      <h1 className="st-sr">Live match{state?.admission?.season_title ? ' · ' + state.admission.season_title : ''}{state?.admission?.finals ? ' · Finals' : ''}</h1>
+      <div className="st-turn" data-own-turn={playable} data-waiting={!ownTurn || undefined}>
+        {remaining !== undefined && !finished && <Countdown seconds={remaining} total={span.current.total}
+          urgent={remaining <= 10 && !preparing && ownTurn} label={preparing ? 'Hand setup' : 'Time left'} />}
+        <p className="st-status" aria-live="polite">{status}</p>
+      </div>
+      <div className="st-tools">
+        <ExpressivePressable className="st-round" label="Rules" feedback="tap" onPress={onShowRules}><StadiumIcon name="rules" /></ExpressivePressable>
+        {company && <TableVoice gameId={id} token={token} />}
+        <ExpressivePressable className={finished ? 'st-round' : 'st-round st-danger'} label={finished ? 'Back to lobby' : 'Leave match'} feedback="tap" onPress={leave}>
+          <StadiumIcon name="leave" />
+        </ExpressivePressable>
+      </div>
+    </header>
     {view && !preparing && <TurnBanner turn={finished ? null : turn} settled={connected && !showing} own={ownTurn}
       label={ownTurn ? 'Your turn' : (turnName ?? 'Next player') + '’s turn'} />}
-    <header className="arena-hud">
-      <div>
-        <span className="arena-hall-title"><CloverIcon name="spade" />DonKE Match</span>
-        <span className="arena-kicker">Clover Kingdom · Live match{state?.admission?.season_title ? ' · ' + state.admission.season_title : ''}{state?.admission?.finals ? ' · Finals' : ''}</span>
-        <h1 aria-live="polite" data-own-turn={playable}>{status}</h1>
-      </div>
-      {remaining !== undefined && !finished && <div className="match-clock" data-urgent={remaining <= 10 && !preparing && ownTurn}>
-        <span><CloverIcon name="clock" />{preparing ? 'Hand setup' : 'Time left'}</span>
-        <strong aria-label="Seconds remaining">{remaining}<small>s</small></strong>
-      </div>}
-    </header>
-    <div className="arena-tools arena-live-tools">
-      <ExpressivePressable className="arena-control arena-icon-action" feedback="tap" onPress={onShowRules}><CloverIcon name="book" />Rules</ExpressivePressable>
-      <ExpressivePressable className={finished ? 'arena-control' : 'arena-control clover-danger'} feedback="tap" onPress={leave}>{finished ? 'Back to lobby' : 'Leave match'}</ExpressivePressable>
-      {company && <TableVoice gameId={id} token={token} />}
-    </div>
     {!connected && !finished && <section className="arena-recovery">
       <div className="queue-sigil" data-error={Boolean(error)}><CloverIcon name="clover" /></div>
       <div><strong>{error ? 'Connection interrupted' : 'Connecting to the table'}</strong>
         {error && <p role="alert">{error}</p>}</div>
       {error && <button className="clover-button" onClick={reconnect}>Reconnect</button>}
     </section>}
-    {connected && error && !finished && <p className="error" role="alert">{error}</p>}
+    {connected && error && !finished && <p className="error st-error" role="alert">{error}</p>}
     {state && view && <>
       {preparing ? <CloverHeading title="Hand preparation" character={portrait === 'storm' ? 'yuno' : 'asta'} description="Choose how to arrange your cards" icon="cards"
         characterArt={heroArt} />
-        : <ScrollRegion>
-        {resultVisible ? <div className="clover-page match-results">
+        : resultVisible ? <ScrollRegion><div className="clover-page match-results">
           <OnlineResult id={id} token={token} playerId={playerId} onRematchStart={onRematchStart} theme={theme} view={view} seats={state.seats} playerSeat={seat} playerPortrait={portrait} onExit={leave} />
-        </div> : <div className="arena-battlefield">
-          <ManaAtmosphere character={portrait === 'storm' ? 'yuno' : 'asta'} />
-          <ArenaSeats reaction={seatEmote && { seat: seatEmote.seat, node: reactionNode }} seats={state.seats.flatMap((item, index) => index === seat ? [] : [{
-            index, playerId: item.player_id, name: item.display_name, portrait: seatPortrait((index - seat + state.seats.length) % state.seats.length, portrait),
+        </div></ScrollRegion>
+        : <section className="st-field" aria-label="Battlefield">
+          <ArenaSeats arc you={seat} total={total} seats={state.seats.flatMap((item, index) => index === seat ? [] : [{
+            index, playerId: item.player_id, name: item.display_name, portrait: seatPortrait((index - seat + total) % total, portrait),
             characterId: item.character_id, characterName: item.character_name,
             count: view.card_counts[index] ?? 0, bot: item.bot,
             status: view.escape_order.includes(index) ? 'escaped' : item.forfeited ? 'forfeited' : view.turn === index ? 'turn' : 'waiting',
             voids: voids.get(index),
             turnClock: view.turn === index ? turnClock : undefined,
           }])} />
-          <div className="arena-field">
-          <div className="arena-trick-zone screen-bg-parent">
-            <TableBackdrop />
-            <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={seat} />
-            {caption && <p className="match-caption" role="status">{matchEventLabel(caption, names, seat)}</p>}
-            {!seatEmote && reactionNode}
+          <div className="st-table" data-drop-zone>
+            <TrickBoard cards={current?.cards ?? view.table} event={current?.event} names={names} you={seat} total={total} />
           </div>
-          <aside className="arena-rail" aria-label="Emotes and chat">
+          {caption && <p className="match-caption st-toast" role="status">{matchEventLabel(caption, names, seat)}</p>}
+          {reactionNode}
+          <aside className="st-rail" aria-label="Emotes and chat">
             <TableSocial character={state.seats[seat]?.character_id ?? chosenCharacter} feed={feed} seats={state.seats} connected={connected}
               turnSeconds={playable ? remaining : undefined} error={socialError} onSend={command => { if (command.action === 'emote') sentAt.current = Date.now(); return sendSocial(command); }} />
           </aside>
-          </div>
-        </div>}
-      </ScrollRegion>}
+        </section>}
       {fx.active && <FxClip key={fx.active.id} name={fx.active.name} mode="overlay" onDone={fx.done} />}
       {!finished && <HandControls playerId={playerId} gameId={id} view={view} preparing={preparing} playable={playable} pending={pending} selected={selected}
         playerName={state.seats[seat]?.bot ? 'Your seat · Bot' : 'You'} portrait={portrait}
-        characterId={state.seats[seat]?.character_id ?? chosenCharacter} characterName={state.seats[seat]?.character_name}
+        characterId={ownCharacter} characterName={state.seats[seat]?.character_name}
         turnClock={ownTurn ? turnClock : undefined}
         onSelect={setSelected} onPlay={submit} />}
     </>}
+    <StrikeCut cut={cut} />
   </main>;
 }

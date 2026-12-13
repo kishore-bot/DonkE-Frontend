@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApiAction } from '../../../shared/hooks/useApiAction';
-import { CloverIcon } from '../../../shared/ui/CloverIcon';
+import { StadiumIcon } from '../../table/components/StadiumIcon';
 import { ExpressivePressable } from '../../../shared/ui/ExpressivePressable';
 import { socialCommand } from '../../friends/api/social';
 import { matchVoiceChannel } from '../api/voice';
@@ -25,14 +25,15 @@ export function TableVoice({ gameId, token }: { gameId: string; token: string })
   }, [open]);
   const label = voice.status === 'on' ? 'Voice on' : voice.talking.length ? 'Voice · ' + voice.talking.length : 'Voice';
 
+  const mic = voice.micPaused ? 'Mic paused' : voice.micOn ? 'Mic off' : 'Mic on';
   return <>
-    <ExpressivePressable className="arena-control arena-icon-action" feedback="tap" onPress={() => { setNotice(''); setOpen(true); }}>
-      <CloverIcon name="chat" />{label}
+    <ExpressivePressable className="st-round" label={label} pressed={voice.status === 'on' || undefined} feedback="tap" onPress={() => { setNotice(''); setOpen(true); }}>
+      <StadiumIcon name="voice" />{voice.talking.length > 0 && <b className="st-dot" aria-hidden="true">{voice.talking.length}</b>}
     </ExpressivePressable>
-    {voice.status === 'on' && <ExpressivePressable className="arena-control voice-quick" feedback="tap"
-      onPress={() => voice.setMic(!voice.micOn)}>{voice.micOn && <MicMeter stream={voice.microphone()} compact />}{voice.micPaused ? 'Mic paused' : voice.micOn ? 'Mic off' : 'Mic on'}</ExpressivePressable>}
+    {voice.status === 'on' && <ExpressivePressable className="st-round voice-quick" label={mic} feedback="tap"
+      onPress={() => voice.setMic(!voice.micOn)}>{voice.micOn && <MicMeter stream={voice.microphone()} compact />}<StadiumIcon name={voice.micOn ? 'mic' : 'micOff'} /></ExpressivePressable>}
     {/* The browser held the other players' sound back: the prompt must be visible with the dialog closed. */}
-    {voice.status === 'on' && voice.needsTap && <ExpressivePressable className="arena-control voice-quick" feedback="tap"
+    {voice.status === 'on' && voice.needsTap && <ExpressivePressable className="st-pill voice-quick" feedback="tap"
       onPress={voice.resume}>Tap to hear</ExpressivePressable>}
     <dialog ref={dialog} className="arena-dialog" aria-label="Table voice chat"
       onCancel={event => { event.preventDefault(); setOpen(false); }}>
